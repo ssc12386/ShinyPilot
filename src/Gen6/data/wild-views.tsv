@@ -1,0 +1,174 @@
+AS	EN	冲浪	110号道路	stop-wild-as-en-surf.png	AS-EN-surfAlt386a
+AS	EN	厉害钓竿	110号道路	stop-wild-as-en-super.png	AS-EN-bank110rodB
+AS	EN	好钓竿	110号道路	stop-wild-as-en-good.png	AS-EN-bank110rodB
+AS	EN	水面甜甜香气	110号道路	stop-wild-as-en-scent.png	AS-EN-scentLap38a
+AS	EN	洞穴	烈焰小径	stop-wild-as-en-cave.png	AS-EN-cave1HitSpark1
+AS	EN	破旧钓竿	110号道路	stop-wild-as-en-old.png	AS-EN-bank110rodB
+AS	EN	草丛	110号道路	stop-wild-as-en-grass.png	AS-EN-grass2HitSpark1
+AS	EN	连锁钓鱼	110号道路	stop-wild-as-en-chain.png	AS-EN-bank110rodB
+AS	EN	高草丛	120号道路	stop-wild-as-en-tall.png	AS-EN-tall3HitSpark1
+AS	JP	冲浪	110号道路	stop-wild-as-jp-surf.png	AS-JP-surfAlt386a
+AS	JP	厉害钓竿	110号道路	stop-wild-as-jp-super.png	AS-JP-bank110rodB
+AS	JP	好钓竿	110号道路	stop-wild-as-jp-good.png	AS-JP-bank110rodB
+AS	JP	水面甜甜香气	110号道路	stop-wild-as-jp-scent.png	AS-JP-scentLap38a
+AS	JP	洞穴	烈焰小径	stop-wild-as-jp-cave.png	AS-JP-cave1Hit
+AS	JP	破旧钓竿	110号道路	stop-wild-as-jp-old.png	AS-JP-bank110rodB
+AS	JP	草丛	110号道路	stop-wild-as-jp-grass.png	AS-JP-grassBHit
+AS	JP	连锁钓鱼	110号道路	stop-wild-as-jp-chain.png	AS-JP-bank110rodB
+AS	JP	高草丛	120号道路	stop-wild-as-jp-tall.png	AS-JP-tall4Hit
+OR	EN	冲浪	110号道路	stop-wild-or-en-surf.png	OR-EN-surfAct385a
+OR	EN	厉害钓竿	110号道路	stop-wild-or-en-super.png	OR-EN-bank110rodB
+OR	EN	好钓竿	110号道路	stop-wild-or-en-good.png	OR-EN-bank110rodB
+OR	EN	水面甜甜香气	110号道路	stop-wild-or-en-scent.png	OR-EN-scentLap38a
+OR	EN	洞穴	烈焰小径	stop-wild-or-en-cave.png	OR-EN-cave1Hit
+OR	EN	破旧钓竿	110号道路	stop-wild-or-en-old.png	OR-EN-bank110rodB
+OR	EN	草丛	110号道路	stop-wild-or-en-grass.png	OR-EN-grass2Hit
+OR	EN	连锁钓鱼	110号道路	stop-wild-or-en-chain.png	OR-EN-bank110rodB
+OR	EN	高草丛	120号道路	stop-wild-or-en-tall.png	OR-EN-tall3Hit
+OR	JP	冲浪	110号道路	stop-wild-or-jp-surf.png	OR-JP-surfAct385a
+OR	JP	厉害钓竿	110号道路	stop-wild-or-jp-super.png	OR-JP-bank110rodC
+OR	JP	好钓竿	110号道路	stop-wild-or-jp-good.png	OR-JP-bank110rodC
+OR	JP	水面甜甜香气	110号道路	stop-wild-or-jp-scent.png	OR-JP-scentLap38a
+OR	JP	洞穴	烈焰小径	stop-wild-or-jp-cave.png	OR-JP-cave1Hit
+OR	JP	破旧钓竿	110号道路	stop-wild-or-jp-old.png	OR-JP-bank110rodC
+OR	JP	草丛	110号道路	stop-wild-or-jp-grass.png	OR-JP-grass3Hit
+OR	JP	连锁钓鱼	110号道路	stop-wild-or-jp-chain.png	OR-JP-bank110rodC
+OR	JP	高草丛	120号道路	stop-wild-or-jp-tall.png	OR-JP-tall3Hit
+X	EN	冲浪	15号道路	stop-wild-x-en-surf.png	X-EN-surfAct385a
+X	EN	厉害钓竿	15号道路	stop-wild-x-en-super.png	X-EN-bank15rodB
+X	EN	好钓竿	21号道路	stop-wild-x-en-good-21.png	X-EN-dratWest376a
+X	EN	好钓竿	15号道路	stop-wild-x-en-good.png	X-EN-bank15rodB
+X	EN	朋友狩猎	朋友狩猎	stop-wild-x-en-safari.png	X-EN-park2HitSpark1Try2
+X	EN	树果摇动	7号道路 · 粉色树果	stop-wild-x-en-berry-665.png	X-EN-tree26bHitSpark1
+X	EN	树果摇动	7号道路 · 紫色树果	stop-wild-x-en-berry-314.png	X-EN-tree24dHitFilter
+X	EN	树果摇动	7号道路 · 红色树果	stop-wild-x-en-berry-165.png	X-EN-tree6dHit
+X	EN	树果摇动	7号道路 · 绿色树果	stop-wild-x-en-berry-412.png	X-EN-tree12dHit
+X	EN	树果摇动	7号道路 · 蓝色树果	stop-wild-x-en-berry.png	X-EN-tree1HitSpark1
+X	EN	树果摇动	7号道路 · 黄色树果	stop-wild-x-en-berry-415.png	X-EN-tree14bHitSpark1
+X	EN	水面甜甜香气	15号道路	stop-wild-x-en-scent.png	X-EN-scentFromGate38a
+X	EN	沙土突袭	13号道路	stop-wild-x-en-dust-66.png	X-EN-dust3Hit
+X	EN	沼泽	14号道路	stop-wild-x-en-marsh.png	X-EN-swamp5HitSpark1
+X	EN	洞穴	镜穴	stop-wild-x-en-cave.png	X-EN-mirror5HitFilter
+X	EN	灌木突袭	18号道路	stop-wild-x-en-bush-88.png	X-EN-bush18cHitSpark1
+X	EN	灌木突袭	6号道路	stop-wild-x-en-bush.png	X-EN-bush6bHit
+X	EN	破旧钓竿	15号道路	stop-wild-x-en-old.png	X-EN-bank15rodB
+X	EN	突袭	冠军之路	stop-wild-x-en-sky-104.png	X-EN-airNorthHit
+X	EN	紫花丛	5号道路	stop-wild-x-en-purple.png	X-EN-purple5Hit
+X	EN	红花丛	15号道路	stop-wild-x-en-red.png	X-EN-red5HitSpark1
+X	EN	草丛	15号道路	stop-wild-x-en-grass.png	X-EN-grass15WalkB
+X	EN	落影突袭	冠军之路	stop-wild-x-en-shadow-104.png	X-EN-victory3Hit
+X	EN	落影突袭	终结洞窟	stop-wild-x-en-shadow-140.png	X-EN-terminal5Hit
+X	EN	落影突袭	镜穴	stop-wild-x-en-shadow-56.png	X-EN-mirrorShade3Hit
+X	EN	落影突袭	闪耀洞窟	stop-wild-x-en-shadow-132.png	X-EN-glitter5HitTry4
+X	EN	连锁钓鱼	15号道路	stop-wild-x-en-chain.png	X-EN-bank15rodB
+X	EN	骑乘	17号道路	stop-wild-x-en-ride-84.png	X-EN-snow6HitSpark1Try1
+X	EN	骑乘	9号道路	stop-wild-x-en-ride-46.png	X-EN-ride10Hit
+X	EN	高草丛	6号道路	stop-high6-x-en.png	X-EN-garden3Hit
+X	EN	黄花丛	8号道路	stop-wild-x-en-yellow.png	X-EN-yellow6Hit
+X	JP	冲浪	15号道路	stop-wild-x-jp-surf.png	X-JP-surfAct385a
+X	JP	厉害钓竿	15号道路	stop-wild-x-jp-super.png	X-JP-bank15rodB
+X	JP	好钓竿	21号道路	stop-wild-x-jp-good-21.png	X-JP-dratWest376jp1
+X	JP	好钓竿	15号道路	stop-wild-x-jp-good.png	X-JP-bank15rodB
+X	JP	朋友狩猎	朋友狩猎	stop-wild-x-jp-safari.png	X-JP-park2Hit
+X	JP	树果摇动	7号道路 · 粉色树果	stop-wild-x-jp-berry-665.png	X-JP-tree26bHit
+X	JP	树果摇动	7号道路 · 紫色树果	stop-wild-x-jp-berry-314.png	X-JP-tree24bHit
+X	JP	树果摇动	7号道路 · 红色树果	stop-wild-x-jp-berry-165.png	X-JP-tree6bHit
+X	JP	树果摇动	7号道路 · 绿色树果	stop-wild-x-jp-berry-412.png	X-JP-tree12bHit
+X	JP	树果摇动	7号道路 · 蓝色树果	stop-wild-x-jp-berry-313.png	X-JP-tree22cHit
+X	JP	树果摇动	7号道路 · 黄色树果	stop-wild-x-jp-berry-415.png	X-JP-tree14bHit
+X	JP	水面甜甜香气	15号道路	stop-wild-x-jp-scent.png	X-JP-scentLap38b
+X	JP	沙土突袭	13号道路	stop-wild-x-jp-dust-66.png	X-JP-dust3Hit
+X	JP	沼泽	14号道路	stop-wild-x-jp-marsh.png	X-JP-swamp5Hit
+X	JP	洞穴	镜穴	stop-wild-x-jp-cave.png	X-JP-mirror5Hit
+X	JP	灌木突袭	18号道路	stop-wild-x-jp-bush-88.png	X-JP-bush18cHit
+X	JP	灌木突袭	6号道路	stop-wild-x-jp-bush-34.png	X-JP-bush6bHit
+X	JP	破旧钓竿	15号道路	stop-wild-x-jp-old.png	X-JP-bank15rodB
+X	JP	突袭	冠军之路	stop-wild-x-jp-sky-104.png	X-JP-airNorthHit
+X	JP	紫花丛	5号道路	stop-wild-x-jp-purple.png	X-JP-purple6HitTry1
+X	JP	红花丛	15号道路	stop-wild-x-jp-red.png	X-JP-red5cHit
+X	JP	草丛	15号道路	stop-wild-x-jp-grass.png	X-JP-grass15WalkB
+X	JP	落影突袭	冠军之路	stop-wild-x-jp-shadow-104.png	X-JP-victoryDoorC1
+X	JP	落影突袭	终结洞窟	stop-wild-x-jp-shadow-140.png	X-JP-terminal3Hit
+X	JP	落影突袭	镜穴	stop-wild-x-jp-shadow-56.png	X-JP-mirrorShade3Hit
+X	JP	落影突袭	闪耀洞窟	stop-wild-x-jp-shadow-132.png	X-JP-glitter2HitTry1
+X	JP	连锁钓鱼	15号道路	stop-wild-x-jp-chain.png	X-JP-bank15rodB
+X	JP	骑乘	17号道路	stop-wild-x-jp-ride-84.png	X-JP-snow6Hit
+X	JP	骑乘	9号道路	stop-wild-x-jp-ride-46.png	X-JP-ride10Hit
+X	JP	高草丛	6号道路	stop-high6-x-jp.png	X-JP-garden3Hit
+X	JP	黄花丛	8号道路	stop-wild-x-jp-yellow.png	X-JP-yellow5Hit
+Y	EN	冲浪	15号道路	stop-wild-y-en-surf.png	Y-EN-surfAct385a
+Y	EN	厉害钓竿	15号道路	stop-wild-y-en-super.png	Y-EN-bank15rodB
+Y	EN	好钓竿	15号道路	stop-wild-y-en-good.png	Y-EN-bank15rodB
+Y	EN	朋友狩猎	朋友狩猎	stop-wild-y-en-safari.png	Y-EN-park2Hit
+Y	EN	树果摇动	7号道路 · 粉色树果	stop-wild-y-en-berry-665.png	Y-EN-tree26bHit
+Y	EN	树果摇动	7号道路 · 紫色树果	stop-wild-y-en-berry-314.png	Y-EN-tree24bHit
+Y	EN	树果摇动	7号道路 · 红色树果	stop-wild-y-en-berry-165.png	Y-EN-tree6bHit
+Y	EN	树果摇动	7号道路 · 绿色树果	stop-wild-y-en-berry-412.png	Y-EN-tree12bHit
+Y	EN	树果摇动	7号道路 · 蓝色树果	stop-wild-y-en-berry-313.png	Y-EN-tree22bHit
+Y	EN	树果摇动	7号道路 · 黄色树果	stop-wild-y-en-berry-415.png	Y-EN-tree14bHit
+Y	EN	水面甜甜香气	15号道路	stop-wild-y-en-scent.png	Y-EN-scentFromGate38a
+Y	EN	沙土突袭	13号道路	stop-wild-y-en-dust-66.png	Y-EN-dust3HitTry3
+Y	EN	沼泽	14号道路	stop-wild-y-en-marsh.png	Y-EN-swamp5Hit
+Y	EN	洞穴	镜穴	stop-wild-y-en-cave.png	Y-EN-mirror6Hit
+Y	EN	灌木突袭	18号道路	stop-wild-y-en-bush-88.png	Y-EN-bush18cHitTry4
+Y	EN	灌木突袭	6号道路	stop-wild-y-en-bush-34.png	Y-EN-bush6bHit
+Y	EN	破旧钓竿	15号道路	stop-wild-y-en-old.png	Y-EN-bank15rodB
+Y	EN	突袭	冠军之路	stop-wild-y-en-sky-104.png	Y-EN-airNorthHitTry1
+Y	EN	紫花丛	5号道路	stop-wild-y-en-purple.png	Y-EN-purple2Hit
+Y	EN	红花丛	15号道路	stop-wild-y-en-red.png	Y-EN-red5Hit
+Y	EN	草丛	15号道路	stop-wild-y-en-grass.png	Y-EN-grassInnerTest38
+Y	EN	落影突袭	冠军之路	stop-wild-y-en-shadow-104.png	Y-EN-victory3HitTry1
+Y	EN	落影突袭	终结洞窟	stop-wild-y-en-shadow-140.png	Y-EN-terminal3HitTry3
+Y	EN	落影突袭	镜穴	stop-wild-y-en-shadow-56.png	Y-EN-mirrorCadence1
+Y	EN	落影突袭	闪耀洞窟	stop-wild-y-en-shadow-132.png	Y-EN-glitter2HitTry1
+Y	EN	连锁钓鱼	15号道路	stop-wild-y-en-chain.png	Y-EN-bank15rodB
+Y	EN	骑乘	17号道路	stop-wild-y-en-ride-84.png	Y-EN-snow6Hit
+Y	EN	骑乘	9号道路	stop-wild-y-en-ride-46.png	Y-EN-ride10Hit
+Y	EN	高草丛	6号道路	stop-high6-y-en.png	Y-EN-garden3Hit
+Y	EN	黄花丛	8号道路	stop-wild-y-en-yellow.png	Y-EN-yellow5Hit
+Y	JP	冲浪	15号道路	stop-wild-y-jp-surf.png	Y-JP-surfAct385a
+Y	JP	厉害钓竿	15号道路	stop-wild-y-jp-super.png	Y-JP-bank15rodB
+Y	JP	好钓竿	15号道路	stop-wild-y-jp-good.png	Y-JP-bank15rodB
+Y	JP	朋友狩猎	朋友狩猎	stop-wild-y-jp-safari.png	Y-JP-park2Hit
+Y	JP	树果摇动	7号道路 · 粉色树果	stop-wild-y-jp-berry-665.png	Y-JP-tree26bHit
+Y	JP	树果摇动	7号道路 · 紫色树果	stop-wild-y-jp-berry-314.png	Y-JP-tree24bHit
+Y	JP	树果摇动	7号道路 · 红色树果	stop-wild-y-jp-berry-165.png	Y-JP-tree6bHit
+Y	JP	树果摇动	7号道路 · 绿色树果	stop-wild-y-jp-berry-412.png	Y-JP-tree12bHit
+Y	JP	树果摇动	7号道路 · 蓝色树果	stop-wild-y-jp-berry-313.png	Y-JP-tree22bHit
+Y	JP	树果摇动	7号道路 · 黄色树果	stop-wild-y-jp-berry-415.png	Y-JP-tree14bHit
+Y	JP	水面甜甜香气	15号道路	stop-wild-y-jp-scent.png	Y-JP-scentLap38a
+Y	JP	沙土突袭	13号道路	stop-wild-y-jp-dust-66.png	Y-JP-dust3Hit
+Y	JP	沼泽	14号道路	stop-wild-y-jp-marsh.png	Y-JP-swamp5Hit
+Y	JP	洞穴	镜穴	stop-wild-y-jp-cave.png	Y-JP-mirror5Hit
+Y	JP	灌木突袭	18号道路	stop-wild-y-jp-bush-88.png	Y-JP-bush18Rain
+Y	JP	灌木突袭	6号道路	stop-wild-y-jp-bush-34.png	Y-JP-bush6bHit
+Y	JP	破旧钓竿	15号道路	stop-wild-y-jp-old.png	Y-JP-bank15rodB
+Y	JP	突袭	冠军之路	stop-wild-y-jp-sky-104.png	Y-JP-air2HitTry1
+Y	JP	紫花丛	5号道路	stop-wild-y-jp-purple.png	Y-JP-purple2Hit
+Y	JP	红花丛	15号道路	stop-wild-y-jp-red.png	Y-JP-red5Hit
+Y	JP	草丛	15号道路	stop-wild-y-jp-grass.png	Y-JP-grass15CenterTrial38d
+Y	JP	落影突袭	冠军之路	stop-wild-y-jp-shadow-104.png	Y-JP-victory3HitTry5
+Y	JP	落影突袭	终结洞窟	stop-wild-y-jp-shadow-140.png	Y-JP-terminal3Hit
+Y	JP	落影突袭	镜穴	stop-wild-y-jp-shadow-56.png	Y-JP-mirrorShade3Hit
+Y	JP	落影突袭	闪耀洞窟	stop-wild-y-jp-shadow-132.png	Y-JP-glitter2HitTry3
+Y	JP	连锁钓鱼	15号道路	stop-wild-y-jp-chain.png	Y-JP-bank15rodB
+Y	JP	骑乘	17号道路	stop-wild-y-jp-ride-84.png	Y-JP-snow6Hit
+Y	JP	骑乘	9号道路	stop-wild-y-jp-ride-46.png	Y-JP-ride10Hit
+Y	JP	高草丛	6号道路	stop-high6-y-jp.png	Y-JP-garden3Hit
+Y	JP	黄花丛	8号道路	stop-wild-y-jp-yellow.png	Y-JP-yellow5Hit
+AS	JP	群战	110号道路	stop-horde-as-ja.png	AS-JP-scent6Long
+AS	EN	群战	110号道路	stop-horde-as.png	AS-EN-scent44Long1
+OR	JP	群战	110号道路	stop-horde-or-ja.png	OR-JP-scent44Long1
+OR	EN	群战	110号道路	stop-horde-or.png	OR-EN-scent44Long1
+X	JP	群战	15号道路	stop-horde-x-ja.png	X-JP-scent44Long1
+X	EN	群战	15号道路	stop-horde-x.png	X-EN-scent44Long1
+Y	JP	群战	15号道路	stop-horde-y-ja.png	Y-JP-scent44Long1
+Y	EN	群战	15号道路	stop-horde-y.png	Y-EN-scent44Long2
+AS	EN	碎岩	111号道路	stop-smash-as-en.png	AS-EN-rock7gHit
+AS	JP	碎岩	111号道路	stop-smash-as-jp.png	AS-JP-rock7eHit
+OR	EN	碎岩	111号道路	stop-smash-or-en.png	OR-EN-rock7v1Hit
+OR	JP	碎岩	111号道路	stop-smash-or-jp.png	OR-JP-rock7u5Hit
+X	EN	碎岩	遥香市	stop-smash-x-en.png	X-EN-rock6eHit
+X	JP	碎岩	遥香市	stop-smash-x-jp.png	X-JP-rock6eHit
+Y	EN	碎岩	遥香市	stop-smash-y-en.png	Y-EN-rock6hint1Hit
+Y	JP	碎岩	遥香市	stop-smash-y-jp.png	Y-JP-rock6cHit

@@ -1,0 +1,7 @@
+DeSmuME 0.9.13 x64, unmodified executable (renamed), database & AUTHORS
+https://github.com/TASEmulators/desmume/releases/tag/release_0_9_13
+https://github.com/TASEmulators/desmume/releases/download/release_0_9_13/desmume-0.9.13.tar.xz
+License: see COPYING
+Lua 5.1.5 compiled as Windows x64 DLL from https://www.lua.org/ftp/lua-5.1.5.tar.gz
+License: see LuaLicense
+No commercial games included.

@@ -1,0 +1,617 @@
+—|—
+恶臭|Stench
+降雨|Drizzle
+加速|Speed Boost
+战斗盔甲|Battle Armor
+结实|Sturdy
+湿气|Damp
+柔软|Limber
+沙隐|Sand Veil
+静电|Static
+蓄电|Volt Absorb
+储水|Water Absorb
+迟钝|Oblivious
+无关天气|Cloud Nine
+复眼|Compound Eyes
+不眠|Insomnia
+变色|Color Change
+免疫|Immunity
+引火|Flash Fire
+鳞粉|Shield Dust
+我行我素|Own Tempo
+吸盘|Suction Cups
+威吓|Intimidate
+踩影|Shadow Tag
+粗糙皮肤|Rough Skin
+神奇守护|Wonder Guard
+飘浮|Levitate
+孢子|Effect Spore
+同步|Synchronize
+恒净之躯|Clear Body
+自然回复|Natural Cure
+避雷针|Lightning Rod
+天恩|Serene Grace
+悠游自如|Swift Swim
+叶绿素|Chlorophyll
+发光|Illuminate
+复制|Trace
+大力士|Huge Power
+毒刺|Poison Point
+精神力|Inner Focus
+熔岩铠甲|Magma Armor
+水幕|Water Veil
+磁力|Magnet Pull
+隔音|Soundproof
+雨盘|Rain Dish
+扬沙|Sand Stream
+压迫感|Pressure
+厚脂肪|Thick Fat
+早起|Early Bird
+火焰之躯|Flame Body
+逃跑|Run Away
+锐利目光|Keen Eye
+怪力钳|Hyper Cutter
+捡拾|Pickup
+懒惰|Truant
+活力|Hustle
+迷人之躯|Cute Charm
+正电|Plus
+负电|Minus
+阴晴不定|Forecast
+黏着|Sticky Hold
+蜕皮|Shed Skin
+毅力|Guts
+神奇鳞片|Marvel Scale
+污泥浆|Liquid Ooze
+茂盛|Overgrow
+猛火|Blaze
+激流|Torrent
+虫之预感|Swarm
+坚硬脑袋|Rock Head
+日照|Drought
+沙穴|Arena Trap
+干劲|Vital Spirit
+白色烟雾|White Smoke
+瑜伽之力|Pure Power
+硬壳盔甲|Shell Armor
+噪音|Cacophony
+气闸|Air Lock
+电气引擎|Motor Drive
+斗争心|Rivalry
+不屈之心|Steadfast
+雪隐|Snow Cloak
+贪吃鬼|Gluttony
+愤怒穴位|Anger Point
+轻装|Unburden
+耐热|Heatproof
+单纯|Simple
+干燥皮肤|Dry Skin
+下载|Download
+铁拳|Iron Fist
+毒疗|Poison Heal
+适应力|Adaptability
+连续攻击|Skill Link
+湿润之躯|Hydration
+太阳之力|Solar Power
+飞毛腿|Quick Feet
+一般皮肤|Normalize
+狙击手|Sniper
+魔法防守|Magic Guard
+无防守|No Guard
+慢出|Stall
+技术高手|Technician
+叶子防守|Leaf Guard
+笨拙|Klutz
+破格|Mold Breaker
+超幸运|Super Luck
+引爆|Aftermath
+危险预知|Anticipation
+预知梦|Forewarn
+纯朴|Unaware
+有色眼镜|Tinted Lens
+过滤|Filter
+慢启动|Slow Start
+胆量|Scrappy
+引水|Storm Drain
+冰冻之躯|Ice Body
+坚硬岩石|Solid Rock
+降雪|Snow Warning
+采蜜|Honey Gather
+察觉|Frisk
+舍身|Reckless
+多属性|Multitype
+花之礼|Flower Gift
+梦魇|Bad Dreams
+Bulbasaur|65|0
+Ivysaur|65|0
+Venusaur|65|0
+Charmander|66|0
+Charmeleon|66|0
+Charizard|66|0
+Squirtle|67|0
+Wartortle|67|0
+Blastoise|67|0
+Caterpie|19|0
+Metapod|61|0
+Butterfree|14|0
+Weedle|19|0
+Kakuna|61|0
+Beedrill|68|0
+Pidgey|51|77
+Pidgeotto|51|77
+Pidgeot|51|77
+Rattata|50|62
+Raticate|50|62
+Spearow|51|0
+Fearow|51|0
+Ekans|22|61
+Arbok|22|61
+Pikachu|9|0
+Raichu|9|0
+Sandshrew|8|0
+Sandslash|8|0
+Nidoran♀|38|79
+Nidorina|38|79
+Nidoqueen|38|79
+Nidoran♂|38|79
+Nidorino|38|79
+Nidoking|38|79
+Clefairy|56|98
+Clefable|56|98
+Vulpix|18|0
+Ninetales|18|0
+Jigglypuff|56|0
+Wigglytuff|56|0
+Zubat|39|0
+Golbat|39|0
+Oddish|34|0
+Gloom|34|0
+Vileplume|34|0
+Paras|27|87
+Parasect|27|87
+Venonat|14|110
+Venomoth|19|110
+Diglett|8|71
+Dugtrio|8|71
+Meowth|53|101
+Persian|7|101
+Psyduck|6|13
+Golduck|6|13
+Mankey|72|83
+Primeape|72|83
+Growlithe|22|18
+Arcanine|22|18
+Poliwag|11|6
+Poliwhirl|11|6
+Poliwrath|11|6
+Abra|28|39
+Kadabra|28|39
+Alakazam|28|39
+Machop|62|99
+Machoke|62|99
+Machamp|62|99
+Bellsprout|34|0
+Weepinbell|34|0
+Victreebel|34|0
+Tentacool|29|64
+Tentacruel|29|64
+Geodude|69|5
+Graveler|69|5
+Golem|69|5
+Ponyta|50|18
+Rapidash|50|18
+Slowpoke|12|20
+Slowbro|12|20
+Magnemite|42|5
+Magneton|42|5
+Farfetch’d|51|39
+Doduo|50|48
+Dodrio|50|48
+Seel|47|93
+Dewgong|47|93
+Grimer|1|60
+Muk|1|60
+Shellder|75|92
+Cloyster|75|92
+Gastly|26|0
+Haunter|26|0
+Gengar|26|0
+Onix|69|5
+Drowzee|15|108
+Hypno|15|108
+Krabby|52|75
+Kingler|52|75
+Voltorb|43|9
+Electrode|43|9
+Exeggcute|34|0
+Exeggutor|34|0
+Cubone|69|31
+Marowak|69|31
+Hitmonlee|7|120
+Hitmonchan|51|89
+Lickitung|20|12
+Koffing|26|0
+Weezing|26|0
+Rhyhorn|31|69
+Rhydon|31|69
+Chansey|30|32
+Tangela|34|102
+Kangaskhan|48|113
+Horsea|33|97
+Seadra|38|97
+Goldeen|33|41
+Seaking|33|41
+Staryu|35|30
+Starmie|35|30
+Mr. Mime|43|111
+Scyther|68|101
+Jynx|12|108
+Electabuzz|9|0
+Magmar|49|0
+Pinsir|52|104
+Tauros|22|83
+Magikarp|33|0
+Gyarados|22|0
+Lapras|11|75
+Ditto|7|0
+Eevee|50|91
+Vaporeon|11|11
+Jolteon|10|10
+Flareon|18|18
+Porygon|36|88
+Omanyte|33|75
+Omastar|33|75
+Kabuto|33|4
+Kabutops|33|4
+Aerodactyl|69|46
+Snorlax|17|47
+Articuno|46|0
+Zapdos|46|0
+Moltres|46|0
+Dratini|61|0
+Dragonair|61|0
+Dragonite|39|0
+Mewtwo|46|0
+Mew|28|0
+Chikorita|65|0
+Bayleef|65|0
+Meganium|65|0
+Cyndaquil|66|0
+Quilava|66|0
+Typhlosion|66|0
+Totodile|67|0
+Croconaw|67|0
+Feraligatr|67|0
+Sentret|50|51
+Furret|50|51
+Hoothoot|15|51
+Noctowl|15|51
+Ledyba|68|48
+Ledian|68|48
+Spinarak|68|15
+Ariados|68|15
+Crobat|39|0
+Chinchou|10|35
+Lanturn|10|35
+Pichu|9|0
+Cleffa|56|98
+Igglybuff|56|0
+Togepi|55|32
+Togetic|55|32
+Natu|28|48
+Xatu|28|48
+Mareep|9|0
+Flaaffy|9|0
+Ampharos|9|0
+Bellossom|34|0
+Marill|47|37
+Azumarill|47|37
+Sudowoodo|5|69
+Politoed|11|6
+Hoppip|34|102
+Skiploom|34|102
+Jumpluff|34|102
+Aipom|50|53
+Sunkern|34|94
+Sunflora|34|94
+Yanma|3|14
+Wooper|6|11
+Quagsire|6|11
+Espeon|28|28
+Umbreon|28|28
+Murkrow|15|105
+Slowking|12|20
+Misdreavus|26|0
+Unown|26|0
+Wobbuffet|23|0
+Girafarig|39|48
+Pineco|5|0
+Forretress|5|0
+Dunsparce|32|50
+Gligar|52|8
+Steelix|69|5
+Snubbull|22|50
+Granbull|22|95
+Qwilfish|38|33
+Scizor|68|101
+Shuckle|5|82
+Heracross|68|62
+Sneasel|39|51
+Teddiursa|53|95
+Ursaring|62|95
+Slugma|40|49
+Magcargo|40|49
+Swinub|12|81
+Piloswine|12|81
+Corsola|55|30
+Remoraid|55|97
+Octillery|21|97
+Delibird|72|55
+Mantine|33|11
+Skarmory|51|5
+Houndour|48|18
+Houndoom|48|18
+Kingdra|33|97
+Phanpy|53|0
+Donphan|5|0
+Porygon2|36|88
+Stantler|22|119
+Smeargle|20|101
+Tyrogue|62|80
+Hitmontop|22|101
+Smoochum|12|108
+Elekid|9|0
+Magby|49|0
+Miltank|47|113
+Blissey|30|32
+Raikou|46|0
+Entei|46|0
+Suicune|46|0
+Larvitar|62|0
+Pupitar|61|0
+Tyranitar|45|0
+Lugia|46|0
+Ho-Oh|46|0
+Celebi|30|0
+Treecko|65|0
+Grovyle|65|0
+Sceptile|65|0
+Torchic|66|0
+Combusken|66|0
+Blaziken|66|0
+Mudkip|67|0
+Marshtomp|67|0
+Swampert|67|0
+Poochyena|50|95
+Mightyena|22|95
+Zigzagoon|53|82
+Linoone|53|82
+Wurmple|19|0
+Silcoon|61|0
+Beautifly|68|0
+Cascoon|61|0
+Dustox|19|0
+Lotad|33|44
+Lombre|33|44
+Ludicolo|33|44
+Seedot|34|48
+Nuzleaf|34|48
+Shiftry|34|48
+Taillow|62|0
+Swellow|62|0
+Wingull|51|0
+Pelipper|51|0
+Ralts|28|36
+Kirlia|28|36
+Gardevoir|28|36
+Surskit|33|0
+Masquerain|22|0
+Shroomish|27|90
+Breloom|27|90
+Slakoth|54|0
+Vigoroth|72|0
+Slaking|54|0
+Nincada|14|0
+Ninjask|3|0
+Shedinja|25|0
+Whismur|43|0
+Loudred|43|0
+Exploud|43|0
+Makuhita|47|62
+Hariyama|47|62
+Azurill|47|37
+Nosepass|5|42
+Skitty|56|96
+Delcatty|56|96
+Sableye|51|100
+Mawile|52|22
+Aron|5|69
+Lairon|5|69
+Aggron|5|69
+Meditite|74|0
+Medicham|74|0
+Electrike|9|31
+Manectric|9|31
+Plusle|57|0
+Minun|58|0
+Volbeat|35|68
+Illumise|12|110
+Roselia|30|38
+Gulpin|64|60
+Swalot|64|60
+Carvanha|24|0
+Sharpedo|24|0
+Wailmer|41|12
+Wailord|41|12
+Numel|12|86
+Camerupt|40|116
+Torkoal|73|0
+Spoink|47|20
+Grumpig|47|20
+Spinda|20|77
+Trapinch|52|71
+Vibrava|26|26
+Flygon|26|26
+Cacnea|8|0
+Cacturne|8|0
+Swablu|30|0
+Altaria|30|0
+Zangoose|17|0
+Seviper|61|0
+Lunatone|26|0
+Solrock|26|0
+Barboach|12|107
+Whiscash|12|107
+Corphish|52|75
+Crawdaunt|52|75
+Baltoy|26|0
+Claydol|26|0
+Lileep|21|0
+Cradily|21|0
+Anorith|4|0
+Armaldo|4|0
+Feebas|33|0
+Milotic|63|0
+Castform|59|0
+Kecleon|16|0
+Shuppet|15|119
+Banette|15|119
+Duskull|26|0
+Dusclops|46|0
+Tropius|34|94
+Chimecho|26|0
+Absol|46|105
+Wynaut|23|0
+Snorunt|39|115
+Glalie|39|115
+Spheal|47|115
+Sealeo|47|115
+Walrein|47|115
+Clamperl|75|0
+Huntail|33|0
+Gorebyss|33|0
+Relicanth|33|69
+Luvdisc|33|0
+Bagon|69|0
+Shelgon|69|0
+Salamence|22|0
+Beldum|29|0
+Metang|29|0
+Metagross|29|0
+Regirock|29|0
+Regice|29|0
+Registeel|29|0
+Latias|26|0
+Latios|26|0
+Kyogre|2|0
+Groudon|70|0
+Rayquaza|76|0
+Jirachi|32|0
+Deoxys|46|0
+Turtwig|65|0
+Grotle|65|0
+Torterra|65|0
+Chimchar|66|0
+Monferno|66|0
+Infernape|66|0
+Piplup|67|0
+Prinplup|67|0
+Empoleon|67|0
+Starly|51|0
+Staravia|22|0
+Staraptor|22|0
+Bidoof|86|109
+Bibarel|86|109
+Kricketot|61|0
+Kricketune|68|0
+Shinx|79|22
+Luxio|79|22
+Luxray|79|22
+Budew|30|38
+Roserade|30|38
+Cranidos|104|0
+Rampardos|104|0
+Shieldon|5|0
+Bastiodon|5|0
+Burmy|61|0
+Wormadam|107|0
+Mothim|68|0
+Combee|118|0
+Vespiquen|46|0
+Pachirisu|50|53
+Buizel|33|0
+Floatzel|33|0
+Cherubi|34|0
+Cherrim|122|0
+Shellos|60|114
+Gastrodon|60|114
+Ambipom|101|53
+Drifloon|106|84
+Drifblim|106|84
+Buneary|50|103
+Lopunny|56|103
+Mismagius|26|0
+Honchkrow|15|105
+Glameow|7|20
+Purugly|47|20
+Chingling|26|0
+Stunky|1|106
+Skuntank|1|106
+Bronzor|26|85
+Bronzong|26|85
+Bonsly|5|69
+Mime Jr.|43|111
+Happiny|30|32
+Chatot|51|77
+Spiritomb|46|0
+Gible|8|0
+Gabite|8|0
+Garchomp|8|0
+Munchlax|53|47
+Riolu|80|39
+Lucario|80|39
+Hippopotas|45|0
+Hippowdon|45|0
+Skorupi|4|97
+Drapion|4|97
+Croagunk|107|87
+Toxicroak|107|87
+Carnivine|26|0
+Finneon|33|114
+Lumineon|33|114
+Mantyke|33|11
+Snover|117|0
+Abomasnow|117|0
+Weavile|46|46
+Magnezone|42|5
+Lickilicky|20|12
+Rhyperior|31|116
+Tangrowth|34|102
+Electivire|78|0
+Magmortar|49|0
+Togekiss|55|32
+Yanmega|3|110
+Leafeon|102|102
+Glaceon|81|81
+Gliscor|52|8
+Mamoswine|12|81
+Porygon-Z|91|88
+Gallade|80|80
+Probopass|5|42
+Dusknoir|46|0
+Froslass|81|81
+Rotom|26|0
+Uxie|26|0
+Mesprit|26|0
+Azelf|26|0
+Dialga|46|0
+Palkia|46|0
+Heatran|18|0
+Regigigas|112|0
+Giratina|46|0
+Cresselia|26|0
+Phione|93|0
+Manaphy|93|0
+Darkrai|123|0
+Shaymin|30|0
+Arceus|121|0

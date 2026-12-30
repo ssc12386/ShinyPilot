@@ -1,0 +1,1471 @@
+0	1	0	5	6496	25443	日本		Japan	—
+0	1	2	5	6496	25443	日本	东京都	Japan	Tokyo
+0	1	3	2	7838	25728	日本	北海道	Japan	Hokkaido
+0	1	4	2	7430	25626	日本	青森县	Japan	Aomori
+0	1	5	5	7226	25698	日本	岩手县	Japan	Iwate
+0	1	6	5	6964	25650	日本	宫城县	Japan	Miyagi
+0	1	7	5	7229	25504	日本	秋田县	Japan	Akita
+0	1	8	5	6963	25549	日本	山形县	Japan	Yamagata
+0	1	9	5	6873	25572	日本	福岛县	Japan	Fukushima
+0	1	10	5	6622	25572	日本	茨城县	Japan	Ibaraki
+0	1	11	5	6653	25462	日本	枥木县	Japan	Tochigi
+0	1	12	5	6626	25316	日本	群马县	Japan	Gunma
+0	1	13	5	6530	25411	日本	琦玉县	Japan	Saitama
+0	1	14	5	6480	25505	日本	千叶县	Japan	Chiba
+0	1	15	5	6451	25423	日本	神奈川县	Japan	Kanagawa
+0	1	16	5	6682	24977	日本	富山县	Japan	Toyama
+0	1	17	5	6660	24874	日本	石川县	Japan	Ishikawa
+0	1	18	5	6563	24799	日本	福井县	Japan	Fukui
+0	1	19	5	6492	25223	日本	山梨县	Japan	Yamanashi
+0	1	20	5	6673	25157	日本	长野县	Japan	Nagano
+0	1	21	5	6901	25313	日本	新泻县	Japan	Niigata
+0	1	22	5	6443	24897	日本	歧阜县	Japan	Gifu
+0	1	23	5	6366	25196	日本	静冈县	Japan	Shizuoka
+0	1	24	5	6401	24934	日本	爱知县	Japan	Aichi
+0	1	25	5	6322	24853	日本	三重县	Japan	Mie
+0	1	26	5	6369	24742	日本	滋贺县	Japan	Shiga
+0	1	27	5	6373	24709	日本	京都府	Japan	Kyoto
+0	1	28	5	6312	24671	日本	大阪府	Japan	Osaka
+0	1	29	5	6315	24615	日本	兵库县	Japan	Hyogo
+0	1	30	5	6315	24727	日本	奈良县	Japan	Nara
+0	1	31	5	6230	24606	日本	和歌山县	Japan	Wakayama
+0	1	32	5	6459	24437	日本	鸟取县	Japan	Tottori
+0	1	33	5	6454	24224	日本	岛根县	Japan	Shimane
+0	1	34	5	6309	24379	日本	冈山县	Japan	Okayama
+0	1	35	5	6261	24114	日本	广岛县	Japan	Hiroshima
+0	1	36	5	6218	23931	日本	山口县	Japan	Yamaguchi
+0	1	37	5	6201	24498	日本	德岛县	Japan	Tokushima
+0	1	38	5	6246	24404	日本	香川县	Japan	Kagawa
+0	1	39	5	6160	24171	日本	爱媛县	Japan	Ehime
+0	1	40	5	6110	24312	日本	高知县	Japan	Kochi
+0	1	41	5	6113	23734	日本	福冈县	Japan	Fukuoka
+0	1	42	5	6051	23721	日本	佐贺县	Japan	Saga
+0	1	43	3	5958	23642	日本	长崎县	Japan	Nagasaki
+0	1	44	5	5972	23795	日本	熊本县	Japan	Kumamoto
+0	1	45	5	6049	23960	日本	大分县	Japan	Oita
+0	1	46	5	5813	23923	日本	宫崎县	Japan	Miyazaki
+0	1	47	5	5743	23766	日本	鹿儿岛县	Japan	Kagoshima
+0	1	48	13	4770	23244	日本	冲绳县	Japan	Okinawa
+1	8	1	9	3316	-11477	安圭拉		Anguilla	Anguilla
+1	9	0	9	3115	-11259	安提瓜和巴布达		Antigua and Barbuda	—
+1	9	2	9	3115	-11259	安提瓜和巴布达	圣约翰区	Antigua and Barbuda	Saint John
+1	9	3	9	3210	-11256	安提瓜和巴布达	巴布达岛	Antigua and Barbuda	Barbuda
+1	9	4	9	3119	-11250	安提瓜和巴布达	圣乔治区	Antigua and Barbuda	Saint George
+1	9	5	9	3100	-11265	安提瓜和巴布达	圣玛丽区	Antigua and Barbuda	Saint Mary
+1	9	6	9	3100	-11247	安提瓜和巴布达	圣保罗区	Antigua and Barbuda	Saint Paul
+1	9	7	9	3109	-11244	安提瓜和巴布达	圣彼得区	Antigua and Barbuda	Saint Peter
+1	9	8	9	3103	-11232	安提瓜和巴布达	圣菲利普区	Antigua and Barbuda	Saint Philip
+1	10	0	14	-6296	-10681	阿根廷		Argentina	—
+1	10	2	14	-6296	-10681	阿根廷	联邦首都区	Argentina	Distrito Federal
+1	10	3	14	-6359	-10549	阿根廷	布宜诺斯艾利斯省	Argentina	Buenos Aires
+1	10	4	14	-5182	-11975	阿根廷	卡塔马卡省	Argentina	Catamarca
+1	10	5	14	-4997	-10737	阿根廷	查科省	Argentina	Chaco
+1	10	6	3	-7882	-11851	阿根廷	丘布特省	Argentina	Chubut
+1	10	7	3	-5716	-11684	阿根廷	科尔多瓦省	Argentina	Córdoba
+1	10	8	14	-5000	-10710	阿根廷	科连特斯省	Argentina	Corrientes
+1	10	9	3	-5776	-11019	阿根廷	恩特雷里奥斯省	Argentina	Entre Ríos
+1	10	10	14	-4766	-10591	阿根廷	福尔摩沙省	Argentina	Formosa
+1	10	11	14	-4402	-11887	阿根廷	胡胡伊省	Argentina	Jujuy
+1	10	12	3	-6665	-11702	阿根廷	拉潘帕省	Argentina	La Pampa
+1	10	13	14	-5358	-12169	阿根廷	拉里奥哈省	Argentina	La Rioja
+1	10	14	3	-5986	-12527	阿根廷	门多萨省	Argentina	Mendoza
+1	10	15	14	-4984	-10173	阿根廷	米西奥内斯省	Argentina	Misiones
+1	10	16	3	-7090	-12391	阿根廷	内乌肯省	Argentina	Neuquén
+1	10	17	3	-7427	-11468	阿根廷	里奥内格罗省	Argentina	Río Negro
+1	10	18	14	-4511	-11908	阿根廷	萨尔塔省	Argentina	Salta
+1	10	19	3	-5741	-12476	阿根廷	圣胡安省	Argentina	San Juan
+1	10	20	3	-6062	-12078	阿根廷	圣路易斯省	Argentina	San Luis
+1	10	21	1	-9399	-12600	阿根廷	圣克鲁斯省	Argentina	Santa Cruz
+1	10	22	3	-5758	-11050	阿根廷	圣菲省	Argentina	Santa Fe
+1	10	23	14	-5057	-11699	阿根廷	圣地亚哥-德尔埃斯特罗省	Argentina	Santiago del Estero
+1	10	24	1	-9976	-12433	阿根廷	火地岛省	Argentina	Tierra del Fuego, Antártida e Islas del Atlántico Sur
+1	10	25	14	-4881	-11872	阿根廷	图库曼省	Argentina	Tucumán
+1	11	1	9	2278	-12749	阿鲁巴		Aruba	Aruba
+1	12	1	9	4566	-14081	巴哈马		Bahamas	Bahamas
+1	13	1	9	2384	-10852	巴巴多斯		Barbados	Barbados
+1	14	0	15	3140	-16159	伯利兹		Belize	—
+1	14	2	15	3140	-16159	伯利兹	卡约区	Belize	Cayo
+1	14	3	15	3182	-16053	伯利兹	伯利兹城	Belize	Belize
+1	14	4	15	3346	-16089	伯利兹	科罗萨尔区	Belize	Corozal
+1	14	5	15	3288	-16120	伯利兹	橘园区	Belize	Orange Walk
+1	14	6	15	3088	-16059	伯利兹	斯坦港区	Belize	Stann Creek
+1	14	7	15	2930	-16165	伯利兹	托莱多区	Belize	Toledo
+1	15	0	14	-3003	-12406	玻利维亚		Bolivia	—
+1	15	2	14	-3003	-12406	玻利维亚	拉巴斯省	Bolivia	La Paz
+1	15	3	14	-3466	-11880	玻利维亚	丘基萨卡省	Bolivia	Chuquisaca
+1	15	4	14	-3164	-12042	玻利维亚	科恰班巴省	Bolivia	Cochabamba
+1	15	5	14	-2700	-11814	玻利维亚	贝尼省	Bolivia	El Beni
+1	15	6	14	-3273	-12224	玻利维亚	奥鲁罗省	Bolivia	Oruro
+1	15	7	14	-2008	-12512	玻利维亚	潘多省	Bolivia	Pando
+1	15	8	14	-3565	-11969	玻利维亚	波托西省	Bolivia	Potosí
+1	15	9	14	-3240	-11499	玻利维亚	圣克鲁斯省	Bolivia	Santa Cruz
+1	15	10	14	-3916	-11787	玻利维亚	塔里哈省	Bolivia	Tarija
+1	16	0	14	-2873	-8722	巴西		Brazil	—
+1	16	2	14	-2873	-8722	巴西	联邦区	Brazil	Distrito Federal
+1	16	3	17	-1814	-12342	巴西	阿克里州	Brazil	Acre
+1	16	4	14	-1759	-6502	巴西	阿拉戈斯州	Brazil	Alagoas
+1	16	5	17	6	-9293	巴西	阿马帕州	Brazil	Amapá
+1	16	6	17	-566	-10927	巴西	亚马孙州	Brazil	Amazonas
+1	16	7	14	-2363	-7011	巴西	巴伊亚州	Brazil	Bahia
+1	16	8	14	-686	-7022	巴西	塞阿拉州	Brazil	Ceará
+1	16	9	14	-3698	-7345	巴西	圣埃斯皮里图州	Brazil	Espírito Santo
+1	16	10	14	-3722	-9942	巴西	南马托格罗索州	Brazil	Mato Grosso do Sul
+1	16	11	14	-458	-8058	巴西	马拉尼昂州	Brazil	Maranhão
+1	16	12	14	-2836	-10209	巴西	马托格罗索州	Brazil	Mato Grosso
+1	16	13	14	-3625	-7997	巴西	米纳斯吉拉斯州	Brazil	Minas Gerais
+1	16	14	14	-263	-8826	巴西	帕拉州	Brazil	Pará
+1	16	15	14	-1295	-6347	巴西	帕拉伊巴州	Brazil	Paraíba
+1	16	16	14	-4626	-8965	巴西	巴拉那州	Brazil	Paraná
+1	16	17	14	-925	-7794	巴西	皮奥伊州	Brazil	Piauí
+1	16	18	14	-4168	-7870	巴西	里约热内卢州	Brazil	Rio de Janeiro
+1	16	19	14	-1052	-6410	巴西	北里奥格兰德州	Brazil	Rio Grande do Norte
+1	16	20	14	-5467	-9320	巴西	南里奥格兰德州	Brazil	Rio Grande do Sul
+1	16	21	17	-1595	-11632	巴西	朗多尼亚州	Brazil	Rondônia
+1	16	22	17	512	-11044	巴西	罗赖马州	Brazil	Roraima
+1	16	23	14	-5021	-8841	巴西	圣卡塔琳娜州	Brazil	Santa Catarina
+1	16	24	14	-4284	-8486	巴西	圣保罗州	Brazil	São Paulo
+1	16	25	14	-1987	-6747	巴西	塞尔希培州	Brazil	Sergipe
+1	16	26	14	-3034	-8968	巴西	戈亚斯州	Brazil	Goiás
+1	16	27	14	-1465	-6353	巴西	伯南布哥州	Brazil	Pernambuco
+1	16	28	14	-1860	-8788	巴西	托坎廷斯州	Brazil	Tocantins
+1	17	1	9	3352	-11763	英属维尔京群岛		British Virgin Islands	British Virgin Islands
+1	18	0	1	8240	-13789	加拿大		Canada	—
+1	18	2	1	8240	-13789	加拿大	安大略省	Canada	Ontario
+1	18	3	1	9748	-20656	加拿大	艾伯塔省	Canada	Alberta
+1	18	4	10	8816	-22458	加拿大	不列颠哥伦比亚省	Canada	British Columbia
+1	18	5	7	9081	-17685	加拿大	马尼托巴省	Canada	Manitoba
+1	18	6	1	8364	-12136	加拿大	新不伦瑞克省	Canada	New Brunswick
+1	18	7	1	8659	-9599	加拿大	纽芬兰与拉布拉多省	Canada	Newfoundland and Labrador
+1	18	8	1	8173	-11559	加拿大	新斯科舍省	Canada	Nova Scotia
+1	18	9	1	8417	-11493	加拿大	爱德华王子岛省	Canada	Prince Edward Island
+1	18	10	1	8520	-12963	加拿大	魁北克省	Canada	Quebec
+1	18	11	1	9184	-19045	加拿大	萨斯喀彻温省	Canada	Saskatchewan
+1	18	12	0	11053	-24585	加拿大	育空地区	Canada	Yukon
+1	18	13	0	11369	-20817	加拿大	西北地区	Canada	Northwest Territories
+1	18	14	0	11605	-12472	加拿大	努纳维特地区	Canada	Nunavut
+1	19	1	15	3513	-14815	开曼群岛		Cayman Islands	Cayman Islands
+1	20	0	8	-6089	-12864	智利		Chile	—
+1	20	2	8	-6089	-12864	智利	圣地亚哥首都区	Chile	Región Metropolitana
+1	20	3	8	-6016	-13034	智利	瓦尔帕莱索大区	Chile	Valparaíso
+1	20	4	8	-8295	-13119	智利	伊瓦涅斯将军的艾森大区	Chile	Aisén del General Carlos Ibáñez del Campo
+1	20	5	8	-4305	-12815	智利	安托法加斯塔大区	Chile	Antofagasta
+1	20	6	8	-7051	-13216	智利	阿劳卡尼亚大区	Chile	Araucanía
+1	20	7	8	-4981	-12803	智利	阿塔卡马大区	Chile	Atacama
+1	20	8	8	-6705	-13298	智利	比奥比奥大区	Chile	Bío-Bío
+1	20	9	8	-5452	-12987	智利	科金博大区	Chile	Coquimbo
+1	20	10	8	-6219	-12879	智利	奥伊金斯将军解放者大区	Chile	Libertador General Bernardo O'Higgins
+1	20	11	8	-7549	-13277	智利	湖大区	Chile	Los Lagos
+1	20	12	1	-9675	-12909	智利	麦哲伦-智利南极大区	Chile	Magallanes y Antártica Chilena
+1	20	13	8	-6450	-13046	智利	马乌莱大区	Chile	Maule
+1	20	14	8	-3680	-12773	智利	塔拉帕卡大区	Chile	Tarapacá
+1	21	0	17	773	-13504	哥伦比亚		Colombia	—
+1	21	2	17	773	-13504	哥伦比亚	波哥大首都区	Colombia	Distrito Capital
+1	21	3	17	837	-13486	哥伦比亚	昆迪纳马卡省	Colombia	Cundinamarca
+1	21	4	17	-767	-12732	哥伦比亚	亚马孙省	Colombia	Amazonas
+1	21	5	17	1145	-13750	哥伦比亚	安提奥基亚省	Colombia	Antioquia
+1	21	6	17	1290	-12881	哥伦比亚	阿劳卡省	Colombia	Arauca
+1	21	7	9	1995	-13616	哥伦比亚	大西洋省	Colombia	Atlántico
+1	21	8	9	1893	-13746	哥伦比亚	玻利瓦尔省	Colombia	Bolívar
+1	21	9	17	1007	-13356	哥伦比亚	博亚卡省	Colombia	Boyacá
+1	21	10	17	922	-13748	哥伦比亚	卡尔达斯省	Colombia	Caldas
+1	21	11	17	294	-13765	哥伦比亚	卡克塔省	Colombia	Caquetá
+1	21	12	17	452	-13941	哥伦比亚	考卡省	Colombia	Cauca
+1	21	13	9	1907	-13334	哥伦比亚	塞萨尔省	Colombia	Cesar
+1	21	14	17	1036	-13955	哥伦比亚	乔科省	Colombia	Chocó
+1	21	15	17	1594	-13815	哥伦比亚	科尔多瓦省	Colombia	Córdoba
+1	21	16	17	467	-13224	哥伦比亚	瓜维亚雷省	Colombia	Guaviare
+1	21	17	17	703	-12365	哥伦比亚	瓜伊尼亚省	Colombia	Guainía
+1	21	18	17	533	-13713	哥伦比亚	乌伊拉省	Colombia	Huila
+1	21	19	9	2101	-13272	哥伦比亚	瓜希拉省	Colombia	La Guajira
+1	21	20	9	2047	-13508	哥伦比亚	马格达雷那省	Colombia	Magdalena
+1	21	21	17	756	-13404	哥伦比亚	梅塔省	Colombia	Meta
+1	21	22	17	220	-14068	哥伦比亚	纳里尼奥省	Colombia	Nariño
+1	21	23	17	1435	-13199	哥伦比亚	北桑坦德省	Colombia	Norte de Santander
+1	21	24	17	209	-13953	哥伦比亚	普图马约省	Colombia	Putumayo
+1	21	25	17	825	-13777	哥伦比亚	金迪奥省	Colombia	Quindío
+1	21	26	17	876	-13780	哥伦比亚	利萨拉尔达省	Colombia	Risaralda
+1	21	27	15	2290	-14873	哥伦比亚	圣安德烈斯-普罗维登西亚省	Colombia	Archipiélago de San Andrés, Providencia y Santa Catalina
+1	21	28	17	1297	-13312	哥伦比亚	桑坦德省	Colombia	Santander
+1	21	29	17	1693	-13725	哥伦比亚	苏克雷省	Colombia	Sucre
+1	21	30	17	808	-13695	哥伦比亚	托利马省	Colombia	Tolima
+1	21	31	17	625	-13930	哥伦比亚	考卡山谷省	Colombia	Valle del Cauca
+1	21	32	17	218	-12774	哥伦比亚	沃佩斯省	Colombia	Vaupés
+1	21	33	17	1126	-12283	哥伦比亚	维查达省	Colombia	Vichada
+1	21	34	17	972	-13178	哥伦比亚	卡萨纳雷省	Colombia	Casanare
+1	22	0	17	1808	-15306	哥斯达黎加		Costa Rica	—
+1	22	2	17	1808	-15306	哥斯达黎加	圣何塞省	Costa Rica	San José
+1	22	3	15	1823	-15331	哥斯达黎加	阿拉胡埃拉省	Costa Rica	Alajuela
+1	22	4	17	1796	-15276	哥斯达黎加	卡塔戈省	Costa Rica	Cartago
+1	22	5	15	1935	-15552	哥斯达黎加	瓜纳卡斯特省	Costa Rica	Guanacaste
+1	22	6	17	1820	-15312	哥斯达黎加	埃雷迪亚省	Costa Rica	Heredia
+1	22	7	17	1820	-15115	哥斯达黎加	利蒙省	Costa Rica	Limón
+1	22	8	17	1814	-15443	哥斯达黎加	蓬塔雷纳斯省	Costa Rica	Puntarenas
+1	23	1	9	2785	-11177	多米尼克		Dominica	Dominica
+1	24	0	9	3361	-12724	多米尼加共和国		Dominican Republic	—
+1	24	2	9	3361	-12724	多米尼加共和国	国家区	Dominican Republic	Distrito Nacional
+1	24	3	9	3358	-12876	多米尼加共和国	阿苏阿省	Dominican Republic	Azua
+1	24	4	9	3361	-13001	多米尼加共和国	巴奥鲁科省	Dominican Republic	Baoruco
+1	24	5	9	3313	-12943	多米尼加共和国	巴拉奥纳省	Dominican Republic	Barahona
+1	24	6	9	3558	-13052	多米尼加共和国	达哈朋省	Dominican Republic	Dajabón
+1	24	7	9	3513	-12788	多米尼加共和国	杜华德省	Dominican Republic	Duarte
+1	24	8	9	3531	-12837	多米尼加共和国	艾斯派亚省	Dominican Republic	Espaillat
+1	24	9	9	3366	-13080	多米尼加共和国	独立省	Dominican Republic	Independencia
+1	24	10	9	3404	-12500	多米尼加共和国	圣母省	Dominican Republic	La Altagracia
+1	24	11	9	3436	-13053	多米尼加共和国	埃利亚斯皮亚省	Dominican Republic	Elías Piña
+1	24	12	9	3352	-12554	多米尼加共和国	罗马纳省	Dominican Republic	La Romana
+1	24	13	9	3528	-12712	多米尼加共和国	玛丽亚-桑其斯省	Dominican Republic	María Trinidad Sánchez
+1	24	14	9	3580	-13046	多米尼加共和国	基度山省	Dominican Republic	Monte Cristi
+1	24	15	9	3282	-13061	多米尼加共和国	佩德纳莱斯省	Dominican Republic	Pedernales
+1	24	16	9	3328	-12803	多米尼加共和国	佩拉维亚省	Dominican Republic	Peravia
+1	24	17	9	3604	-12867	多米尼加共和国	银港省	Dominican Republic	Puerto Plata
+1	24	18	9	3531	-12806	多米尼加共和国	萨尔塞多省	Dominican Republic	Salcedo
+1	24	19	9	3498	-12618	多米尼加共和国	山美纳省	Dominican Republic	Samaná
+1	24	20	9	3467	-12770	多米尼加共和国	桑切斯-拉米斯省	Dominican Republic	Sánchez Ramírez
+1	24	21	9	3422	-12967	多米尼加共和国	圣胡安省	Dominican Republic	San Juan
+1	24	22	9	3358	-12615	多米尼加共和国	圣彼德省	Dominican Republic	San Pedro de Macorís
+1	24	23	9	3540	-12870	多米尼加共和国	圣地亚哥省	Dominican Republic	Santiago
+1	24	24	9	3543	-12985	多米尼加共和国	圣地亚哥-罗里盖兹省	Dominican Republic	Santiago Rodríguez
+1	24	25	9	3562	-12940	多米尼加共和国	巴韦德省	Dominican Republic	Valverde
+1	24	26	9	3416	-12567	多米尼加共和国	赛堡省	Dominican Republic	El Seíbo
+1	24	27	9	3416	-12606	多米尼加共和国	阿托马约省	Dominican Republic	Hato Mayor
+1	24	28	9	3498	-12837	多米尼加共和国	拉维加省	Dominican Republic	La Vega
+1	24	29	9	3446	-12818	多米尼加共和国	主教-瑙黎省	Dominican Republic	Monseñor Nouel
+1	24	30	9	3422	-12703	多米尼加共和国	银山省	Dominican Republic	Monte Plata
+1	24	31	9	3352	-12761	多米尼加共和国	圣克里斯多堡省	Dominican Republic	San Cristóbal
+1	25	0	17	-39	-14290	厄瓜多尔		Ecuador	—
+1	25	2	17	-39	-14290	厄瓜多尔	皮钦查省	Ecuador	Pichincha
+1	25	3	17	-163	-16311	厄瓜多尔	加拉帕戈斯省	Ecuador	Galápagos
+1	25	4	17	-524	-14378	厄瓜多尔	阿苏艾省	Ecuador	Azuay
+1	25	5	17	-291	-14381	厄瓜多尔	玻利瓦尔省	Ecuador	Bolívar
+1	25	6	17	-497	-14351	厄瓜多尔	卡尼亚尔省	Ecuador	Cañar
+1	25	7	17	145	-14150	厄瓜多尔	卡尔奇省	Ecuador	Carchi
+1	25	8	17	-303	-14314	厄瓜多尔	钦博拉索省	Ecuador	Chimborazo
+1	25	9	17	-169	-14311	厄瓜多尔	科托帕希省	Ecuador	Cotopaxi
+1	25	10	17	-594	-14557	厄瓜多尔	埃尔奥罗省	Ecuador	El Oro
+1	25	11	17	179	-14508	厄瓜多尔	埃斯梅拉尔达斯省	Ecuador	Esmeraldas
+1	25	12	17	-394	-14545	厄瓜多尔	瓜亚斯省	Ecuador	Guayas
+1	25	13	17	63	-14220	厄瓜多尔	因巴布拉省	Ecuador	Imbabura
+1	25	14	17	-728	-14420	厄瓜多尔	洛哈省	Ecuador	Loja
+1	25	15	17	-330	-14475	厄瓜多尔	洛斯里奥斯省	Ecuador	Los Ríos
+1	25	16	17	-191	-14645	厄瓜多尔	马纳比省	Ecuador	Manabí
+1	25	17	17	-421	-14220	厄瓜多尔	莫罗纳-圣地亚哥省	Ecuador	Morona-Santiago
+1	25	18	17	-266	-14196	厄瓜多尔	帕斯塔萨省	Ecuador	Pastaza
+1	25	19	17	-227	-14311	厄瓜多尔	通古拉瓦省	Ecuador	Tungurahua
+1	25	20	17	-740	-14373	厄瓜多尔	萨莫拉-钦奇佩省	Ecuador	Zamora-Chinchipe
+1	25	21	17	15	-13996	厄瓜多尔	苏昆毕奥斯省	Ecuador	Sucumbios
+1	25	22	17	-179	-14166	厄瓜多尔	纳波省	Ecuador	Napo
+1	25	23	17	-145	-13902	厄瓜多尔	奥雷利亚纳省	Ecuador	Orellana
+1	25	24	17	-405	-14719	厄瓜多尔	圣埃伦娜省	Ecuador	Santa Elena
+1	25	25	17	-45	-14408	厄瓜多尔	圣多明各-德洛斯查奇拉斯省	Ecuador	Santo Domingo de los Tsáchilas
+1	26	0	15	2495	-16238	萨尔瓦多		El Salvador	—
+1	26	2	15	2495	-16238	萨尔瓦多	圣萨尔瓦多省	El Salvador	San Salvador
+1	26	3	15	2534	-16355	萨尔瓦多	阿瓦查潘省	El Salvador	Ahuachapán
+1	26	4	15	2524	-16135	萨尔瓦多	卡瓦尼亚斯省	El Salvador	Cabañas
+1	26	5	15	2554	-16189	萨尔瓦多	查拉特南戈省	El Salvador	Chalatenango
+1	26	6	15	2497	-16189	萨尔瓦多	库斯卡特兰省	El Salvador	Cuscatlán
+1	26	7	15	2489	-16252	萨尔瓦多	拉利伯塔德省	El Salvador	La Libertad
+1	26	8	15	2457	-16177	萨尔瓦多	拉巴斯省	El Salvador	La Paz
+1	26	9	15	2427	-15991	萨尔瓦多	拉乌尼翁省	El Salvador	La Unión
+1	26	10	15	2494	-16038	萨尔瓦多	莫拉桑省	El Salvador	Morazán
+1	26	11	15	2454	-16053	萨尔瓦多	圣米格尔省	El Salvador	San Miguel
+1	26	12	15	2547	-16303	萨尔瓦多	圣安娜省	El Salvador	Santa Ana
+1	26	13	15	2481	-16165	萨尔瓦多	圣维森特省	El Salvador	San Vicente
+1	26	14	15	2497	-16333	萨尔瓦多	松索纳特省	El Salvador	Sonsonate
+1	26	15	15	2430	-16101	萨尔瓦多	乌苏卢坦省	El Salvador	Usulután
+1	27	1	17	898	-9526	法属圭亚那		French Guiana	French Guiana
+1	28	1	9	2193	-11241	格林纳达		Grenada	Grenada
+1	29	1	9	2912	-11235	瓜德罗普		Guadeloupe	Guadeloupe
+1	30	0	15	2661	-16479	危地马拉		Guatemala	—
+1	30	2	15	2661	-16479	危地马拉	危地马拉省	Guatemala	Guatemala
+1	30	3	15	2818	-16450	危地马拉	上韦拉帕斯省	Guatemala	Alta Verapaz
+1	30	4	15	2748	-16432	危地马拉	下韦拉帕斯省	Guatemala	Baja Verapaz
+1	30	5	15	2670	-16532	危地马拉	奇马尔特南戈省	Guatemala	Chimaltenango
+1	30	6	15	2694	-16302	危地马拉	奇基穆拉省	Guatemala	Chiquimula
+1	30	7	15	2704	-16395	危地马拉	埃尔普罗格雷索省	Guatemala	El Progreso
+1	30	8	15	2604	-16526	危地马拉	埃斯昆特拉省	Guatemala	Escuintla
+1	30	9	15	2788	-16651	危地马拉	韦韦特南戈省	Guatemala	Huehuetenango
+1	30	10	15	2861	-16129	危地马拉	伊萨瓦尔省	Guatemala	Izabal
+1	30	11	15	2663	-16380	危地马拉	哈拉帕省	Guatemala	Jalapa
+1	30	12	15	2600	-16365	危地马拉	胡蒂亚帕省	Guatemala	Jutiapa
+1	30	13	15	3082	-16362	危地马拉	佩滕省	Guatemala	Petén
+1	30	14	15	2700	-16660	危地马拉	克萨尔特南戈省	Guatemala	Quetzaltenango
+1	30	15	15	2736	-16593	危地马拉	基切省	Guatemala	Quiché
+1	30	16	15	2645	-16690	危地马拉	雷塔卢莱乌省	Guatemala	Retalhuleu
+1	30	17	15	2650	-16517	危地马拉	萨卡特佩克斯省	Guatemala	Sacatepéquez
+1	30	18	15	2724	-16711	危地马拉	圣马科斯省	Guatemala	San Marcos
+1	30	19	15	2598	-16438	危地马拉	圣罗莎省	Guatemala	Santa Rosa
+1	30	20	15	2688	-16599	危地马拉	索洛拉省	Guatemala	Sololá
+1	30	21	15	2645	-16657	危地马拉	苏奇特佩克斯省	Guatemala	Suchitepéquez
+1	30	22	15	2715	-16632	危地马拉	托托尼卡潘省	Guatemala	Totonicapán
+1	30	23	15	2724	-16299	危地马拉	萨卡帕省	Guatemala	Zacapa
+1	31	0	17	1237	-10588	圭亚那		Guyana	—
+1	31	2	17	1237	-10588	圭亚那	德梅拉拉-马海卡区	Guyana	Demerara-Mahaica
+1	31	3	17	1492	-10883	圭亚那	巴里马-瓦伊尼区	Guyana	Barima-Waini
+1	31	4	17	1165	-10670	圭亚那	库尤尼-马扎鲁尼区	Guyana	Cuyuni-Mazaruni
+1	31	5	17	1137	-10470	圭亚那	东伯比斯-科兰太因区	Guyana	East Berbice-Corentyne
+1	31	6	17	1250	-10634	圭亚那	埃塞奎博群岛-西德梅拉拉区	Guyana	Essequibo Islands-West Demerara
+1	31	7	17	1165	-10485	圭亚那	马海卡-伯比斯区	Guyana	Mahaica-Berbice
+1	31	8	17	1322	-10649	圭亚那	波默伦-苏佩纳姆区	Guyana	Pomeroon-Supenaam
+1	31	9	17	958	-10767	圭亚那	波塔罗-锡帕鲁尼区	Guyana	Potaro-Siparuni
+1	31	10	17	1092	-10613	圭亚那	上德梅拉拉-伯比斯区	Guyana	Upper Demerara-Berbice
+1	31	11	17	615	-10886	圭亚那	上塔库图-上埃塞奎博区	Guyana	Upper Takutu-Upper Essequibo
+1	32	0	9	3374	-13168	海地		Haiti	—
+1	32	2	9	3374	-13168	海地	西部省	Haiti	Ouest
+1	32	3	9	3631	-13258	海地	西北省	Haiti	Nord-Ouest
+1	32	4	9	3540	-13231	海地	阿蒂博尼特省	Haiti	Artibonite
+1	32	5	9	3486	-13110	海地	中部省	Haiti	Centre
+1	32	6	9	3395	-13492	海地	大湾省	Haiti	Grand'Anse
+1	32	7	9	3596	-13144	海地	北部省	Haiti	Nord
+1	32	8	9	3580	-13078	海地	东北省	Haiti	Nord-Est
+1	32	9	9	3313	-13425	海地	南部省	Haiti	Sud
+1	32	10	9	3319	-13204	海地	东南省	Haiti	Sud-Est
+1	32	11	9	3357	-13305	海地	尼普斯省	Haiti	Nippes
+1	33	0	15	2566	-15877	洪都拉斯		Honduras	—
+1	33	2	15	2566	-15877	洪都拉斯	弗朗西斯科-莫拉桑省	Honduras	Francisco Morazán
+1	33	3	15	2873	-15801	洪都拉斯	阿特兰蒂达省	Honduras	Atlántida
+1	33	4	15	2424	-15877	洪都拉斯	乔卢特卡省	Honduras	Choluteca
+1	33	5	15	2897	-15655	洪都拉斯	科隆省	Honduras	Colón
+1	33	6	15	2630	-15953	洪都拉斯	科马亚瓜省	Honduras	Comayagua
+1	33	7	15	2688	-16162	洪都拉斯	科潘省	Honduras	Copán
+1	33	8	15	2821	-16025	洪都拉斯	科尔特斯省	Honduras	Cortés
+1	33	9	15	2536	-15810	洪都拉斯	埃尔帕拉伊索省	Honduras	El Paraíso
+1	33	10	15	2779	-15249	洪都拉斯	格拉西亚斯-阿迪奥斯省	Honduras	Gracias a Dios
+1	33	11	15	2603	-16053	洪都拉斯	因蒂布卡省	Honduras	Intibucá
+1	33	12	15	2967	-15755	洪都拉斯	海湾群岛省	Honduras	Islas de la Bahía
+1	33	13	15	2606	-15962	洪都拉斯	拉巴斯省	Honduras	La Paz
+1	33	14	15	2654	-16126	洪都拉斯	伦皮拉省	Honduras	Lempira
+1	33	15	15	2627	-16235	洪都拉斯	奥科特佩克省	Honduras	Ocotepeque
+1	33	16	15	2666	-15692	洪都拉斯	奥兰乔省	Honduras	Olancho
+1	33	17	15	2715	-16062	洪都拉斯	圣巴巴拉省	Honduras	Santa Bárbara
+1	33	18	15	2464	-15926	洪都拉斯	山谷省	Honduras	Valle
+1	33	19	15	2754	-15862	洪都拉斯	约罗省	Honduras	Yoro
+1	34	0	9	3276	-13981	牙买加		Jamaica	—
+1	34	2	9	3276	-13981	牙买加	圣托马斯区	Jamaica	Saint Thomas
+1	34	3	9	3270	-14059	牙买加	克拉伦登区	Jamaica	Clarendon
+1	34	4	9	3358	-14229	牙买加	汉诺威区	Jamaica	Hanover
+1	34	5	9	3282	-14108	牙买加	曼彻斯特区	Jamaica	Manchester
+1	34	6	9	3310	-13920	牙买加	波特兰区	Jamaica	Portland
+1	34	7	9	3276	-13981	牙买加	圣安德鲁区	Jamaica	Saint Andrew
+1	34	8	9	3355	-14053	牙买加	圣安娜区	Jamaica	Saint Ann
+1	34	9	9	3273	-14008	牙买加	圣凯瑟琳区	Jamaica	Saint Catherine
+1	34	10	9	3279	-14172	牙买加	圣伊丽莎白区	Jamaica	Saint Elizabeth
+1	34	11	9	3361	-14184	牙买加	圣詹姆斯区	Jamaica	Saint James
+1	34	12	9	3343	-13999	牙买加	圣玛丽区	Jamaica	Saint Mary
+1	34	13	9	3367	-14135	牙买加	特里洛尼区	Jamaica	Trelawny
+1	34	14	9	3316	-14223	牙买加	西摩兰区	Jamaica	Westmoreland
+1	34	15	9	3267	-13977	牙买加	金斯敦区	Jamaica	Kingston
+1	35	1	9	2657	-11119	马提尼克		Martinique	Martinique
+1	36	0	15	3537	-18047	墨西哥		Mexico	—
+1	36	2	15	3537	-18047	墨西哥	联邦区	Mexico	Distrito Federal
+1	36	3	10	3983	-18623	墨西哥	阿瓜斯卡连特斯州	Mexico	Aguascalientes
+1	36	4	10	5944	-21020	墨西哥	下加里福尼亚州	Mexico	Baja California
+1	36	5	10	4399	-20079	墨西哥	南下加里福尼亚州	Mexico	Baja California Sur
+1	36	6	15	3613	-16481	墨西哥	坎佩切州	Mexico	Campeche
+1	36	7	15	3049	-16951	墨西哥	恰帕斯州	Mexico	Chiapas
+1	36	8	10	5212	-19311	墨西哥	奇瓦瓦州	Mexico	Chihuahua
+1	36	9	10	4626	-18386	墨西哥	科阿韦拉州	Mexico	Coahuila de Zaragoza
+1	36	10	15	3501	-18881	墨西哥	科利马州	Mexico	Colima
+1	36	11	10	4375	-19053	墨西哥	杜兰戈州	Mexico	Durango
+1	36	12	10	3825	-18432	墨西哥	瓜纳华托州	Mexico	Guanajuato
+1	36	13	15	3194	-18113	墨西哥	格雷罗州	Mexico	Guerrero
+1	36	14	10	3662	-17973	墨西哥	伊达尔戈州	Mexico	Hidalgo
+1	36	15	10	3762	-18811	墨西哥	哈利斯科州	Mexico	Jalisco
+1	36	16	15	3511	-18143	墨西哥	墨西哥州	Mexico	México
+1	36	17	15	3586	-18407	墨西哥	米却肯州	Mexico	Michoacán de Ocampo
+1	36	18	15	3443	-18067	墨西哥	莫雷洛斯州	Mexico	Morelos
+1	36	19	10	3913	-19096	墨西哥	纳亚里特州	Mexico	Nayarit
+1	36	20	10	4672	-18262	墨西哥	新莱昂州	Mexico	Nuevo León
+1	36	21	15	3103	-17606	墨西哥	瓦哈卡州	Mexico	Oaxaca
+1	36	22	15	3467	-17876	墨西哥	普埃布拉州	Mexico	Puebla
+1	36	23	10	3750	-18274	墨西哥	克雷塔罗州	Mexico	Querétaro de Arteaga
+1	36	24	15	3367	-16074	墨西哥	金塔纳罗奥州	Mexico	Quintana Roo
+1	36	25	10	4032	-18383	墨西哥	圣路易斯波托西州	Mexico	San Luis Potosí
+1	36	26	10	4514	-19549	墨西哥	锡那罗亚州	Mexico	Sinaloa
+1	36	27	10	5291	-20200	墨西哥	索诺拉州	Mexico	Sonora
+1	36	28	15	3273	-16914	墨西哥	塔巴斯科州	Mexico	Tabasco
+1	36	29	10	4320	-18046	墨西哥	塔毛利帕斯州	Mexico	Tamaulipas
+1	36	30	15	3515	-17884	墨西哥	特拉斯卡拉州	Mexico	Tlaxcala
+1	36	31	15	3555	-17643	墨西哥	韦拉克鲁斯州	Mexico	Veracruz-Llave
+1	36	32	9	3816	-16314	墨西哥	尤卡坦州	Mexico	Yucatán
+1	36	33	10	4147	-18674	墨西哥	萨卡特卡斯州	Mexico	Zacatecas
+1	37	1	9	3040	-11326	蒙特塞拉特		Montserrat	Montserrat
+1	38	1	9	2202	-12545	荷属安的列斯		Netherlands Antilles	Netherlands Antilles
+1	39	0	15	2211	-15704	尼加拉瓜		Nicaragua	—
+1	39	2	15	2211	-15704	尼加拉瓜	马那瓜省	Nicaragua	Managua
+1	39	3	15	2269	-15595	尼加拉瓜	博阿科省	Nicaragua	Boaco
+1	39	4	15	2157	-15692	尼加拉瓜	卡拉索省	Nicaragua	Carazo
+1	39	5	15	2296	-15865	尼加拉瓜	奇南德加省	Nicaragua	Chinandega
+1	39	6	15	2199	-15546	尼加拉瓜	琼塔莱斯省	Nicaragua	Chontales
+1	39	7	15	2381	-15719	尼加拉瓜	埃斯特利省	Nicaragua	Estelí
+1	39	8	15	2172	-15646	尼加拉瓜	格拉纳达省	Nicaragua	Granada
+1	39	9	15	2384	-15655	尼加拉瓜	希诺特加省	Nicaragua	Jinotega
+1	39	10	15	2263	-15815	尼加拉瓜	莱昂省	Nicaragua	León
+1	39	11	15	2454	-15762	尼加拉瓜	马德里斯省	Nicaragua	Madriz
+1	39	12	15	2178	-15674	尼加拉瓜	马萨亚省	Nicaragua	Masaya
+1	39	13	15	2351	-15640	尼加拉瓜	马塔加尔帕省	Nicaragua	Matagalpa
+1	39	14	15	2481	-15743	尼加拉瓜	新塞哥维亚省	Nicaragua	Nueva Segovia
+1	39	15	15	2023	-15434	尼加拉瓜	圣胡安河省	Nicaragua	Río San Juan
+1	39	16	15	2081	-15625	尼加拉瓜	里瓦斯省	Nicaragua	Rivas
+1	39	17	15	2554	-15179	尼加拉瓜	北大西洋自治区	Nicaragua	Atlántico Norte
+1	39	18	15	2184	-15246	尼加拉瓜	南大西洋自治区	Nicaragua	Atlántico Sur
+1	40	0	17	1632	-14478	巴拿马		Panama	—
+1	40	2	17	1632	-14478	巴拿马	巴拿马省	Panama	Panamá
+1	40	3	17	1699	-14973	巴拿马	博卡斯-德尔托罗省	Panama	Bocas del Toro
+1	40	4	17	1535	-15006	巴拿马	奇里基省	Panama	Chiriquí
+1	40	5	17	1550	-14630	巴拿马	科克莱省	Panama	Coclé
+1	40	6	17	1703	-14545	巴拿马	科隆省	Panama	Colón
+1	40	7	17	1529	-14225	巴拿马	达连省	Panama	Darién
+1	40	8	17	1450	-14642	巴拿马	埃雷拉省	Panama	Herrera
+1	40	9	17	1413	-14615	巴拿马	洛斯桑托斯省	Panama	Los Santos
+1	40	10	17	1741	-14373	巴拿马	圣布拉斯特区	Panama	Kuna Yala
+1	40	11	17	1474	-14742	巴拿马	贝拉瓜斯省	Panama	Veraguas
+1	41	0	14	-4599	-10497	巴拉圭		Paraguay	—
+1	41	2	14	-4599	-10497	巴拉圭	中央省	Paraguay	Central
+1	41	3	14	-4642	-9982	巴拉圭	上巴拉那省	Paraguay	Alto Paraná
+1	41	4	14	-4187	-10194	巴拉圭	阿曼拜省	Paraguay	Amambay
+1	41	5	14	-4626	-10276	巴拉圭	卡瓜苏省	Paraguay	Caaguazú
+1	41	6	14	-4763	-10194	巴拉圭	卡萨帕省	Paraguay	Caazapá
+1	41	7	14	-4261	-10455	巴拉圭	康塞普西翁省	Paraguay	Concepción
+1	41	8	14	-4620	-10403	巴拉圭	科迪勒拉省	Paraguay	Cordillera
+1	41	9	14	-4687	-10273	巴拉圭	瓜伊拉省	Paraguay	Guairá
+1	41	10	14	-4975	-10176	巴拉圭	伊塔普阿省	Paraguay	Itapúa
+1	41	11	14	-4915	-10376	巴拉圭	米西奥内斯省	Paraguay	Misiones
+1	41	12	14	-4915	-10558	巴拉圭	涅恩布库省	Paraguay	Ñeembucú
+1	41	13	14	-4666	-10403	巴拉圭	巴拉瓜里省	Paraguay	Paraguarí
+1	41	14	14	-4278	-10710	巴拉圭	阿耶斯总统省	Paraguay	Presidente Hayes
+1	41	15	14	-4387	-10391	巴拉圭	圣佩德罗省	Paraguay	San Pedro
+1	41	16	14	-4378	-9894	巴拉圭	卡宁迪尤省	Paraguay	Canindeyú
+1	41	17	14	-4599	-10497	巴拉圭	亚松森首都特别区	Paraguay	Asunción
+1	41	18	14	-3829	-10540	巴拉圭	上巴拉圭省	Paraguay	Alto Paraguay
+1	41	19	14	-4068	-10928	巴拉圭	博克龙省	Paraguay	Boquerón
+1	42	0	14	-2193	-14026	秘鲁		Peru	—
+1	42	2	14	-2193	-14026	秘鲁	利马省	Peru	Lima
+1	42	3	17	-1131	-14172	秘鲁	亚马孙省	Peru	Amazonas
+1	42	4	17	-1735	-14114	秘鲁	安卡什省	Peru	Ancash
+1	42	5	14	-2481	-13267	秘鲁	阿普里马克省	Peru	Apurímac
+1	42	6	14	-2985	-13022	秘鲁	阿雷基帕省	Peru	Arequipa
+1	42	7	14	-2395	-13512	秘鲁	阿亚库乔省	Peru	Ayacucho
+1	42	8	17	-1304	-14293	秘鲁	卡哈马卡省	Peru	Cajamarca
+1	42	9	14	-2196	-14044	秘鲁	卡亚俄区	Peru	Callao
+1	42	10	14	-2460	-13103	秘鲁	库斯科省	Peru	Cuzco
+1	42	11	14	-2324	-13650	秘鲁	万卡韦利卡省	Peru	Huancavelica
+1	42	12	17	-1805	-13877	秘鲁	瓦努科省	Peru	Huánuco
+1	42	13	14	-2561	-13785	秘鲁	伊卡省	Peru	Ica
+1	42	14	14	-2196	-13695	秘鲁	胡宁省	Peru	Junín
+1	42	15	17	-1476	-14386	秘鲁	拉利伯塔德省	Peru	La Libertad
+1	42	16	17	-1233	-14534	秘鲁	兰巴耶克省	Peru	Lambayeque
+1	42	17	17	-682	-13334	秘鲁	洛雷托省	Peru	Loreto
+1	42	18	14	-2293	-12594	秘鲁	马德雷德迪奥斯省	Peru	Madre de Dios
+1	42	19	14	-3130	-12913	秘鲁	莫克瓜省	Peru	Moquegua
+1	42	20	14	-1944	-13883	秘鲁	帕斯科省	Peru	Pasco
+1	42	21	17	-946	-14678	秘鲁	皮乌拉省	Peru	Piura
+1	42	22	14	-2882	-12749	秘鲁	普诺省	Peru	Puno
+1	42	23	17	-1101	-14011	秘鲁	圣马丁省	Peru	San Martín
+1	42	24	14	-3277	-12788	秘鲁	塔克纳省	Peru	Tacna
+1	42	25	17	-649	-14643	秘鲁	通贝斯省	Peru	Tumbes
+1	42	26	17	-1525	-13569	秘鲁	乌卡亚利省	Peru	Ucayali
+1	43	0	9	3149	-11417	圣基茨和尼维斯		St. Kitts and Nevis	—
+1	43	2	9	3149	-11417	圣基茨和尼维斯	圣乔治巴斯特尔区	St. Kitts and Nevis	Saint George Basseterre
+1	43	3	9	3161	-11423	圣基茨和尼维斯	克赖斯特彻奇尼古拉镇区	St. Kitts and Nevis	Christ Church Nichola Town
+1	43	4	9	3158	-11438	圣基茨和尼维斯	圣安妮桑迪波因特区	St. Kitts and Nevis	Saint Anne Sandy Point
+1	43	5	9	3119	-11386	圣基茨和尼维斯	圣乔治金杰兰区	St. Kitts and Nevis	Saint George Gingerland
+1	43	6	9	3131	-11392	圣基茨和尼维斯	圣詹姆斯温德沃德区	St. Kitts and Nevis	Saint James Windward
+1	43	7	9	3167	-11429	圣基茨和尼维斯	圣约翰卡皮斯特尔区	St. Kitts and Nevis	Saint John Capesterre
+1	43	8	9	3115	-11395	圣基茨和尼维斯	圣约翰菲格特里区	St. Kitts and Nevis	Saint John Figtree
+1	43	9	9	3158	-11420	圣基茨和尼维斯	圣玛丽卡永区	St. Kitts and Nevis	Saint Mary Cayon
+1	43	10	9	3167	-11435	圣基茨和尼维斯	圣保罗卡皮斯特尔区	St. Kitts and Nevis	Saint Paul Capesterre
+1	43	11	9	3119	-11399	圣基茨和尼维斯	圣保罗查尔斯敦区	St. Kitts and Nevis	Saint Paul Charlestown
+1	43	12	9	3152	-11417	圣基茨和尼维斯	圣彼得巴斯特尔区	St. Kitts and Nevis	Saint Peter Basseterre
+1	43	13	9	3125	-11399	圣基茨和尼维斯	圣托马斯洛兰区	St. Kitts and Nevis	Saint Thomas Lowland
+1	43	14	9	3152	-11435	圣基茨和尼维斯	圣托马斯米德尔艾兰区	St. Kitts and Nevis	Saint Thomas Middle Island
+1	43	15	9	3146	-11426	圣基茨和尼维斯	特里尼蒂帕尔梅托波因特区	St. Kitts and Nevis	Trinity Palmetto Point
+1	44	1	9	2548	-11104	圣卢西亚		St. Lucia	St. Lucia
+1	45	1	9	2390	-11144	圣文森特和格林纳丁斯		St. Vincent and the Grenadines	St. Vincent and the Grenadines
+1	46	0	17	1061	-10042	苏里南		Suriname	—
+1	46	2	17	1061	-10042	苏里南	帕拉马里博市	Suriname	Paramaribo
+1	46	3	17	922	-10006	苏里南	布罗科蓬多区	Suriname	Brokopondo
+1	46	4	17	1071	-10027	苏里南	科默韦讷区	Suriname	Commewijne
+1	46	5	17	1071	-10252	苏里南	科罗尼区	Suriname	Coronie
+1	46	6	17	1001	-9839	苏里南	马罗韦讷区	Suriname	Marowijne
+1	46	7	17	1083	-10373	苏里南	尼克里区	Suriname	Nickerie
+1	46	8	17	1016	-10045	苏里南	帕拉区	Suriname	Para
+1	46	9	17	1055	-10097	苏里南	萨拉马卡区	Suriname	Saramacca
+1	46	10	17	946	-10406	苏里南	西帕里维尼区	Suriname	Sipaliwini
+1	46	11	17	1037	-10054	苏里南	瓦尼卡区	Suriname	Wanica
+1	47	0	9	1938	-11198	特立尼达和多巴哥		Trinidad and Tobago	—
+1	47	2	9	1938	-11198	特立尼达和多巴哥	西班牙港市	Trinidad and Tobago	Port-of-Spain
+1	47	3	9	1935	-11156	特立尼达和多巴哥	阿里马市	Trinidad and Tobago	Arima
+1	47	4	9	1914	-11180	特立尼达和多巴哥	卡罗尼郡	Trinidad and Tobago	Caroni
+1	47	5	9	1859	-11104	特立尼达和多巴哥	马亚罗郡	Trinidad and Tobago	Mayaro
+1	47	6	9	1875	-11138	特立尼达和多巴哥	纳里瓦郡	Trinidad and Tobago	Nariva
+1	47	7	9	1926	-11125	特立尼达和多巴哥	圣安德鲁郡	Trinidad and Tobago	Saint Andrew
+1	47	8	9	1966	-11107	特立尼达和多巴哥	圣戴维郡	Trinidad and Tobago	Saint David
+1	47	9	9	1935	-11174	特立尼达和多巴哥	圣乔治郡	Trinidad and Tobago	Saint George
+1	47	10	9	1853	-11229	特立尼达和多巴哥	圣帕特里克郡	Trinidad and Tobago	Saint Patrick
+1	47	11	9	1872	-11189	特立尼达和多巴哥	圣费尔南多市	Trinidad and Tobago	San Fernando
+1	47	12	9	2035	-11056	特立尼达和多巴哥	多巴哥岛	Trinidad and Tobago	Tobago
+1	47	13	9	1868	-11174	特立尼达和多巴哥	维多利亚郡	Trinidad and Tobago	Victoria
+1	47	14	9	1851	-11228	特立尼达和多巴哥	福廷岬市	Trinidad and Tobago	Point Fortin
+1	48	1	9	3907	-12949	特克斯和凯科斯群岛		Turks and Caicos Islands	Turks and Caicos Islands
+1	49	0	7	7080	-14024	美国		United States	—
+1	49	2	7	7080	-14024	美国	哥伦比亚特区	United States	District of Columbia
+1	49	3	1	10613	-24470	美国	阿拉斯加州	United States	Alaska
+1	49	4	7	5892	-15710	美国	亚拉巴马州	United States	Alabama
+1	49	5	7	6325	-16800	美国	阿肯色州	United States	Arkansas
+1	49	6	10	6089	-20402	美国	亚利桑那州	United States	Arizona
+1	49	7	10	7023	-22117	美国	加利福尼亚州	United States	California
+1	49	8	10	7234	-19111	美国	科罗拉多州	United States	Colorado
+1	49	9	1	7602	-13232	美国	康涅狄格州	United States	Connecticut
+1	49	10	7	7128	-13748	美国	特拉华州	United States	Delaware
+1	49	11	7	5541	-15342	美国	佛罗里达州	United States	Florida
+1	49	12	7	6143	-15362	美国	佐治亚州	United States	Georgia
+1	49	13	16	3878	-28737	美国	夏威夷州	United States	Hawaii
+1	49	14	7	7573	-17040	美国	艾奥瓦州	United States	Iowa
+1	49	15	10	7939	-21154	美国	爱达荷州	United States	Idaho
+1	49	16	7	7245	-16319	美国	伊利诺伊州	United States	Illinois
+1	49	17	7	7239	-15684	美国	印第安纳州	United States	Indiana
+1	49	18	7	7108	-17417	美国	堪萨斯州	United States	Kansas
+1	49	19	7	6954	-15450	美国	肯塔基州	United States	Kentucky
+1	49	20	7	5543	-16594	美国	路易斯安那州	United States	Louisiana
+1	49	21	1	7711	-12936	美国	马萨诸塞州	United States	Massachusetts
+1	49	22	7	7095	-13925	美国	马里兰州	United States	Maryland
+1	49	23	1	8066	-12703	美国	缅因州	United States	Maine
+1	49	24	1	7779	-15392	美国	密歇根州	United States	Michigan
+1	49	25	7	8181	-16947	美国	明尼苏达州	United States	Minnesota
+1	49	26	7	7022	-16779	美国	密苏里州	United States	Missouri
+1	49	27	7	5879	-16417	美国	密西西比州	United States	Mississippi
+1	49	28	10	8481	-20395	美国	蒙大拿州	United States	Montana
+1	49	29	7	6512	-14315	美国	北卡罗来纳州	United States	North Carolina
+1	49	30	7	8521	-18347	美国	北达科他州	United States	North Dakota
+1	49	31	7	7427	-17597	美国	内布拉斯加州	United States	Nebraska
+1	49	32	1	7865	-13023	美国	新罕布什尔州	United States	New Hampshire
+1	49	33	1	7321	-13606	美国	新泽西州	United States	New Jersey
+1	49	34	10	6496	-19285	美国	新墨西哥州	United States	New Mexico
+1	49	35	10	7129	-21802	美国	内华达州	United States	Nevada
+1	49	36	1	7764	-13426	美国	纽约州	United States	New York
+1	49	37	7	7274	-15109	美国	俄亥俄州	United States	Ohio
+1	49	38	7	6456	-17752	美国	俄克拉何马州	United States	Oklahoma
+1	49	39	10	8181	-22397	美国	俄勒冈州	United States	Oregon
+1	49	40	1	7331	-13996	美国	宾夕法尼亚州	United States	Pennsylvania
+1	49	41	1	7613	-13000	美国	罗得岛州	United States	Rhode Island
+1	49	42	7	6189	-14751	美国	南卡罗来纳州	United States	South Carolina
+1	49	43	7	8077	-18268	美国	南达科他州	United States	South Dakota
+1	49	44	7	6583	-15798	美国	田纳西州	United States	Tennessee
+1	49	45	7	5509	-17793	美国	得克萨斯州	United States	Texas
+1	49	46	10	7420	-20369	美国	犹他州	United States	Utah
+1	49	47	7	6836	-14101	美国	弗吉尼亚州	United States	Virginia
+1	49	48	1	8057	-13212	美国	佛蒙特州	United States	Vermont
+1	49	49	10	8563	-22373	美国	华盛顿州	United States	Washington
+1	49	50	1	7841	-16274	美国	威斯康星州	United States	Wisconsin
+1	49	51	7	6981	-14860	美国	西弗吉尼亚州	United States	West Virginia
+1	49	52	7	7489	-19081	美国	怀俄明州	United States	Wyoming
+1	49	53	9	3362	-12034	美国	波多黎各	United States	Puerto Rico
+1	50	0	14	-6345	-10225	乌拉圭		Uruguay	—
+1	50	2	14	-6345	-10225	乌拉圭	蒙得维的亚省	Uruguay	Montevideo
+1	50	3	14	-5534	-10279	乌拉圭	阿蒂加斯省	Uruguay	Artigas
+1	50	4	14	-6284	-10245	乌拉圭	卡内洛内斯省	Uruguay	Canelones
+1	50	5	14	-5892	-9863	乌拉圭	塞罗拉尔戈省	Uruguay	Cerro Largo
+1	50	6	14	-6274	-10531	乌拉圭	科洛尼亚省	Uruguay	Colonia
+1	50	7	14	-6082	-10285	乌拉圭	杜拉斯诺省	Uruguay	Durazno
+1	50	8	14	-6105	-10356	乌拉圭	弗洛雷斯省	Uruguay	Flores
+1	50	9	14	-6206	-10233	乌拉圭	佛罗里达省	Uruguay	Florida
+1	50	10	14	-6256	-10053	乌拉圭	拉瓦耶哈省	Uruguay	Lavalleja
+1	50	11	14	-6353	-10003	乌拉圭	马尔多纳多省	Uruguay	Maldonado
+1	50	12	14	-5883	-10572	乌拉圭	派桑杜省	Uruguay	Paysandú
+1	50	13	14	-6031	-10612	乌拉圭	内格罗河省	Uruguay	Río Negro
+1	50	14	14	-5625	-10106	乌拉圭	里韦拉省	Uruguay	Rivera
+1	50	15	14	-6277	-9891	乌拉圭	罗恰省	Uruguay	Rocha
+1	50	16	14	-5713	-10552	乌拉圭	萨尔托省	Uruguay	Salto
+1	50	17	14	-6250	-10324	乌拉圭	圣何塞省	Uruguay	San José
+1	50	18	14	-6054	-10562	乌拉圭	索里亚诺省	Uruguay	Soriano
+1	50	19	14	-5776	-10191	乌拉圭	塔夸伦博省	Uruguay	Tacuarembó
+1	50	20	14	-6049	-9900	乌拉圭	三十三人省	Uruguay	Treinta y Tres
+1	51	1	9	3339	-11820	美属维尔京群岛		US Virgin Islands	US Virgin Islands
+1	52	0	9	1911	-12181	委内瑞拉		Venezuela	—
+1	52	2	9	1911	-12181	委内瑞拉	首都区	Venezuela	Distrito Federal
+1	52	3	17	1031	-12310	委内瑞拉	亚马孙边疆区	Venezuela	Amazonas
+1	52	4	9	1844	-11778	委内瑞拉	安索阿特吉州	Venezuela	Anzoátegui
+1	52	5	17	1437	-12282	委内瑞拉	阿普雷州	Venezuela	Apure
+1	52	6	9	1865	-12305	委内瑞拉	阿拉瓜州	Venezuela	Aragua
+1	52	7	17	1570	-12780	委内瑞拉	巴里纳斯州	Venezuela	Barinas
+1	52	8	17	1478	-11568	委内瑞拉	玻利瓦尔州	Venezuela	Bolívar
+1	52	9	9	1853	-12379	委内瑞拉	卡拉沃沃州	Venezuela	Carabobo
+1	52	10	17	1759	-12488	委内瑞拉	科赫德斯州	Venezuela	Cojedes
+1	52	11	17	1650	-11295	委内瑞拉	阿马库罗三角洲边疆区	Venezuela	Delta Amacuro
+1	52	12	9	2076	-12682	委内瑞拉	法尔孔州	Venezuela	Falcón
+1	52	13	17	1804	-12262	委内瑞拉	瓜里科州	Venezuela	Guárico
+1	52	14	9	1833	-12619	委内瑞拉	拉腊州	Venezuela	Lara
+1	52	15	17	1565	-12951	委内瑞拉	梅里达州	Venezuela	Mérida
+1	52	16	9	1882	-12204	委内瑞拉	米兰达州	Venezuela	Miranda
+1	52	17	17	1774	-11500	委内瑞拉	莫纳加斯州	Venezuela	Monagas
+1	52	18	9	2008	-11625	委内瑞拉	新埃斯帕塔州	Venezuela	Nueva Esparta
+1	52	19	17	1647	-12697	委内瑞拉	波图格萨州	Venezuela	Portuguesa
+1	52	20	9	1905	-11681	委内瑞拉	苏克雷州	Venezuela	Sucre
+1	52	21	17	1413	-13148	委内瑞拉	塔奇拉州	Venezuela	Táchira
+1	52	22	17	1705	-12821	委内瑞拉	特鲁希略州	Venezuela	Trujillo
+1	52	23	9	1882	-12513	委内瑞拉	亚拉奎州	Venezuela	Yaracuy
+1	52	24	9	1935	-13041	委内瑞拉	苏利亚州	Venezuela	Zulia
+1	52	25	9	2184	-12014	委内瑞拉	联邦属地	Venezuela	Dependencias Federales
+1	52	26	9	1929	-12184	委内瑞拉	巴尔加斯州	Venezuela	Vargas
+2	64	0	8	7523	3609	阿尔巴尼亚		Albania	—
+2	64	2	8	7523	3609	阿尔巴尼亚	地拉那州	Albania	Tirana
+2	64	3	8	7410	3635	阿尔巴尼亚	培拉特州	Albania	Berat
+2	64	4	8	7588	3721	阿尔巴尼亚	迪勃拉州	Albania	Dibër
+2	64	5	8	7522	3541	阿尔巴尼亚	都拉斯州	Albania	Durrës
+2	64	6	8	7472	3640	阿尔巴尼亚	爱尔巴桑州	Albania	Elbasan
+2	64	7	8	7413	3562	阿尔巴尼亚	费里州	Albania	Fier
+2	64	8	8	7295	3667	阿尔巴尼亚	吉诺卡斯特州	Albania	Gjirokastër
+2	64	9	8	7394	3784	阿尔巴尼亚	科尔察州	Albania	Korçë
+2	64	10	8	7660	3719	阿尔巴尼亚	库克斯州	Albania	Kukës
+2	64	11	8	7606	3577	阿尔巴尼亚	莱什州	Albania	Lezhë
+2	64	12	8	7659	3554	阿尔巴尼亚	斯库台州	Albania	Shkodër
+2	64	13	8	7367	3547	阿尔巴尼亚	发罗拉州	Albania	Vlorë
+2	65	0	12	-6169	27532	澳大利亚		Australia	—
+2	65	2	12	-6435	27132	澳大利亚	澳大利亚首都直辖区	Australia	Australian Capital Territory
+2	65	3	12	-6169	27532	澳大利亚	新南威尔士州	Australia	New South Wales
+2	65	4	15	-2263	23819	澳大利亚	北部地区	Australia	Northern Territory
+2	65	5	12	-4997	27857	澳大利亚	昆士兰州	Australia	Queensland
+2	65	6	12	-6356	25233	澳大利亚	南澳大利亚州	Australia	South Australia
+2	65	7	4	-7800	26813	澳大利亚	塔斯马尼亚州	Australia	Tasmania
+2	65	8	12	-6883	26390	澳大利亚	维多利亚州	Australia	Victoria
+2	65	9	12	-5813	21092	澳大利亚	西澳大利亚州	Australia	Western Australia
+2	66	0	8	8775	2980	奥地利		Austria	—
+2	66	2	8	8775	2980	奥地利	维也纳州	Austria	Vienna
+2	66	3	8	8710	3006	奥地利	布尔根兰州	Austria	Burgenland
+2	66	4	8	8486	2603	奥地利	克恩顿州	Austria	Carinthia
+2	66	5	8	8774	2843	奥地利	下奥地利州	Austria	Lower Austria
+2	66	6	8	8792	2601	奥地利	上奥地利州	Austria	Upper Austria
+2	66	7	8	8701	2372	奥地利	萨尔茨堡州	Austria	Salzburg
+2	66	8	8	8568	2810	奥地利	施蒂利亚州	Austria	Styria
+2	66	9	8	8604	2072	奥地利	蒂罗尔州	Austria	Tyrol
+2	66	10	6	8647	1774	奥地利	福拉尔贝格州	Austria	Vorarlberg
+2	67	0	3	9255	795	比利时		Belgium	—
+2	67	2	3	9255	795	比利时	布鲁塞尔首都大区	Belgium	Brussels Region
+2	67	3	3	9255	795	比利时	佛兰德大区	Belgium	Flanders
+2	67	4	3	9187	885	比利时	瓦隆大区	Belgium	Wallonia
+2	68	0	8	7983	3351	波斯尼亚和黑塞哥维那		Bosnia and Herzegovina	—
+2	68	2	8	7983	3351	波斯尼亚和黑塞哥维那	波黑联邦	Bosnia and Herzegovina	Federation of Bosnia and Herzegovina
+2	68	3	8	8150	3130	波斯尼亚和黑塞哥维那	塞族共和国	Bosnia and Herzegovina	Republika Srpska
+2	68	4	8	8168	3423	波斯尼亚和黑塞哥维那	布尔奇科特区	Bosnia and Herzegovina	Brčko District
+2	69	1	12	-4487	4715	博茨瓦纳		Botswana	Botswana
+2	70	0	8	7774	4242	保加利亚		Bulgaria	—
+2	70	2	8	7774	4242	保加利亚	索非亚市	Bulgaria	Sofia City
+2	70	3	8	7774	4242	保加利亚	索非亚州	Bulgaria	Sofia Province
+2	70	4	8	7649	4205	保加利亚	布拉格耶夫格勒州	Bulgaria	Blagoevgrad
+2	70	5	8	7904	4482	保加利亚	普列文州	Bulgaria	Pleven
+2	70	6	8	8008	4164	保加利亚	维丁州	Bulgaria	Vidin
+2	70	7	8	7865	5079	保加利亚	瓦尔纳州	Bulgaria	Varna
+2	70	8	8	7741	4998	保加利亚	布尔加斯州	Bulgaria	Burgas
+2	70	9	8	7932	5067	保加利亚	多布里奇州	Bulgaria	Dobrich
+2	70	10	8	7808	4607	保加利亚	加布罗沃州	Bulgaria	Gabrovo
+2	70	11	8	7634	4652	保加利亚	哈斯科沃州	Bulgaria	Haskovo
+2	70	12	8	7734	4827	保加利亚	扬博尔州	Bulgaria	Yambol
+2	70	13	8	7580	4620	保加利亚	克尔贾利州	Bulgaria	Kardzhali
+2	70	14	8	7698	4130	保加利亚	丘斯滕迪尔州	Bulgaria	Kyustendil
+2	70	15	8	7852	4499	保加利亚	洛维奇州	Bulgaria	Lovech
+2	70	16	8	7903	4230	保加利亚	蒙塔纳州	Bulgaria	Montana
+2	70	17	8	7680	4430	保加利亚	帕扎尔吉克州	Bulgaria	Pazardzhik
+2	70	18	8	7752	4188	保加利亚	佩尔尼克州	Bulgaria	Pernik
+2	70	19	8	7670	4507	保加利亚	普罗夫迪夫州	Bulgaria	Plovdiv
+2	70	20	8	7925	4830	保加利亚	拉兹格勒州	Bulgaria	Razgrad
+2	70	21	8	7982	4727	保加利亚	鲁塞州	Bulgaria	Ruse
+2	70	22	8	8025	4961	保加利亚	锡利斯特拉州	Bulgaria	Silistra
+2	70	23	8	7771	4793	保加利亚	斯利文州	Bulgaria	Sliven
+2	70	24	8	7570	4496	保加利亚	斯莫梁州	Bulgaria	Smolyan
+2	70	25	8	7723	4667	保加利亚	旧扎戈拉州	Bulgaria	Stara Zagora
+2	70	26	8	7877	4901	保加利亚	舒门州	Bulgaria	Shumen
+2	70	27	8	7873	4837	保加利亚	特尔戈维什特州	Bulgaria	Targovishte
+2	70	28	8	7843	4666	保加利亚	大特尔诺沃州	Bulgaria	Veliko Tarnovo
+2	70	29	8	7865	4287	保加利亚	弗拉察州	Bulgaria	Vratsa
+2	71	0	8	8340	2909	克罗地亚		Croatia	—
+2	71	6	8	8340	2909	克罗地亚	萨格勒布市	Croatia	Zagreb
+2	71	7	8	8355	3064	克罗地亚	别洛瓦尔-比洛戈拉县	Croatia	Bjelovar-Bilogora County
+2	71	8	8	8222	3279	克罗地亚	布罗德-波萨维纳县	Croatia	Brod-Posavina County
+2	71	9	8	7762	3296	克罗地亚	杜布罗夫斯克-内雷特瓦县	Croatia	Dubrovnik-Neretva County
+2	71	10	8	8234	2536	克罗地亚	伊斯特拉县	Croatia	Istria County
+2	71	11	8	8279	2830	克罗地亚	卡尔洛瓦茨县	Croatia	Karlovac County
+2	71	12	8	8401	3061	克罗地亚	科普里夫尼察-克里热夫齐县	Croatia	Koprivnica-Križevci County
+2	71	13	8	8404	2891	克罗地亚	克拉皮纳-扎戈列县	Croatia	Krapina-Zagorje County
+2	71	14	8	8108	2798	克罗地亚	利卡-塞尼县	Croatia	Lika-Senj County
+2	71	15	8	8444	2991	克罗地亚	梅吉穆列县	Croatia	Međimurje County
+2	71	16	8	8293	3400	克罗地亚	奥西耶克-巴拉尼亚县	Croatia	Osijek-Baranja County
+2	71	17	8	8253	3220	克罗地亚	波热加-斯拉沃尼亚县	Croatia	Požega-Slavonia County
+2	71	18	8	8249	2624	克罗地亚	滨海和山区县	Croatia	Primorje-Gorski Kotar County
+2	71	19	8	8276	2982	克罗地亚	锡萨克-莫斯拉维纳县	Croatia	Sisak-Moslavina County
+2	71	20	8	7918	2991	克罗地亚	斯普利特-达尔马提亚县	Croatia	Split-Dalmatia County
+2	71	21	8	7961	2892	克罗地亚	希贝尼克-克宁县	Croatia	Šibenik-Knin County
+2	71	22	8	8428	2973	克罗地亚	瓦拉日丁县	Croatia	Varaždin County
+2	71	23	8	8343	3164	克罗地亚	维罗维蒂察-波德拉维纳县	Croatia	Virovitica-Podravina County
+2	71	24	8	8255	3458	克罗地亚	武科瓦尔-斯里耶姆县	Croatia	Vukovar-Syrmia County
+2	71	25	8	8030	2772	克罗地亚	扎达尔县	Croatia	Zadar County
+2	71	26	8	8340	2909	克罗地亚	萨格勒布县	Croatia	Zagreb County
+2	72	1	11	6401	6075	塞浦路斯		Cyprus	Cyprus
+2	73	0	3	9115	2627	捷克共和国		Czech Republic	—
+2	73	2	3	9115	2627	捷克共和国	布拉格市	Czech Republic	Prague
+2	73	3	3	9115	2627	捷克共和国	中捷克州	Czech Republic	Central Bohemian Region
+2	73	4	8	8915	2634	捷克共和国	南捷克州	Czech Republic	South Bohemian Region
+2	73	5	8	9054	2434	捷克共和国	比尔森州	Czech Republic	Plzeň Region
+2	73	6	3	9143	2343	捷克共和国	卡罗维发利州	Czech Republic	Karlovy Vary Region
+2	73	7	3	9224	2564	捷克共和国	拉贝河畔乌斯季州	Czech Republic	Ústí nad Labem Region
+2	73	8	3	9240	2738	捷克共和国	利贝雷克州	Czech Republic	Liberec Region
+2	73	9	3	9139	2877	捷克共和国	赫拉德茨-克拉洛韦州	Czech Republic	Hradec Králové Region
+2	73	10	3	9106	2870	捷克共和国	帕尔杜比采州	Czech Republic	Pardubice Region
+2	73	11	8	9027	3141	捷克共和国	奥洛穆茨州	Czech Republic	Olomouc Region
+2	73	12	8	9069	3323	捷克共和国	摩拉维亚-西里西亚州	Czech Republic	Moravian-Silesian Region
+2	73	13	8	8956	3023	捷克共和国	南摩拉维亚州	Czech Republic	South Moravian Region
+2	73	14	8	8960	3213	捷克共和国	兹林州	Czech Republic	Zlín Region
+2	73	15	8	8991	2837	捷克共和国	维索基纳州	Czech Republic	Vysočina Region
+2	74	0	3	10182	2242	丹麦		Denmark (Kingdom of)	—
+2	74	18	0	11684	-9415	丹麦	格陵兰	Denmark (Kingdom of)	Greenland
+2	74	19	3	10182	2242	丹麦	首都大区	Denmark (Kingdom of)	Capital Region of Denmark
+2	74	20	3	10276	1711	丹麦	中日德兰大区	Denmark (Kingdom of)	Central Denmark Region
+2	74	21	3	10385	1805	丹麦	北日德兰大区	Denmark (Kingdom of)	North Denmark Region
+2	74	22	3	10091	2105	丹麦	西兰大区	Denmark (Kingdom of)	Region Zealand
+2	74	23	3	10142	1735	丹麦	南丹麦大区	Denmark (Kingdom of)	Region of Southern Denmark
+2	74	24	2	11288	-1231	丹麦	法罗群岛	Denmark (Kingdom of)	Faroe Islands
+2	75	1	3	10819	4502	爱沙尼亚		Estonia	Estonia
+2	76	0	0	10953	4539	芬兰		Finland	—
+2	76	8	0	10953	4539	芬兰	新地区	Finland	Uusimaa / Nyland
+2	76	9	0	12105	4684	芬兰	拉普兰省	Finland	Lappi / Lapland
+2	76	10	0	11835	4636	芬兰	北博滕区	Finland	Pohjois-Pohjanmaa / Norra Österbotten
+2	76	11	0	11691	5048	芬兰	凯努区	Finland	Kainuu / Kajanaland
+2	76	12	0	11395	5415	芬兰	北卡累利阿区	Finland	Pohjois-Karjala / Norra Karelen
+2	76	13	0	11449	5038	芬兰	北萨沃区	Finland	Pohjois-Savo / Norra Savolax
+2	76	14	0	11229	4963	芬兰	南萨沃区	Finland	Etelä-Savo / Södra Savolax
+2	76	15	0	11430	4158	芬兰	南博滕区	Finland	Etelä-Pohjanmaa / Södra Österbotten
+2	76	16	0	11485	3879	芬兰	博滕区	Finland	Pohjanmaa / Österbotten
+2	76	17	0	11195	4326	芬兰	皮尔卡区	Finland	Pirkanmaa / Birkaland
+2	76	18	0	11192	3968	芬兰	萨塔昆塔区	Finland	Satakunta / Satakunda
+2	76	19	0	11621	4211	芬兰	中博滕区	Finland	Keski-Pohjanmaa / Mellersta Österbotten
+2	76	20	0	11330	4686	芬兰	中芬兰区	Finland	Keski-Suomi / Mellersta Finland
+2	76	21	0	11004	4053	芬兰	西南芬兰区	Finland	Varsinais-Suomi / Egentliga Finland
+2	76	22	0	11116	5130	芬兰	南卡累利阿区	Finland	Etelä-Karjala / Södra Karelen
+2	76	23	0	11101	4669	芬兰	派亚特海梅区	Finland	Päijät-Häme / Päijänne Tavastland
+2	76	24	0	11104	4454	芬兰	坎塔海梅区	Finland	Kanta-Häme / Egentliga Tavastland
+2	76	25	0	10994	4671	芬兰	东新地区	Finland	Itä-Uusimaa / Östra Nyland
+2	76	26	0	11080	4861	芬兰	屈米区	Finland	Kymenlaakso / Kymmenedalen
+2	76	27	1	10939	3629	芬兰	奥兰岛自治区	Finland	Ahvenanmaa / Åland
+2	77	0	6	8893	427	法国		France	—
+2	77	2	6	8893	427	法国	法兰西岛大区	France	Île-de-France
+2	77	3	6	8844	1409	法国	阿尔萨斯大区	France	Alsace
+2	77	4	8	8162	-106	法国	阿基坦大区	France	Aquitaine
+2	77	5	6	8333	561	法国	奥弗涅大区	France	Auvergne
+2	77	6	8	8953	-65	法国	下诺曼底大区	France	Lower Normandy
+2	77	7	6	8614	917	法国	勃艮第大区	France	Burgundy
+2	77	8	8	8758	-306	法国	布列塔尼大区	France	Brittany
+2	77	9	6	8720	346	法国	中央大区	France	Centre
+2	77	10	6	8913	794	法国	香槟-阿登大区	France	Champagne-Ardenne
+2	77	11	6	7631	1590	法国	科西嘉大区	France	Corsica
+2	77	12	6	8599	1095	法国	弗朗什孔泰大区	France	Franche-Comté
+2	77	13	6	9000	200	法国	上诺曼底大区	France	Upper Normandy
+2	77	14	6	7938	705	法国	朗格多克-鲁西永大区	France	Languedoc-Roussillon
+2	77	15	6	8343	228	法国	利穆赞大区	France	Limousin
+2	77	16	6	8941	1123	法国	洛林大区	France	Lorraine
+2	77	17	6	7937	261	法国	南部-比利牛斯大区	France	Midi-Pyrénées
+2	77	18	3	9217	557	法国	北部-加来海峡大区	France	Nord-Pas-de-Calais
+2	77	19	8	8595	-282	法国	卢瓦尔河地区	France	Pays de la Loire
+2	77	20	6	9081	417	法国	皮卡第大区	France	Picardy
+2	77	21	6	8480	61	法国	普瓦图-夏朗德大区	France	Poitou-Charentes
+2	77	22	6	7881	978	法国	普罗旺斯-阿尔卑斯-蓝色海岸大区	France	Provence-Alpes-Côte d'Azur
+2	77	23	6	8329	879	法国	罗讷-阿尔卑斯大区	France	Rhône-Alpes
+2	77	24	9	2912	-11235	法国	瓜德罗普省	France	Guadeloupe
+2	77	25	9	2658	-11118	法国	马提尼克省	France	Martinique
+2	77	26	17	898	-9526	法国	法属圭亚那省	France	French Guiana
+2	77	27	16	-3800	10094	法国	留尼汪省	France	Réunion
+2	78	0	3	9561	2440	德国		Germany	—
+2	78	2	3	9561	2440	德国	柏林市	Germany	Berlin
+2	78	3	3	9115	1499	德国	黑森州	Germany	Hesse
+2	78	4	6	8878	1670	德国	巴登-符腾堡州	Germany	Baden-Württemberg
+2	78	5	8	8762	2103	德国	巴伐利亚州	Germany	Bavaria
+2	78	6	3	9537	2373	德国	勃兰登堡州	Germany	Brandenburg
+2	78	7	3	9660	1603	德国	不来梅市	Germany	Bremen
+2	78	8	3	9748	1818	德国	汉堡市	Germany	Hamburg
+2	78	9	3	9760	2078	德国	梅克伦堡-前波莫瑞州	Germany	Mecklenburg-Vorpommern
+2	78	10	3	9533	1772	德国	下萨克森州	Germany	Lower Saxony
+2	78	11	3	9328	1233	德国	北莱茵-威斯特法伦州	Germany	North Rhine-Westphalia
+2	78	12	6	9102	1503	德国	莱茵兰-普法尔茨州	Germany	Rhineland-Palatinate
+2	78	13	6	8962	1274	德国	萨尔州	Germany	Saarland
+2	78	14	3	9290	2500	德国	萨克森州	Germany	Saxony
+2	78	15	3	9489	2114	德国	萨克森-安哈特州	Germany	Saxony-Anhalt
+2	78	16	3	9888	1842	德国	石勒苏益格-荷尔斯泰因州	Germany	Schleswig-Holstein
+2	78	17	3	9279	2006	德国	图林根州	Germany	Thuringia
+2	79	0	8	6913	4318	希腊		Greece	—
+2	79	2	8	6913	4318	希腊	阿提卡大区	Greece	Attica
+2	79	3	8	7080	4083	希腊	中希腊大区	Greece	Central Greece
+2	79	4	8	7394	4181	希腊	中马其顿大区	Greece	Central Macedonia
+2	79	5	8	6432	4575	希腊	克里特大区	Greece	Crete
+2	79	6	8	7486	4627	希腊	东马其顿和色雷斯大区	Greece	East Macedonia and Thrace
+2	79	7	8	7218	3795	希腊	伊庇鲁斯大区	Greece	Epirus
+2	79	8	8	7212	3625	希腊	爱奥尼亚群岛大区	Greece	Ionian Islands
+2	79	9	8	7118	4833	希腊	北爱琴海大区	Greece	North Aegean
+2	79	10	8	6827	4071	希腊	伯罗奔尼撒大区	Greece	Peloponnese
+2	79	11	8	6633	5137	希腊	南爱琴海大区	Greece	South Aegean
+2	79	12	8	7215	4081	希腊	色萨利大区	Greece	Thessaly
+2	79	13	8	6960	3957	希腊	西希腊大区	Greece	West Greece
+2	79	14	8	7338	3968	希腊	西马其顿大区	Greece	West Macedonia
+2	80	0	8	8645	3473	匈牙利		Hungary	—
+2	80	2	8	8645	3473	匈牙利	布达佩斯市	Hungary	Budapest
+2	80	3	8	8538	3584	匈牙利	巴奇-基什孔州	Hungary	Bács-Kiskun County
+2	80	4	8	8387	3316	匈牙利	巴兰尼亚州	Hungary	Baranya County
+2	80	5	8	8496	3841	匈牙利	贝凯什州	Hungary	Békés County
+2	80	6	8	8756	3784	匈牙利	包尔绍德-奥包乌伊-曾普伦州	Hungary	Borsod-Abaúj-Zemplén County
+2	80	7	8	8420	3669	匈牙利	琼格拉德州	Hungary	Csongrád County
+2	80	8	8	8592	3350	匈牙利	费耶尔州	Hungary	Fejér County
+2	80	9	8	8679	3210	匈牙利	杰尔-莫松-肖普朗州	Hungary	Győr-Moson-Sopron County
+2	80	10	8	8653	3936	匈牙利	豪伊杜-比豪尔州	Hungary	Hajdú-Bihar County
+2	80	11	8	8719	3710	匈牙利	赫维什州	Hungary	Heves County
+2	80	12	8	8587	3674	匈牙利	加兹-纳杰孔-索尔诺克州	Hungary	Jász-Nagykun-Szolnok County
+2	80	13	8	8656	3356	匈牙利	科马罗姆-埃斯泰尔戈姆州	Hungary	Komárom-Esztergom County
+2	80	14	8	8757	3607	匈牙利	诺格拉德州	Hungary	Nógrád County
+2	80	15	8	8645	3473	匈牙利	佩斯州	Hungary	Pest County
+2	80	16	8	8438	3238	匈牙利	绍莫吉州	Hungary	Somogy County
+2	80	17	8	8730	3954	匈牙利	索博尔奇-索特马尔-贝拉格州	Hungary	Szabolcs-Szatmár-Bereg County
+2	80	18	8	8437	3405	匈牙利	托尔瑙州	Hungary	Tolna County
+2	80	19	8	8598	3026	匈牙利	沃什州	Hungary	Vas County
+2	80	20	8	8574	3261	匈牙利	维斯普雷姆州	Hungary	Veszprém County
+2	80	21	8	8527	3065	匈牙利	佐洛州	Hungary	Zala County
+2	81	1	2	11675	-3985	冰岛		Iceland	Iceland
+2	82	0	4	9710	-1139	爱尔兰		Ireland	—
+2	82	2	4	9710	-1139	爱尔兰	都柏林地区	Ireland	Dublin
+2	82	10	4	9617	-1261	爱尔兰	卡洛郡	Ireland	County Carlow
+2	82	11	4	9828	-1339	爱尔兰	卡文郡	Ireland	County Cavan
+2	82	12	4	9620	-1634	爱尔兰	克莱尔郡	Ireland	County Clare
+2	82	13	4	9447	-1541	爱尔兰	科克郡	Ireland	County Cork
+2	82	14	4	9982	-1361	爱尔兰	多内加尔郡	Ireland	County Donegal
+2	82	15	4	9698	-1646	爱尔兰	戈尔韦郡	Ireland	County Galway
+2	82	16	4	9515	-1765	爱尔兰	凯里郡	Ireland	County Kerry
+2	82	17	4	9687	-1213	爱尔兰	基尔代尔郡	Ireland	County Kildare
+2	82	18	4	9584	-1320	爱尔兰	基尔肯尼郡	Ireland	County Kilkenny
+2	82	19	4	9653	-1329	爱尔兰	莱伊什郡	Ireland	County Laois
+2	82	20	4	9820	-1472	爱尔兰	利特里姆郡	Ireland	County Leitrim
+2	82	21	4	9587	-1569	爱尔兰	利默里克郡	Ireland	County Limerick
+2	82	22	4	9780	-1419	爱尔兰	朗福德郡	Ireland	County Longford
+2	82	23	4	9832	-1165	爱尔兰	劳斯郡	Ireland	County Louth
+2	82	24	4	9805	-1692	爱尔兰	梅奥郡	Ireland	County Mayo
+2	82	25	4	9767	-1216	爱尔兰	米斯郡	Ireland	County Meath
+2	82	26	4	9875	-1268	爱尔兰	莫纳亨郡	Ireland	County Monaghan
+2	82	27	4	9696	-1365	爱尔兰	奥法利郡	Ireland	County Offaly
+2	82	28	4	9763	-1489	爱尔兰	罗斯康芒郡	Ireland	County Roscommon
+2	82	29	4	9878	-1544	爱尔兰	斯莱戈郡	Ireland	County Sligo
+2	82	30	4	9587	-1426	爱尔兰	蒂珀雷里郡	Ireland	County Tipperary
+2	82	31	4	9481	-1390	爱尔兰	沃特福德郡	Ireland	County Waterford
+2	82	32	4	9743	-1335	爱尔兰	西米斯郡	Ireland	County Westmeath
+2	82	33	4	9527	-1175	爱尔兰	韦克斯福德郡	Ireland	County Wexford
+2	82	34	4	9644	-1099	爱尔兰	威克洛郡	Ireland	County Wicklow
+2	83	0	8	7626	2273	意大利		Italy	—
+2	83	2	8	7626	2273	意大利	拉齐奥大区	Italy	Lazio
+2	83	3	6	8325	1331	意大利	瓦莱-达奥斯塔大区	Italy	Aosta Valley
+2	83	4	6	8205	1397	意大利	皮埃蒙特大区	Italy	Piedmont
+2	83	5	6	8083	1626	意大利	利古里亚大区	Italy	Liguria
+2	83	6	6	8277	1672	意大利	伦巴第大区	Italy	Lombardy
+2	83	7	8	8386	2024	意大利	特伦蒂诺-上阿迪杰大区	Italy	Trentino-Alto Adige
+2	83	8	8	8270	2245	意大利	威尼托大区	Italy	Veneto
+2	83	9	8	8308	2506	意大利	弗留利-威尼斯朱利亚大区	Italy	Friuli Venezia Giulia
+2	83	10	8	8101	2063	意大利	艾米利亚-罗马涅大区	Italy	Emilia-Romagna
+2	83	11	8	7969	2048	意大利	托斯卡纳大区	Italy	Tuscany
+2	83	12	8	7848	2254	意大利	翁布里亚大区	Italy	Umbria
+2	83	13	8	7940	2459	意大利	马尔凯大区	Italy	Marche
+2	83	14	8	7709	2437	意大利	阿布鲁佐大区	Italy	Abruzzo
+2	83	15	8	7565	2668	意大利	莫利塞大区	Italy	Molise
+2	83	16	8	7434	2594	意大利	坎帕尼亚大区	Italy	Campania
+2	83	17	8	7485	3069	意大利	普利亚大区	Italy	Apulia
+2	83	18	8	7397	2874	意大利	巴西利卡塔大区	Italy	Basilicata
+2	83	19	8	7081	3020	意大利	卡拉布里亚大区	Italy	Calabria
+2	83	20	8	6939	2431	意大利	西西里大区	Italy	Sicily
+2	83	21	8	7139	1657	意大利	撒丁大区	Italy	Sardinia
+2	84	1	3	10367	4384	拉脱维亚		Latvia	Latvia
+2	85	0	12	-5337	5000	莱索托		Lesotho	—
+2	85	2	12	-5337	5000	莱索托	马塞卢区	Lesotho	Maseru
+2	85	3	12	-5306	5050	莱索托	伯里亚区	Lesotho	Berea
+2	85	4	12	-5237	5144	莱索托	布塔布泰区	Lesotho	Butha-Buthe
+2	85	5	12	-5257	5107	莱索托	莱里贝区	Lesotho	Leribe
+2	85	6	12	-5428	4958	莱索托	马费滕区	Lesotho	Mafeteng
+2	85	7	9	-5489	5000	莱索托	莫哈莱斯胡克区	Lesotho	Mohale's Hoek
+2	85	8	12	-5331	5291	莱索托	莫霍特隆区	Lesotho	Mokhotlong
+2	85	9	9	-5484	5225	莱索托	加查斯内克区	Lesotho	Qacha's Nek
+2	85	10	9	-5535	5044	莱索托	古廷区	Lesotho	Quthing
+2	85	11	12	-5373	5207	莱索托	塔巴采卡区	Lesotho	Thaba-Tseka
+2	86	1	6	8581	1733	列支敦士登		Liechtenstein	Liechtenstein
+2	87	0	3	9954	4602	立陶宛		Lithuania	—
+2	87	2	3	9954	4602	立陶宛	维尔纽斯县	Lithuania	Vilnius
+2	87	3	3	9900	4378	立陶宛	阿利图斯县	Lithuania	Alytus
+2	87	4	3	9992	4354	立陶宛	考纳斯县	Lithuania	Kaunas
+2	87	5	3	10142	3847	立陶宛	克莱佩达县	Lithuania	Klaipėda
+2	87	6	3	9930	4251	立陶宛	马里扬泊列县	Lithuania	Marijampolė
+2	87	7	3	10145	4436	立陶宛	帕涅韦日斯县	Lithuania	Panevėžys
+2	87	8	3	10182	4243	立陶宛	希奥利艾县	Lithuania	Šiauliai
+2	87	9	3	10057	4057	立陶宛	陶拉格县	Lithuania	Taurage
+2	87	10	3	10191	4050	立陶宛	特尔希艾县	Lithuania	Telšiai
+2	87	11	3	10102	4661	立陶宛	乌田纳县	Lithuania	Utena
+2	88	1	6	9031	1115	卢森堡		Luxembourg	Luxembourg
+2	89	1	8	7645	3901	马其顿		Macedonia (Republic of)	Macedonia (Republic of)
+2	90	1	8	6535	2642	马耳他		Malta	Malta
+2	91	1	8	7725	3507	黑山		Montenegro	Montenegro
+2	92	1	15	-4727	5928	莫桑比克		Mozambique	Mozambique
+2	93	1	12	-4105	3109	纳米比亚		Namibia	Namibia
+2	94	0	3	9533	889	荷兰		Netherlands	—
+2	94	2	3	9533	889	荷兰	北荷兰省	Netherlands	North Holland
+2	94	3	3	9646	1193	荷兰	德伦特省	Netherlands	Drenthe
+2	94	4	3	9558	995	荷兰	弗莱福兰省	Netherlands	Flevoland
+2	94	5	3	9683	1053	荷兰	弗里斯兰省	Netherlands	Friesland
+2	94	6	3	9463	1075	荷兰	海尔德兰省	Netherlands	Gelderland
+2	94	7	3	9688	1196	荷兰	格罗宁根省	Netherlands	Groningen
+2	94	8	3	9257	1033	荷兰	林堡省	Netherlands	Limburg
+2	94	9	3	9410	967	荷兰	北布拉班特省	Netherlands	North Brabant
+2	94	10	3	9559	1108	荷兰	上艾瑟尔省	Netherlands	Overijssel
+2	94	11	3	9481	785	荷兰	南荷兰省	Netherlands	South Holland
+2	94	12	3	9482	930	荷兰	乌得勒支省	Netherlands	Utrecht
+2	94	13	3	9375	657	荷兰	泽兰省	Netherlands	Zeeland
+2	95	0	4	-6716	31814	新西兰		New Zealand	—
+2	95	2	4	-7521	31818	新西兰	惠灵顿大区	New Zealand	Wellington
+2	95	3	4	-6716	31814	新西兰	奥克兰大区	New Zealand	Auckland
+2	95	4	4	-6859	32070	新西兰	普伦蒂湾大区	New Zealand	Bay of Plenty
+2	95	5	4	-7924	31428	新西兰	坎特伯雷大区	New Zealand	Canterbury
+2	95	6	4	-8352	31033	新西兰	奥塔戈大区	New Zealand	Otago
+2	95	7	4	-7190	32201	新西兰	霍克湾大区	New Zealand	Hawke's Bay
+2	95	8	4	-7347	31970	新西兰	玛纳瓦图-旺格努伊大区	New Zealand	Manawatu-Wanganui
+2	95	9	4	-7517	31538	新西兰	纳尔逊区	New Zealand	Nelson
+2	95	10	4	-6502	31733	新西兰	北地大区	New Zealand	Northland
+2	95	12	4	-8449	30651	新西兰	南地大区	New Zealand	Southland
+2	95	13	4	-7112	31689	新西兰	塔拉纳基大区	New Zealand	Taranaki
+2	95	14	4	-6877	31906	新西兰	怀卡托大区	New Zealand	Waikato
+2	95	15	4	-7039	32407	新西兰	吉斯伯恩大区	New Zealand	Gisborne
+2	95	16	4	-7727	31168	新西兰	西岸大区	New Zealand	West Coast
+2	95	17	4	-7557	31668	新西兰	马尔伯勒大区	New Zealand	Marlborough
+2	95	18	4	-7526	31527	新西兰	塔斯曼大区	New Zealand	Tasman
+2	96	0	3	10911	1949	挪威		Norway	—
+2	96	7	3	10911	1949	挪威	奥斯陆	Norway	Oslo
+2	96	8	3	10911	1949	挪威	阿克什胡斯郡	Norway	Akershus
+2	96	9	3	10646	1598	挪威	东阿格德尔郡	Norway	Aust-Agder
+2	96	10	3	10874	1857	挪威	布斯克吕郡	Norway	Buskerud
+2	96	11	0	12757	5415	挪威	芬马克郡	Norway	Finnmark
+2	96	12	1	11068	2012	挪威	海德马克郡	Norway	Hedmark
+2	96	13	2	10993	970	挪威	霍达兰郡	Norway	Hordaland
+2	96	14	2	11424	1317	挪威	默勒-鲁姆斯达尔郡	Norway	Møre og Romsdal
+2	96	15	1	12247	2622	挪威	诺尔兰郡	Norway	Nordland
+2	96	16	1	11661	2133	挪威	北特伦德拉格郡	Norway	Nord-Trøndelag
+2	96	17	1	11128	1899	挪威	奥普兰郡	Norway	Oppland
+2	96	18	3	10733	1041	挪威	罗加兰郡	Norway	Rogaland
+2	96	19	2	11146	1236	挪威	松恩-菲尤拉讷郡	Norway	Sogn og Fjordane
+2	96	20	1	11547	1892	挪威	南特伦德拉格郡	Norway	Sør-Trøndelag
+2	96	21	3	10778	1739	挪威	泰勒马克郡	Norway	Telemark
+2	96	22	1	12685	3448	挪威	特罗姆斯郡	Norway	Troms
+2	96	23	3	10589	1457	挪威	西阿格德尔郡	Norway	Vest-Agder
+2	96	24	3	10794	1897	挪威	西福尔郡	Norway	Vestfold
+2	96	25	3	10793	2021	挪威	东福尔郡	Norway	Østfold
+2	96	26	0	14238	2830	挪威	斯瓦尔巴群岛	Norway	Svalbard
+2	97	0	3	9510	3824	波兰		Poland	—
+2	97	2	3	9510	3824	波兰	马佐夫舍省	Poland	Masovia
+2	97	3	3	9305	3100	波兰	下西里西亚省	Poland	Lower Silesia
+2	97	4	3	9669	3282	波兰	库亚瓦滨海省	Poland	Kuyavian-Pomeranian Voivodeship
+2	97	5	3	9425	3544	波兰	罗兹省	Poland	Lodz
+2	97	6	3	9327	4109	波兰	卢布林省	Poland	Lublin
+2	97	7	3	9600	2773	波兰	鲁布斯卡省	Poland	Lubusz
+2	97	8	3	9112	3630	波兰	小波兰省	Poland	Lesser Poland
+2	97	9	3	9223	3262	波兰	奥波莱省	Poland	Opole
+2	97	10	3	9109	4006	波兰	喀尔巴阡山省	Poland	Subcarpathia
+2	97	11	3	9673	4215	波兰	波德拉斯省	Poland	Podlachia
+2	97	12	3	9895	3392	波兰	滨海省	Poland	Pomerania
+2	97	13	3	9151	3461	波兰	西里西亚省	Poland	Silesia
+2	97	14	3	9260	3754	波兰	圣十字省	Poland	Świętokrzyskie
+2	97	15	3	9789	3729	波兰	瓦尔米亚马祖尔省	Poland	Warmian-Masurian Voivodeship
+2	97	16	3	9537	3073	波兰	大波兰省	Poland	Greater Poland
+2	97	17	3	9726	2649	波兰	西滨海省	Poland	Western Pomerania
+2	98	0	8	7049	-1664	葡萄牙		Portugal	—
+2	98	2	8	7049	-1664	葡萄牙	里斯本区	Portugal	Lisbon
+2	98	7	8	5942	-3078	葡萄牙	马德拉自治区	Portugal	Madeira
+2	98	8	8	6870	-4672	葡萄牙	亚速尔自治区	Portugal	Azores
+2	98	9	8	7398	-1575	葡萄牙	阿威罗区	Portugal	Aveiro
+2	98	10	8	6920	-1431	葡萄牙	贝雅区	Portugal	Beja
+2	98	11	8	7564	-1533	葡萄牙	布拉加区	Portugal	Braga
+2	98	12	8	7610	-1230	葡萄牙	布拉甘萨区	Portugal	Bragança
+2	98	13	8	7249	-1363	葡萄牙	布朗库堡区	Portugal	Castelo Branco
+2	98	14	8	7320	-1534	葡萄牙	科英布拉区	Portugal	Coimbra
+2	98	15	8	7021	-1439	葡萄牙	埃武拉区	Portugal	Évora
+2	98	16	8	6738	-1444	葡萄牙	法鲁区	Portugal	Faro
+2	98	17	8	7379	-1323	葡萄牙	瓜达区	Portugal	Guarda
+2	98	18	8	7235	-1603	葡萄牙	莱里亚区	Portugal	Leiria
+2	98	19	8	7152	-1353	葡萄牙	波塔莱格里区	Portugal	Portalegre
+2	98	20	8	7491	-1567	葡萄牙	波尔图区	Portugal	Porto
+2	98	21	8	7142	-1581	葡萄牙	圣塔伦区	Portugal	Santarém
+2	98	22	8	7013	-1618	葡萄牙	塞图巴尔区	Portugal	Setúbal
+2	98	23	8	7590	-1607	葡萄牙	维亚纳堡区	Portugal	Viana do Castelo
+2	98	24	8	7517	-1410	葡萄牙	雷阿尔城区	Portugal	Vila Real
+2	98	25	8	7401	-1440	葡萄牙	维塞乌区	Portugal	Viseu
+2	99	0	8	8088	4748	罗马尼亚		Romania	—
+2	99	2	8	8088	4748	罗马尼亚	布加勒斯特市	Romania	Bucharest
+2	99	3	8	8386	4290	罗马尼亚	阿尔巴县	Romania	Alba
+2	99	4	8	8407	3880	罗马尼亚	阿拉德县	Romania	Arad
+2	99	5	8	8164	4529	罗马尼亚	阿尔杰什县	Romania	Arges
+2	99	6	8	8477	4900	罗马尼亚	巴克乌县	Romania	Bacau
+2	99	7	8	8568	3989	罗马尼亚	比霍尔县	Romania	Bihor
+2	99	8	8	8580	4460	罗马尼亚	比斯特里察-讷瑟乌德县	Romania	Bistrita-Nasaud
+2	99	9	8	8692	4854	罗马尼亚	博托沙尼县	Romania	Botosani
+2	99	10	8	8243	5091	罗马尼亚	布勒伊拉县	Romania	Braila
+2	99	11	8	8310	4663	罗马尼亚	布拉索夫县	Romania	Brasov
+2	99	12	8	8219	4881	罗马尼亚	布泽乌县	Romania	Buzau
+2	99	13	8	8046	4975	罗马尼亚	克勒拉希县	Romania	Calarasi
+2	99	14	8	8246	3983	罗马尼亚	卡拉什-塞维林县	Romania	Caras-Severin
+2	99	15	8	8516	4293	罗马尼亚	克卢日县	Romania	Cluj
+2	99	16	8	8043	5212	罗马尼亚	康斯坦察县	Romania	Constanta
+2	99	17	8	8349	4696	罗马尼亚	科瓦斯纳县	Romania	Covasna
+2	99	18	8	8180	4634	罗马尼亚	登博维察县	Romania	Dâmbovita
+2	99	19	8	8067	4335	罗马尼亚	多尔日县	Romania	Dolj
+2	99	20	8	8270	5103	罗马尼亚	加拉茨县	Romania	Galati
+2	99	21	8	7991	4727	罗马尼亚	久尔久县	Romania	Giurgiu
+2	99	22	8	8201	4235	罗马尼亚	戈尔日县	Romania	Gorj
+2	99	23	8	8440	4696	罗马尼亚	哈尔吉塔县	Romania	Harghita
+2	99	24	8	8352	4169	罗马尼亚	胡内多阿拉县	Romania	Hunedoara
+2	99	25	8	8113	4984	罗马尼亚	雅洛米察县	Romania	Ialomita
+2	99	26	8	8586	5018	罗马尼亚	雅西县	Romania	Iasi
+2	99	27	8	8113	4724	罗马尼亚	伊尔福夫县	Romania	Ilfov
+2	99	28	8	8674	4293	罗马尼亚	马拉穆列什县	Romania	Maramures
+2	99	29	8	8125	4123	罗马尼亚	梅赫丁茨县	Romania	Mehedinti
+2	99	30	8	8472	4469	罗马尼亚	穆列什县	Romania	Mures
+2	99	31	8	8543	4799	罗马尼亚	尼亚姆茨县	Romania	Neamt
+2	99	32	8	8088	4432	罗马尼亚	奥尔特县	Romania	Olt
+2	99	33	8	8179	4736	罗马尼亚	普拉霍瓦县	Romania	Prahova
+2	99	34	8	8589	4197	罗马尼亚	瑟拉日县	Romania	Salaj
+2	99	35	8	8699	4165	罗马尼亚	萨图-马雷县	Romania	Satu Mare
+2	99	36	8	8334	4396	罗马尼亚	锡比乌县	Romania	Sibiu
+2	99	37	8	8674	4778	罗马尼亚	苏恰瓦县	Romania	Suceava
+2	99	38	8	8003	4611	罗马尼亚	特列奥尔曼县	Romania	Teleorman
+2	99	39	8	8329	3863	罗马尼亚	蒂米什县	Romania	Timis
+2	99	40	8	8222	5242	罗马尼亚	图尔恰县	Romania	Tulcea
+2	99	41	8	8211	4437	罗马尼亚	沃尔恰县	Romania	Vâlcea
+2	99	42	8	8490	5046	罗马尼亚	瓦斯卢伊县	Romania	Vaslui
+2	99	43	8	8319	4948	罗马尼亚	弗朗恰县	Romania	Vrancea
+2	100	0	3	10152	6847	俄罗斯		Russia	—
+2	100	9	3	10152	6847	俄罗斯	莫斯科市	Russia	Moscow City
+2	100	10	10	8119	7296	俄罗斯	阿迪格共和国	Russia	Adygey
+2	100	11	1	9457	15649	俄罗斯	阿尔泰共和国	Russia	Gorno-Altay
+2	100	12	1	9712	15246	俄罗斯	阿尔泰边疆区	Russia	Altay
+2	100	13	1	9168	23213	俄罗斯	阿穆尔州	Russia	Amur
+2	100	14	0	11747	7378	俄罗斯	阿尔汉格尔斯克州	Russia	Arkhangel'sk
+2	100	15	10	8437	8747	俄罗斯	阿斯特拉罕州	Russia	Astrakhan'
+2	100	16	1	9966	10188	俄罗斯	巴什科尔托斯坦共和国	Russia	Bashkortostan
+2	100	17	3	9211	6662	俄罗斯	别尔哥罗德州	Russia	Belgorod
+2	100	18	3	9693	6256	俄罗斯	布良斯克州	Russia	Bryansk
+2	100	19	1	9435	19587	俄罗斯	布里亚特共和国	Russia	Buryat
+2	100	20	10	7885	8316	俄罗斯	车臣共和国	Russia	Chechnya
+2	100	21	1	10042	11177	俄罗斯	车里雅宾斯克州	Russia	Chelyabinsk
+2	100	22	0	11784	32315	俄罗斯	楚科奇自治区	Russia	Chukot
+2	100	23	1	10218	8598	俄罗斯	楚瓦什共和国	Russia	Chuvash
+2	100	24	10	7821	8647	俄罗斯	达吉斯坦共和国	Russia	Dagestan
+2	100	25	10	7858	8158	俄罗斯	印古什共和国	Russia	Ingushetia
+2	100	26	1	9517	18987	俄罗斯	伊尔库茨克州	Russia	Irkutsk
+2	100	27	1	10375	7460	俄罗斯	伊万诺沃州	Russia	Ivanovo
+2	100	28	10	7915	7940	俄罗斯	卡巴尔达-巴尔卡尔共和国	Russia	Kabardin-Balkar
+2	100	29	3	9960	3734	俄罗斯	加里宁格勒州	Russia	Kaliningrad
+2	100	30	10	8431	8058	俄罗斯	卡尔梅克共和国	Russia	Kalmyk
+2	100	31	3	9930	6605	俄罗斯	卡卢加州	Russia	Kaluga
+2	100	32	1	9651	28881	俄罗斯	勘察加边疆区	Russia	Kamchatka
+2	100	33	10	8049	7654	俄罗斯	卡拉恰耶夫-切尔克斯共和国	Russia	Karachay-Cherkess
+2	100	34	0	11247	6250	俄罗斯	卡累利阿共和国	Russia	Karelia
+2	100	35	1	10078	15672	俄罗斯	克麦罗沃州	Russia	Kemerovo
+2	100	36	1	8826	24588	俄罗斯	哈巴罗夫斯克边疆区	Russia	Khabarovsk
+2	100	37	1	9778	16641	俄罗斯	哈卡斯共和国	Russia	Khakassia
+2	100	38	0	11104	12561	俄罗斯	汉特-曼西自治区	Russia	Khanty-Mansiy
+2	100	39	1	10667	9038	俄罗斯	基洛夫州	Russia	Kirov
+2	100	40	0	11226	9250	俄罗斯	科米共和国	Russia	Komi
+2	100	41	1	10516	7451	俄罗斯	科斯特罗马州	Russia	Kostroma
+2	100	42	8	8198	7093	俄罗斯	克拉斯诺达尔边疆区	Russia	Krasnodar
+2	100	43	1	10194	16909	俄罗斯	克拉斯诺亚尔斯克边疆区	Russia	Krasnoyarsk
+2	100	44	1	10097	11896	俄罗斯	库尔干州	Russia	Kurgan
+2	100	45	3	9414	6586	俄罗斯	库尔斯克州	Russia	Kursk
+2	100	46	3	10913	5518	俄罗斯	列宁格勒州	Russia	Leningrad
+2	100	47	3	9578	7208	俄罗斯	利佩茨克州	Russia	Lipetsk
+2	100	48	1	10843	27452	俄罗斯	马加丹州	Russia	Magadan
+2	100	49	1	10309	8713	俄罗斯	马里-埃尔共和国	Russia	Mariy-El
+2	100	50	1	9863	8225	俄罗斯	莫尔多瓦社会主义共和国	Russia	Mordovia
+2	100	51	3	10152	6847	俄罗斯	莫斯科州	Russia	Moscow
+2	100	52	0	12554	6022	俄罗斯	摩尔曼斯克州	Russia	Murmansk
+2	100	53	0	12312	9657	俄罗斯	涅涅茨自治区	Russia	Nenets
+2	100	54	1	10255	8009	俄罗斯	下诺夫哥罗德州	Russia	Nizhegorod
+2	100	55	3	10658	5694	俄罗斯	诺夫哥罗德州	Russia	Novgorod
+2	100	56	1	10015	15097	俄罗斯	新西伯利亚州	Russia	Novosibirsk
+2	100	57	1	10009	13355	俄罗斯	鄂木斯克州	Russia	Omsk
+2	100	58	1	9426	10030	俄罗斯	奥伦堡州	Russia	Orenburg
+2	100	59	3	9642	6565	俄罗斯	奥廖尔州	Russia	Orel
+2	100	60	1	9684	8195	俄罗斯	奔萨州	Russia	Penza
+2	100	61	1	10558	10252	俄罗斯	彼尔姆边疆区	Russia	Perm'
+2	100	62	1	7852	24011	俄罗斯	滨海边疆区	Russia	Primor'ye
+2	100	63	3	10525	5157	俄罗斯	普斯科夫州	Russia	Pskov
+2	100	64	8	8598	7227	俄罗斯	罗斯托夫州	Russia	Rostov
+2	100	65	3	9939	7227	俄罗斯	梁赞州	Russia	Ryazan'
+2	100	66	0	11292	23617	俄罗斯	萨哈共和国	Russia	Sakha
+2	100	67	1	9142	26032	俄罗斯	萨哈林州	Russia	Sakhalin
+2	100	68	1	9690	9132	俄罗斯	萨马拉州	Russia	Samara
+2	100	69	3	10913	5518	俄罗斯	圣彼得堡市	Russia	St. Petersburg
+2	100	70	1	9381	8377	俄罗斯	萨拉托夫州	Russia	Saratov
+2	100	71	10	7830	8128	俄罗斯	北奥塞梯-阿兰社会主义共和国	Russia	North Ossetia
+2	100	72	3	9973	5834	俄罗斯	斯摩棱斯克州	Russia	Smolensk
+2	100	73	10	8201	7642	俄罗斯	斯塔夫罗波尔边疆区	Russia	Stavropol'
+2	100	74	1	10346	11028	俄罗斯	斯维尔德洛夫斯克州	Russia	Sverdlovsk
+2	100	75	1	9596	7542	俄罗斯	坦波夫州	Russia	Tambov
+2	100	76	1	10155	8950	俄罗斯	鞑靼斯坦共和国	Russia	Tatarstan
+2	100	77	1	10285	15467	俄罗斯	托木斯克州	Russia	Tomsk
+2	100	78	3	9866	6847	俄罗斯	图拉州	Russia	Tula
+2	100	79	3	10350	6538	俄罗斯	特维尔州	Russia	Tver'
+2	100	80	1	10403	11929	俄罗斯	秋明州	Russia	Tyumen'
+2	100	81	1	9414	17194	俄罗斯	特瓦共和国	Russia	Tuva
+2	100	82	1	10346	9681	俄罗斯	乌德穆尔特共和国	Russia	Udmurt
+2	100	83	1	9888	8804	俄罗斯	乌里扬诺夫斯克州	Russia	Ul'yanovsk
+2	100	84	1	10221	7357	俄罗斯	弗拉基米尔州	Russia	Vladimir
+2	100	85	10	8865	8104	俄罗斯	伏尔加格勒州	Russia	Volgograd
+2	100	86	3	10780	7263	俄罗斯	沃洛格达州	Russia	Vologda
+2	100	87	3	9406	7138	俄罗斯	沃罗涅什州	Russia	Voronezh
+2	100	88	0	12112	12124	俄罗斯	亚马尔-涅涅茨自治区	Russia	Yamal-Nenets
+2	100	89	3	10488	7254	俄罗斯	雅罗斯拉夫尔州	Russia	Yaroslavl'
+2	100	90	1	8880	24199	俄罗斯	犹太自治州	Russia	Yevrey
+2	100	91	1	9475	20662	俄罗斯	外贝加尔边疆区	Russia	Zabaykal'ye
+2	101	1	8	8161	3729	塞尔维亚及科索沃		Serbia and Kosovo	Serbia and Kosovo
+2	102	0	8	8765	3117	斯洛伐克		Slovakia	—
+2	102	2	8	8765	3117	斯洛伐克	布拉迪斯拉发州	Slovakia	Bratislava
+2	102	3	8	8870	3485	斯洛伐克	班斯卡-比斯特里察州	Slovakia	Banská Bystrica
+2	102	4	8	8869	3869	斯洛伐克	科希策州	Slovakia	Košice
+2	102	5	8	8793	3290	斯洛伐克	尼特拉州	Slovakia	Nitra
+2	102	6	8	8914	3869	斯洛伐克	普雷绍夫州	Slovakia	Prešov
+2	102	7	8	8900	3286	斯洛伐克	特伦钦州	Slovakia	Trencín
+2	102	8	8	8806	3199	斯洛伐克	特尔纳瓦州	Slovakia	Trnava
+2	102	9	8	8960	3409	斯洛伐克	日利纳州	Slovakia	Žilina
+2	103	1	8	8383	2640	斯洛文尼亚		Slovenia	Slovenia
+2	104	0	12	-4759	5106	南非		South Africa	—
+2	104	2	12	-4759	5106	南非	豪登省	South Africa	Gauteng
+2	104	3	9	-6175	3354	南非	西开普省	South Africa	Western Cape
+2	104	4	12	-5232	4510	南非	北开普省	South Africa	Northern Cape
+2	104	5	9	-5984	4985	南非	东开普省	South Africa	Eastern Cape
+2	104	6	15	-5388	5531	南非	夸祖鲁-纳塔尔省	South Africa	KwaZulu-Natal
+2	104	7	12	-5300	4773	南非	自由邦省	South Africa	Free State
+2	104	8	12	-4706	4669	南非	西北省	South Africa	North West
+2	104	9	15	-4635	5640	南非	普马兰加省	South Africa	Mpumalanga
+2	104	10	12	-4349	5359	南非	林波波省	South Africa	Limpopo
+2	105	0	8	7357	-674	西班牙		Spain	—
+2	105	2	8	7357	-674	西班牙	马德里自治区	Spain	Madrid
+2	105	3	8	6805	-1092	西班牙	安达卢西亚自治区	Spain	Andalusia
+2	105	4	8	7582	-158	西班牙	阿拉贡自治区	Spain	Aragon
+2	105	5	8	7894	-1062	西班牙	阿斯图利亚斯自治区	Spain	Principality of Asturias
+2	105	6	8	7203	480	西班牙	巴利阿里自治区	Spain	Balearic Islands
+2	105	7	12	5119	-2809	西班牙	加那利自治区	Spain	Canary Islands
+2	105	8	8	7912	-692	西班牙	坎塔布利亚自治区	Spain	Cantabria
+2	105	9	8	7255	-732	西班牙	卡斯蒂利亚-拉曼恰自治区	Spain	Castile-La Mancha
+2	105	10	8	7580	-859	西班牙	卡斯蒂利亚-莱昂自治区	Spain	Castilla y León
+2	105	11	6	7533	395	西班牙	加泰罗尼亚自治区	Spain	Catalonia
+2	105	12	8	7185	-66	西班牙	巴伦西亚自治区	Spain	Valencia
+2	105	13	8	7084	-1154	西班牙	埃斯特雷马杜拉自治区	Spain	Extremadura
+2	105	14	8	7805	-1555	西班牙	加利西亚自治区	Spain	Galicia
+2	105	15	8	6914	-204	西班牙	穆尔西亚自治区	Spain	Murcia
+2	105	16	8	7794	-300	西班牙	纳瓦拉自治区	Spain	Navarre
+2	105	17	8	7800	-486	西班牙	巴斯克自治区	Spain	Basque Country
+2	105	18	8	7730	-446	西班牙	拉里奥哈自治区	Spain	La Rioja
+2	105	19	8	6532	-967	西班牙	休达	Spain	Ceuta
+2	105	20	8	6426	-537	西班牙	梅利利亚	Spain	Melilla
+2	106	0	15	-4791	5668	斯威士兰		Swaziland	—
+2	106	2	15	-4791	5668	斯威士兰	霍霍区	Swaziland	Hhohho
+2	106	3	15	-4815	5816	斯威士兰	卢邦博区	Swaziland	Lubombo
+2	106	4	15	-4822	5713	斯威士兰	曼齐尼区	Swaziland	Manzini
+2	106	5	15	-4934	5680	斯威士兰	希塞卢韦尼区	Swaziland	Shiselweni
+2	107	0	3	10792	3290	瑞典		Sweden	—
+2	107	2	3	10792	3290	瑞典	斯德哥尔摩省	Sweden	Stockholm County
+2	107	3	3	10121	2366	瑞典	斯科耐省	Sweden	Skåne County
+2	107	4	3	10505	2179	瑞典	西约特兰省	Sweden	Västra Götaland County
+2	107	5	3	10631	2846	瑞典	东约特兰省	Sweden	Östergötland County
+2	107	6	3	10696	3097	瑞典	南曼兰省	Sweden	Södermanland County
+2	107	7	3	10811	2458	瑞典	韦姆兰省	Sweden	Värmland County
+2	107	8	3	10896	3210	瑞典	乌普萨拉省	Sweden	Uppsala County
+2	107	9	1	11045	3128	瑞典	耶夫勒堡省	Sweden	Gävleborg County
+2	107	10	0	11618	3686	瑞典	西博滕省	Sweden	Västerbotten County
+2	107	11	0	11938	4044	瑞典	北博滕省	Sweden	Norrbotten County
+2	107	12	3	10492	3329	瑞典	哥得兰省	Sweden	Gotland Island
+2	107	13	1	11499	2667	瑞典	耶姆特兰省	Sweden	Jämtland County
+2	107	14	1	11034	2848	瑞典	达拉纳省	Sweden	Dalarna County
+2	107	15	3	10225	2837	瑞典	布莱金厄省	Sweden	Blekinge County
+2	107	16	3	10790	2771	瑞典	厄勒布鲁省	Sweden	Örebro County
+2	107	17	1	11401	3264	瑞典	西诺尔兰省	Sweden	Västernorrland County
+2	107	18	3	10517	2579	瑞典	延雪平省	Sweden	Jönköping County
+2	107	19	3	10355	2697	瑞典	克鲁努贝里省	Sweden	Kronoberg County
+2	107	20	3	10315	2979	瑞典	卡尔马省	Sweden	Kalmar County
+2	107	21	3	10852	3013	瑞典	西曼兰省	Sweden	Västmanland County
+2	107	22	3	10314	2341	瑞典	哈兰省	Sweden	Halland County
+2	108	0	6	8547	1350	瑞士		Switzerland	—
+2	108	2	6	8547	1350	瑞士	伯尔尼州	Switzerland	Bern
+2	108	4	6	8627	1464	瑞士	阿尔高州	Switzerland	Aargau
+2	108	5	6	8654	1381	瑞士	巴塞尔州	Switzerland	Basel-City
+2	108	6	6	8520	1303	瑞士	弗里堡州	Switzerland	Fribourg
+2	108	7	6	8410	1123	瑞士	日内瓦州	Switzerland	Geneva
+2	108	8	6	8562	1651	瑞士	格拉鲁斯州	Switzerland	Glarus
+2	108	9	6	8530	1736	瑞士	格劳宾登州	Switzerland	Graubünden
+2	108	10	6	8622	1337	瑞士	汝拉州	Switzerland	Jura
+2	108	11	6	8565	1512	瑞士	卢塞恩州	Switzerland	Luzern
+2	108	12	6	8547	1262	瑞士	纳沙泰尔州	Switzerland	Neuchâtel
+2	108	13	6	8535	1499	瑞士	上瓦尔登半州	Switzerland	Obwalden
+2	108	14	6	8633	1706	瑞士	圣加仑州	Switzerland	St. Gallen
+2	108	15	6	8683	1571	瑞士	沙夫豪森州	Switzerland	Schaffhausen
+2	108	16	6	8565	1568	瑞士	施维茨州	Switzerland	Schwyz
+2	108	17	6	8594	1372	瑞士	索洛图恩州	Switzerland	Solothurn
+2	108	18	6	8657	1618	瑞士	图尔高州	Switzerland	Thurgau
+2	108	19	6	8409	1642	瑞士	提契诺州	Switzerland	Ticino
+2	108	20	6	8531	1572	瑞士	乌里州	Switzerland	Uri
+2	108	21	6	8417	1339	瑞士	瓦莱州	Switzerland	Valais
+2	108	22	6	8469	1206	瑞士	沃州	Switzerland	Vaud
+2	108	23	6	8588	1548	瑞士	楚格州	Switzerland	Zug
+2	108	24	6	8627	1554	瑞士	苏黎世州	Switzerland	Zurich
+2	108	25	6	8625	1686	瑞士	外阿彭策尔半州	Switzerland	Appenzell Outer Rhodes
+2	108	26	6	8616	1714	瑞士	内阿彭策尔半州	Switzerland	Appenzell Inner Rhodes
+2	108	27	6	8641	1407	瑞士	巴塞尔乡村半州	Switzerland	Basel-Landschaft
+2	108	28	6	8546	1520	瑞士	下瓦尔登半州	Switzerland	Nidwalden
+2	109	0	11	7268	5980	土耳其		Turkey	—
+2	109	2	11	7268	5980	土耳其	安卡拉省	Turkey	Ankara
+2	109	3	8	7466	5274	土耳其	伊斯坦布尔省	Turkey	İstanbul
+2	109	4	8	6994	4938	土耳其	伊兹密尔省	Turkey	İzmir
+2	109	5	8	7315	5291	土耳其	布尔萨省	Turkey	Bursa
+2	109	6	11	6735	6430	土耳其	阿达纳省	Turkey	Adana
+2	109	7	11	6747	6805	土耳其	加济安泰普省	Turkey	Gaziantep
+2	109	8	11	6893	5913	土耳其	科尼亚省	Turkey	Konya
+2	109	9	11	6717	5585	土耳其	安塔利亚省	Turkey	Antalya
+2	109	10	11	6914	7320	土耳其	迪亚巴克尔省	Turkey	Diyarbakır
+2	109	11	11	6699	6304	土耳其	梅尔辛省	Turkey	Mersin
+2	109	12	11	7051	6459	土耳其	开塞利省	Turkey	Kayseri
+2	109	14	11	6762	7063	土耳其	尚利乌尔法省	Turkey	Şanlıurfa
+2	109	15	11	6981	6974	土耳其	马拉蒂亚省	Turkey	Malatya
+2	109	16	11	7263	7512	土耳其	埃尔祖鲁姆省	Turkey	Erzurum
+2	109	17	8	7516	6614	土耳其	萨姆松省	Turkey	Samsun
+2	109	18	11	7007	7897	土耳其	凡省	Turkey	Van
+2	109	19	11	6841	6723	土耳其	卡赫拉曼马拉什省	Turkey	Kahramanmaraş
+2	109	20	8	6875	5294	土耳其	代尼兹利省	Turkey	Denizli
+2	109	21	11	6896	7485	土耳其	巴特曼省	Turkey	Batman
+2	109	22	11	7042	7139	土耳其	埃拉泽省	Turkey	Elazığ
+2	109	23	8	7424	5534	土耳其	萨卡里亚省	Turkey	Sakarya
+2	109	24	8	7421	5446	土耳其	科贾埃利省	Turkey	Kocaeli
+2	109	25	11	7236	6738	土耳其	锡瓦斯省	Turkey	Sivas
+2	109	26	8	7029	4992	土耳其	马尼萨省	Turkey	Manisa
+2	109	27	8	7463	7233	土耳其	特拉布宗省	Turkey	Trabzon
+2	109	28	8	7217	5075	土耳其	巴勒克埃西尔省	Turkey	Balıkesir
+2	109	29	11	6874	6967	土耳其	阿德亚曼省	Turkey	Adıyaman
+2	109	30	8	7460	5009	土耳其	泰基尔达省	Turkey	Tekirdağ
+2	109	31	11	7254	6098	土耳其	克勒克卡莱省	Turkey	Kırıkkale
+2	109	32	11	6750	6599	土耳其	奥斯曼尼菲省	Turkey	Osmaniye
+2	109	33	8	7175	5458	土耳其	屈塔希亚省	Turkey	Kütahya
+2	109	34	8	7382	6363	土耳其	乔鲁姆省	Turkey	Çorum
+2	109	35	11	6875	5561	土耳其	伊斯帕尔塔省	Turkey	Isparta
+2	109	36	8	6889	5069	土耳其	艾登省	Turkey	Aydın
+2	109	37	11	6590	6580	土耳其	哈塔伊省	Turkey	Hatay
+2	109	38	11	6793	7416	土耳其	马尔丁省	Turkey	Mardin
+2	109	39	11	6985	6194	土耳其	阿克萨赖省	Turkey	Aksaray
+2	109	40	11	7055	5559	土耳其	阿菲永卡拉希萨尔省	Turkey	Afyonkarahisar
+2	109	41	8	7339	6653	土耳其	托卡特省	Turkey	Tokat
+2	109	42	8	7585	4836	土耳其	埃迪尔内省	Turkey	Edirne
+2	109	43	11	6768	6046	土耳其	卡拉曼省	Turkey	Karaman
+2	109	44	8	7460	6896	土耳其	奥尔杜省	Turkey	Ordu
+2	109	45	11	6905	7636	土耳其	锡尔特省	Turkey	Siirt
+2	109	46	11	7236	7190	土耳其	埃尔津詹省	Turkey	Erzincan
+2	109	47	8	7391	6119	土耳其	昌克勒省	Turkey	Çankırı
+2	109	48	8	7545	5785	土耳其	宗古尔达克省	Turkey	Zonguldak
+2	109	49	11	7249	6335	土耳其	约兹加特省	Turkey	Yozgat
+2	109	50	8	7042	5352	土耳其	乌萨克省	Turkey	Uşak
+2	109	51	11	7231	7838	土耳其	阿勒省	Turkey	Ağrı
+2	109	52	8	7400	6523	土耳其	阿马西亚省	Turkey	Amasya
+2	109	53	10	7485	7773	土耳其	阿尔达罕省	Turkey	Ardahan
+2	109	54	10	7497	7612	土耳其	阿尔特温省	Turkey	Artvin
+2	109	55	8	7579	5886	土耳其	巴尔腾省	Turkey	Bartın
+2	109	56	10	7327	7321	土耳其	巴伊布尔特省	Turkey	Bayburt
+2	109	57	8	7307	5457	土耳其	比莱吉克省	Turkey	Bilecik
+2	109	58	11	7078	7372	土耳其	宾格尔省	Turkey	Bingöl
+2	109	59	11	6990	7667	土耳其	比特利斯省	Turkey	Bitlis
+2	109	60	8	7415	5752	土耳其	博卢省	Turkey	Bolu
+2	109	61	11	6866	5514	土耳其	布尔杜尔省	Turkey	Burdur
+2	109	62	8	7309	4805	土耳其	恰纳卡莱省	Turkey	Çanakkale
+2	109	63	8	7433	5670	土耳其	迪兹杰省	Turkey	Düzce
+2	109	64	11	7241	5556	土耳其	埃斯基谢希尔省	Turkey	Eskişehir
+2	109	65	8	7445	6993	土耳其	吉雷松省	Turkey	Giresun
+2	109	66	8	7365	7187	土耳其	居米什哈内省	Turkey	Gümüşhane
+2	109	67	11	6841	7961	土耳其	哈卡里省	Turkey	Hakkari
+2	109	68	11	7266	8016	土耳其	伊迪尔省	Turkey	Iğdır
+2	109	69	8	7500	5940	土耳其	卡拉比克省	Turkey	Karabük
+2	109	70	10	7394	7846	土耳其	卡尔斯省	Turkey	Kars
+2	109	71	8	7531	6147	土耳其	卡斯塔莫努省	Turkey	Kastamonu
+2	109	72	11	6683	6756	土耳其	基利斯省	Turkey	Kilis
+2	109	73	8	7597	4954	土耳其	柯克拉雷利省	Turkey	Kırklareli
+2	109	74	11	7127	6219	土耳其	克尔谢希尔省	Turkey	Kırşehir
+2	109	75	8	6774	5163	土耳其	穆拉省	Turkey	Muğla
+2	109	76	11	7054	7554	土耳其	穆什省	Turkey	Muş
+2	109	77	11	7031	6319	土耳其	内夫谢希尔省	Turkey	Nevşehir
+2	109	78	11	6911	6313	土耳其	尼代省	Turkey	Niğde
+2	109	79	10	7466	7375	土耳其	里泽省	Turkey	Rize
+2	109	80	8	7651	6398	土耳其	锡诺普省	Turkey	Sinop
+2	109	81	11	6829	7729	土耳其	锡尔纳克省	Turkey	Şırnak
+2	109	82	11	7120	7199	土耳其	通杰利省	Turkey	Tunceli
+2	109	83	8	7400	5327	土耳其	亚罗法省	Turkey	Yalova
+2	110	0	4	9376	-21	英国		United Kingdom	—
+2	110	2	4	9376	-21	英国	英格兰	United Kingdom	England
+2	110	4	4	10186	-583	英国	苏格兰	United Kingdom	Scotland
+2	110	5	4	9371	-578	英国	威尔士	United Kingdom	Wales
+2	110	6	4	9937	-1075	英国	北爱尔兰	United Kingdom	Northern Ireland
+2	111	1	15	-2806	5148	赞比亚		Zambia	Zambia
+2	112	1	15	-3244	5652	津巴布韦		Zimbabwe	Zimbabwe
+2	113	1	10	7350	9082	阿塞拜疆		Azerbaijan	Azerbaijan
+2	114	1	12	3295	-2903	毛里塔尼亚		Mauritania	Mauritania
+2	115	1	12	2302	-1456	马里		Mali	Mali
+2	116	1	12	2461	383	尼日尔		Niger	Niger
+2	117	1	12	2204	2737	乍得		Chad	Chad
+2	118	1	11	2845	5922	苏丹		Sudan	Sudan
+2	119	1	11	2791	7087	厄立特里亚		Eritrea	Eritrea
+2	120	1	11	2109	7854	吉布提		Djibouti	Djibouti
+2	121	1	11	370	8255	索马里		Somalia	Somalia
+2	122	1	6	7736	273	安道尔		Andorra	Andorra
+2	123	1	8	6577	-973	直布罗陀		Gibraltar	Gibraltar
+2	124	1	8	9002	-464	根西		Guernsey	Guernsey
+2	125	1	4	9860	-816	马恩岛		Isle of Man	Isle of Man
+2	126	1	8	8954	-384	泽西		Jersey	Jersey
+2	127	1	6	7958	1350	摩纳哥		Monaco	Monaco
+6	128	0	13	4557	22119	中国台湾		Taiwan	—
+6	128	2	13	4557	22119	中国台湾	臺北市	Taiwan	Taipei City
+6	128	3	13	4114	21896	中国台湾	高雄市	Taiwan	Kaohsiung City
+6	128	4	13	4573	22161	中国台湾	基隆市	Taiwan	Keelung City
+6	128	5	13	4501	22019	中国台湾	新竹市	Taiwan	Hsinchu City
+6	128	6	13	4393	21963	中国台湾	臺中市	Taiwan	Taichung City
+6	128	7	13	4271	21927	中国台湾	嘉義市	Taiwan	Chiayi City
+6	128	8	13	4185	21880	中国台湾	臺南市	Taiwan	Tainan City
+6	128	9	13	4547	22109	中国台湾	新北市	Taiwan	New Taipei City
+6	128	10	13	4546	22080	中国台湾	桃園市	Taiwan	Taoyuan City
+6	128	11	13	4520	22027	中国台湾	新竹縣	Taiwan	HsinChu County
+6	128	12	13	4466	21990	中国台湾	苗栗縣	Taiwan	Miaoli County
+6	128	14	13	4381	21942	中国台湾	彰化縣	Taiwan	Changhua County
+6	128	15	13	4350	21972	中国台湾	南投縣	Taiwan	Nantou County
+6	128	16	13	4312	21941	中国台湾	雲林縣	Taiwan	Yunlin County
+6	128	17	13	4271	21927	中国台湾	嘉義縣	Taiwan	Chiayi County
+6	128	20	13	4126	21936	中国台湾	屏東縣	Taiwan	Pingtung County
+6	128	21	13	4508	22163	中国台湾	宜蘭縣	Taiwan	Yilan County
+6	128	22	13	4366	22142	中国台湾	花蓮縣	Taiwan	Hualien County
+6	128	23	13	4142	22053	中国台湾	臺東縣	Taiwan	Taitung County
+6	128	24	3	4290	21769	中国台湾	澎湖縣	Taiwan	Penghu County
+6	128	25	3	4447	21541	中国台湾	金門縣	Taiwan	Kinmen County
+6	128	26	3	4760	21832	中国台湾	連江縣	Taiwan	Lienchiang County
+5	136	0	3	6826	23119	韩国		South Korea	—
+5	136	2	3	6826	23119	韩国	首尔特别市	South Korea	Seoul-teukbyeolsi
+5	136	3	3	6386	23489	韩国	釜山广域市	South Korea	Busan-gwangyeoksi
+5	136	4	3	6526	23407	韩国	大邱广域市	South Korea	Daegu-gwangyeoksi
+5	136	5	3	6826	23052	韩国	仁川广域市	South Korea	Incheon-gwangyeoksi
+5	136	6	3	6392	23095	韩国	光州广域市	South Korea	Gwangju-gwangyeoksi
+5	136	7	3	6617	23198	韩国	大田广域市	South Korea	Daejeon-gwangyeoksi
+5	136	8	3	6465	23550	韩国	蔚山广域市	South Korea	Ulsan-gwangyeoksi
+5	136	9	3	6826	23119	韩国	京畿道	South Korea	Gyeonggi-do
+5	136	10	3	6905	23259	韩国	江原道	South Korea	Gangwon-do
+5	136	11	3	6729	23280	韩国	忠清北道	South Korea	Chungcheongbuk-do
+5	136	12	3	6617	23198	韩国	忠清南道	South Korea	Chungcheongnam-do
+5	136	13	3	6526	23134	韩国	全罗北道	South Korea	Jeollabuk-do
+5	136	14	3	6392	23095	韩国	全罗南道	South Korea	Jeollanam-do
+5	136	15	3	6526	23407	韩国	庆尚北道	South Korea	Gyeongsangbuk-do
+5	136	16	3	6426	23420	韩国	庆尚南道	South Korea	Gyeongsangnam-do
+5	136	17	3	6101	23034	韩国	济州特别自治道	South Korea	Jeju-teukbyeoljachido
+6	144	1	3	4089	20807	中国香港	中国 香港	Hong Kong	Hong Kong
+1	153	1	17	235	18906	新加坡		Singapore	Singapore
+1	156	0	17	576	18513	马来西亚		Malaysia	—
+1	156	2	17	576	18513	马来西亚	吉隆坡联邦直辖区	Malaysia	Kuala Lumpur
+1	156	3	17	266	18887	马来西亚	柔佛州	Malaysia	Johor
+1	156	4	17	1113	18271	马来西亚	吉打州	Malaysia	Kedah
+1	156	5	17	1116	18614	马来西亚	吉兰丹州	Malaysia	Kelantan
+1	156	6	17	399	18613	马来西亚	马六甲州	Malaysia	Melaka
+1	156	7	17	494	18556	马来西亚	森美兰州	Malaysia	Negeri Sembilan
+1	156	8	17	691	18811	马来西亚	彭亨州	Malaysia	Pahang
+1	156	9	17	834	18401	马来西亚	霹雳州	Malaysia	Perak
+1	156	10	17	1171	18240	马来西亚	玻璃市州	Malaysia	Perlis
+1	156	11	17	986	18265	马来西亚	槟榔屿州	Malaysia	Penang
+1	156	12	17	282	20085	马来西亚	沙捞越州	Malaysia	Sarawak
+1	156	13	17	561	18483	马来西亚	雪兰莪州	Malaysia	Selangor
+1	156	14	17	970	18774	马来西亚	丁加奴州	Malaysia	Terengganu
+1	156	15	17	960	20979	马来西亚	纳闽联邦直辖区	Malaysia	Labuan
+1	156	16	17	1089	21129	马来西亚	沙巴州	Malaysia	Sabah
+1	156	17	17	530	18507	马来西亚	布城联邦直辖区	Malaysia	Putrajaya
+4	160	0	3	7266	21196	中国		China	—
+4	160	2	3	7266	21196	中国	北京市	China	Beijing
+4	160	3	13	5388	19363	中国	重庆市	China	Chongqing
+4	160	4	3	5688	22113	中国	上海市	China	Shanghai
+4	160	5	3	7127	21332	中国	天津市	China	Tianjin
+4	160	6	3	5813	21356	中国	安徽省	China	Anhui
+4	160	7	3	4748	21717	中国	福建省	China	Fujian
+4	160	8	3	6559	18887	中国	甘肃省	China	Gansu
+4	160	9	3	4205	20589	中国	广东省	China	Guangdong
+4	160	10	13	4836	19421	中国	贵州省	China	Guizhou
+4	160	11	3	3656	20085	中国	海南省	China	Hainan
+4	160	12	3	6926	20838	中国	河北省	China	Hebei
+4	160	13	1	8331	23065	中国	黑龙江省	China	Heilongjiang
+4	160	14	3	6298	20686	中国	河南省	China	Henan
+4	160	15	3	5567	20810	中国	湖北省	China	Hubei
+4	160	16	3	5130	20567	中国	湖南省	China	Húnán
+4	160	17	3	5831	21632	中国	江苏省	China	Jiangsu
+4	160	18	3	5212	21105	中国	江西省	China	Jiangxi
+4	160	19	1	7991	22807	中国	吉林省	China	Jilin
+4	160	20	1	7609	22461	中国	辽宁省	China	Liaoning
+4	160	21	3	6662	18553	中国	青海省	China	Qinghai
+4	160	22	3	6238	19824	中国	陕西省	China	Shanxi
+4	160	23	3	6684	21302	中国	山东省	China	Shandong
+4	160	24	3	6887	20480	中国	山西省	China	Shanxi
+4	160	25	3	5576	18953	中国	四川省	China	Sichuan
+4	160	26	13	4563	18692	中国	云南省	China	Yunnan
+4	160	27	3	5515	21866	中国	浙江省	China	Zhejiang
+4	160	29	13	4156	19718	中国	广西壮族自治区	China	Guangxi-Zhuangzu
+4	160	30	10	7430	20319	中国	内蒙古自治区	China	Nei-Menggu
+4	160	31	3	7008	19354	中国	宁夏回族自治区	China	Ningxia-huizu
+4	160	32	10	7970	15944	中国	新疆维吾尔自治区	China	Xinjiang-Weiwu'er-zu
+4	160	33	13	5400	16596	中国	西藏自治区	China	Xizang
+1	168	0	11	4454	9897	阿拉伯联合酋长国		U.A.E.	—
+1	168	2	11	4454	9897	阿拉伯联合酋长国	阿布扎比	U.A.E.	Abu Dhabi
+1	168	3	11	4625	10093	阿拉伯联合酋长国	阿治曼	U.A.E.	Ajman
+1	168	4	11	4551	10148	阿拉伯联合酋长国	沙迦	U.A.E.	Ash Shariqah
+1	168	5	11	4672	10194	阿拉伯联合酋长国	哈伊马角	U.A.E.	Ras al-Khaimah
+1	168	6	11	4597	10063	阿拉伯联合酋长国	迪拜	U.A.E.	Dubai
+1	168	7	11	4573	10255	阿拉伯联合酋长国	富查伊拉	U.A.E.	Al Fujayrah
+1	168	8	11	4642	10148	阿拉伯联合酋长国	乌姆盖万	U.A.E.	Umm al Qaywayn
+2	169	0	13	5206	14053	印度		India	—
+2	169	2	13	5206	14053	印度	德里中央直辖区	India	Delhi
+2	169	3	13	2123	16884	印度	安达曼和尼科巴群岛中央直辖区	India	Andaman and Nicobar Islands
+2	169	4	13	3163	14285	印度	安得拉邦	India	Andhra Pradesh
+2	169	5	13	4753	16717	印度	阿萨姆邦	India	Assam
+2	169	6	3	5595	13978	印度	昌迪加尔中央直辖区	India	Chandīgarh
+2	169	7	13	3689	13292	印度	达德拉和纳加尔哈维利中央直辖区	India	Dadra and Nagar Haveli
+2	169	8	13	4228	13226	印度	古吉拉特邦	India	Gujarāt
+2	169	9	3	5594	13977	印度	哈里亚纳邦	India	Haryāna
+2	169	10	3	5661	14047	印度	喜马偕尔邦	India	Himachal Pradesh
+2	169	12	17	1544	14002	印度	喀拉拉邦	India	Kerala
+2	169	13	13	1923	13219	印度	拉克沙群岛中央直辖区	India	Lakshadweep
+2	169	14	13	3454	13257	印度	马哈拉施特拉邦	India	Mahārāshtra
+2	169	15	13	4517	17103	印度	曼尼普尔邦	India	Manipur
+2	169	16	13	4654	16726	印度	梅加拉亚邦	India	Meghālaya
+2	169	17	13	2363	14123	印度	卡纳塔克邦	India	Karnātaka
+2	169	18	13	4672	17133	印度	那加兰邦	India	Nāgāland
+2	169	19	13	3683	15625	印度	奥里萨邦	India	Odisha
+2	169	20	13	2171	14532	印度	本地治里中央直辖区	India	Puducherry
+2	169	21	3	5595	13978	印度	旁遮普邦	India	Punjab
+2	169	22	13	4900	13802	印度	拉贾斯坦邦	India	Rājasthān
+2	169	23	13	2381	14615	印度	泰米尔纳德邦	India	Tamil Nadu
+2	169	24	13	4339	16616	印度	特里普拉邦	India	Tripura
+2	169	25	13	4108	16087	印度	西孟加拉邦	India	West Bengal
+2	169	26	13	4975	16132	印度	锡金邦	India	Sikkim
+2	169	28	13	4320	16878	印度	米佐拉姆邦	India	Mizoram
+2	169	29	13	3716	13261	印度	达曼和第乌中央直辖区	India	Daman and Diu
+2	169	30	13	2818	13440	印度	果阿邦	India	Goa
+2	169	31	13	4660	15495	印度	比哈尔邦	India	Bihār
+2	169	32	13	4235	14090	印度	中央邦	India	Madhya Pradesh
+2	169	33	13	4887	14730	印度	北方邦	India	Uttar Pradesh
+2	169	34	13	3865	14860	印度	查蒂斯加尔邦	India	Chhattīsgarh
+2	169	35	13	4252	15533	印度	贾坎德邦	India	Jharkhand
+2	169	36	3	5518	14205	印度	乌塔拉坎德邦	India	Uttarakhand
+2	169	37	13	5206	14053	印度	其他	India	Other
+1	174	0	11	4485	8514	沙特阿拉伯		Saudi Arabia	—
+1	174	2	11	4485	8514	沙特阿拉伯	利雅得地区	Saudi Arabia	Ar Riyad
+1	174	3	11	3643	7548	沙特阿拉伯	巴哈地区	Saudi Arabia	Al Bahah
+1	174	4	11	4384	6926	沙特阿拉伯	麦地那地区	Saudi Arabia	Al Madinah
+1	174	5	11	4810	9123	沙特阿拉伯	东部地区	Saudi Arabia	Ash Sharqiyah
+1	174	6	11	4793	8004	沙特阿拉伯	卡西姆地区	Saudi Arabia	Al Qasim
+1	174	7	11	3316	7737	沙特阿拉伯	阿西尔地区	Saudi Arabia	'Asir
+1	174	8	11	4975	7573	沙特阿拉伯	哈伊勒地区	Saudi Arabia	Ha'il
+1	174	9	11	3900	7250	沙特阿拉伯	麦加地区	Saudi Arabia	Makkah
+1	174	10	11	5640	7467	沙特阿拉伯	北部边疆地区	Saudi Arabia	Al Hudud ash Shamaliyah
+1	174	11	11	3186	8043	沙特阿拉伯	纳季兰地区	Saudi Arabia	Najran
+1	174	12	11	3074	7746	沙特阿拉伯	吉赞地区	Saudi Arabia	Jizan
+1	174	13	11	5167	6659	沙特阿拉伯	塔布克地区	Saudi Arabia	Tabuk
+1	174	14	11	5426	7257	沙特阿拉伯	朱夫地区	Saudi Arabia	Al Jawf
+2	184	1	8	7997	2263	圣马力诺		San Marino	San Marino
+2	185	1	8	7627	2266	梵蒂冈		Vatican City	Vatican City
+1	186	1	7	5886	-11787	百慕大		Bermuda	Bermuda

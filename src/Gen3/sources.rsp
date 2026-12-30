@@ -1,0 +1,10 @@
+/target:winexe
+/nologo
+/platform:x64
+/optimize+
+/codepage:65001
+/r:System.IO.Compression.dll
+/r:System.Windows.Forms.dll
+/r:System.Drawing.dll
+Launcher.cs
+DesktopAssets.cs

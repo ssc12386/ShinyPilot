@@ -1,0 +1,19 @@
+﻿Shiny Pilot · 版本选择图标
+
+第三世代沿用原宝可梦图。第四、五世代取自本机 DS 标题图标。X、Y、欧米伽红宝石、阿尔法蓝宝石、究极之日及究极之月取自本机 3DS 标题元数据。
+太阳、月亮的主菜单图标来自 Bulbagarden Archives。
+https://archives.bulbagarden.net/wiki/File:Sun_icon.png
+https://archives.bulbagarden.net/wiki/File:Moon_icon.png
+
+保留资源 · 第七世代宝可梦图
+
+沿用原项目图标库中的 40 × 30 像素版本图。应用程序的标志保持不变。
+https://github.com/PokeAPI/sprites/tree/master/sprites/pokemon/versions/generation-vii/icons
+https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon.csv
+
+太阳        索尔迦雷欧                  791.png      p791.png
+月亮        露奈雅拉                    792.png      p792.png
+究极之日    奈克洛兹玛（黄昏之鬃）     10155.png    p10155.png
+究极之月    奈克洛兹玛（拂晓之翼）     10156.png    p10156.png
+
+Pokémon artwork and names belong to Nintendo / Creatures Inc. / GAME FREAK inc.

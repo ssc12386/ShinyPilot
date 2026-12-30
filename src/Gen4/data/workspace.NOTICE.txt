@@ -1,0 +1,6 @@
+Shiny Pilot desktop interface
+Game and starter icons from PokeAPI/sprites, sprites/pokemon/versions/generation-vii/icons
+https://github.com/PokeAPI/sprites
+Pokémon artwork and names belong to Nintendo / Creatures Inc. / GAME FREAK inc.
+Lucide vector icons rendered for the desktop controls. See LICENSE-lucide.txt.
+https://lucide.dev
