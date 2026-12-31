@@ -9,6 +9,21 @@ static class GameKeys {
  internal static readonly string[] Buttons={"Up","Down","Left","Right","A","B","X","Y","L","R","Start","Select"};
  internal static readonly Keys[] Keyboard={Keys.Up,Keys.Down,Keys.Left,Keys.Right,Keys.X,Keys.Z,Keys.S,Keys.A,Keys.Q,Keys.W,Keys.Enter,Keys.RShiftKey};
  internal const Keys Boost=Keys.Space;
+ internal static void SyncFromUnified(){
+  var map=UnifiedSettings.Current.GameKeys;
+  for(int i=0;i<Buttons.Length;i++){
+   string val;
+   if(!map.TryGetValue(Buttons[i],out val)||string.IsNullOrWhiteSpace(val))continue;
+   string norm=val.Trim();
+   if(norm.Equals("RShift",StringComparison.OrdinalIgnoreCase))Keyboard[i]=Keys.RShiftKey;
+   else if(norm.Equals("LShift",StringComparison.OrdinalIgnoreCase))Keyboard[i]=Keys.LShiftKey;
+   else if(norm.Equals("Enter",StringComparison.OrdinalIgnoreCase)||norm.Equals("Return",StringComparison.OrdinalIgnoreCase))Keyboard[i]=Keys.Enter;
+   else{
+    Keys k=UnifiedSettings.ParseHotkey(norm,Keyboard[i]);
+    if(k!=Keys.None)Keyboard[i]=k;
+   }
+  }
+ }
  internal static string Caption(Keys key){
   switch(key){
    case Keys.Up:return "↑";
@@ -22,6 +37,7 @@ static class GameKeys {
   }
  }
  internal static string Ini(){
+  SyncFromUnified();
   var s=new StringBuilder("[Controls]\r\nAllowBackgroundInput=0\r\n");
   for(int i=0;i<Buttons.Length;i++)s.AppendLine(Buttons[i]+"="+(int)Keyboard[i]);
   // The Lua bridge handles Space. Do not combine native frame skipping with JIT.
@@ -111,6 +127,13 @@ partial class Pilot {
   try{System.IO.File.WriteAllText(PathIn("manual-speed"),held?"1":"0");}
   catch(System.IO.IOException){} // Retried on the next pulse. Missing pulses expire.
   catch(UnauthorizedAccessException){}
+ }
+ internal void SyncSpeedSettings(){
+  try{
+   var cfg=UnifiedSettings.Current;
+   System.IO.File.WriteAllText(PathIn("manual-speed-mult"),cfg.ManualSpeed.ToString());
+   System.IO.File.WriteAllText(PathIn("auto-speed-mult"),cfg.AutoSpeed.ToString());
+  }catch(System.IO.IOException){}catch(UnauthorizedAccessException){}
  }
 }
 partial class Window {

@@ -54,8 +54,13 @@ namespace ShinyPilot.Gen7 {
             Bag State(){
                 bool busy=job!=null;
                 var p=Page;
+                var place=p.SelectedPlace;
                 var state=new Bag{
                     {"game",Options7.Games[index]},{"task",p.Task},{"language",p.Language},{"saveName",p.SaveName},
+                    {"consoleArea",place!=null?place.ConsoleName:"未设置"},
+                    {"consolePattern",place!=null?place.Form:"未读取"},
+                    {"consoleTitle",place!=null?place.Title:"未设置"},
+                    {"consoleKey",place!=null?(place.Country+","+place.Region):""},
                     {"status",p.Status},{"hint",p.Hint},{"live",false},{"busy",busy},
                     {"ballKind",""},{"ballValues",new string[0]},{"ballOptions",new string[0]},
                     {"ballEnabled",false},{"oneClickCatch",false},{"catchKey",""},
@@ -118,6 +123,20 @@ namespace ShinyPilot.Gen7 {
                                 target.ExportSource=Path.GetFullPath(current.Path);
 #endif
                                 index=save.Version;
+#if GEN7_LIVE
+                                // P0-2: Auto-open registered US/UM ROM right after importing main so user enters playable map directly.
+                                if(save.Version>=2&&host!=null&&lease==null&&operation==Operation.Idle&&active&&!closing&&!disposed){
+                                    string regRom=AppDomain.CurrentDomain.GetData("ShinyPilot.Local."+DB.Games[save.Version]) as string;
+                                    if(!string.IsNullOrEmpty(regRom)&&File.Exists(regRom)){
+                                        try{
+                                            if(!host.Owner.IsDisposed&&host.Owner.IsHandleCreated)
+                                                host.Owner.BeginInvoke((Action)(()=>{
+                                                    if(CanOpen&&!LiveBusy&&lease==null&&index==save.Version)BeginGame();
+                                                }));
+                                        }catch(Exception){}
+                                    }
+                                }
+#endif
                             }else current.Owner.Status=current.Owner.Result.Publish(current.Search);
                         }catch(Exception e){current.Owner.Status="未能更新结果。"+e.Message;}
                     }
@@ -165,6 +184,10 @@ namespace ShinyPilot.Gen7 {
                 lock(gate){
                     if(disposed)return op=="dispose"||op=="close";
                     if(op=="state")return State();
+                    if(op=="places")return ConsolePlace.Selectable.Select(pl=>new[]{
+                        pl.ConsoleId.ToString(),pl.Country.ToString(),pl.Region.ToString(),pl.Pattern.ToString(),
+                        pl.ConsoleName,pl.Nation,pl.City,pl.Form,pl.CountryEn,pl.CityEn,pl.SearchAliases
+                    }).ToArray();
                     if(op=="close"){Cancel();closing=true;active=false;return true;}
                     if(op=="dispose"){Cancel();disposed=true;changed=null;Array.Clear(pages,0,pages.Length);return true;}
                     if(op=="leave"){active=false;return true;}

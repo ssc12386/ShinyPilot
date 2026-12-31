@@ -28,6 +28,7 @@ partial class Pilot {
     InvalidateRead();
     State before=null;
     Submit(()=>{
+       if(game.PilotWindow!=null)game.Step(0,true);
        if(Hunt.FightMenu(game.Frame))throw new Exception("已经进入战斗，请直接核对现场。");
        before=State.Decode(game.Snapshot());
        if(!SamePlayer(before.Player,save.Player))throw new Exception("玩家信息已变化，未开启监测。");

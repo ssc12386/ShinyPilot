@@ -12,10 +12,11 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Shiny Pilot")]
 [assembly: AssemblyProduct("Shiny Pilot Gen3")]
 [assembly: AssemblyInformationalVersion("0.0.5")]
-[assembly: AssemblyVersion("0.0.5")]
+[assembly: AssemblyVersion("1.0.15.5")]
+[assembly: AssemblyFileVersion("1.0.15.5")]
 
 internal static class Launcher {
-    const string Build = "518b93239ecbd12f456e666ac090241208c1d52bcbb21bddd1d19fb70fef7fb7";
+    const string Build = "6d6524d473120138000d38d30bc15ab365892d7db18b1e0e2e94b0441fab46fa";
     const string PreviousDesk = "cecfaad36d16e2b5e37aeecee5011d33bf488060c4b2846442b0abf563a81a8e";
     static readonly bool Integrated = Environment.GetEnvironmentVariable("SHINYPILOT_GEN34") == "1";
     static readonly bool InTrio = Integrated && Environment.GetEnvironmentVariable("SHINYPILOT_GEN345") == "1";

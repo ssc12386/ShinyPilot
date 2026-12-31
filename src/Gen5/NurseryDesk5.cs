@@ -30,21 +30,18 @@ partial class Window {
    DrawCheck(label,x,446,width,37,on,enabled,hover);
   }
   void NurseryOptions(){
-   NurserySwitch("自动生蛋",53,105,app.makeEgg5,()=>{
+   NurserySwitch("自动生蛋",53,115,app.makeEgg5,()=>{
     app.makeEgg5=!app.makeEgg5;
     if(!app.makeEgg5)app.eggCount5=1;
    });
-   NurserySwitch("自动孵化",160,106,app.hatchEgg5,()=>app.hatchEgg5=!app.hatchEgg5);
-   bool hover=Hit("领取数量",270,446,99,37,NurseryCount,!app.busy);
-   Box(270,447,99,35,White,6,hover?Amber:Line);
-   TextAt("领 "+app.eggCount5+" 颗",280,446,60,37,14,Ink,true,1);
+   bool hover=Hit("领取数量",240,446,129,37,NurseryCount,!app.busy);
+   Box(240,447,129,35,White,6,hover?Amber:Line);
+   TextAt("领 "+app.eggCount5+" 颗",250,446,84,37,14,Ink,true,1);
    Art("ChevronDownmuted",341,458,15,15);
   }
   void NurseryHeader(){
-   Box(53,234,203,41,Selected,6,0xffdf83);
-   TextAt("培育屋 · 生蛋与领取",66,234,183,41,14,Ink,true);
-   ActionBox("孵化队伍",265,234,104,41,White,app.HatchParty5,
-     app.p.Live&&!app.busy&&!app.p.NewGame&&!app.p.Held&&app.p.Responsive);
+   Box(53,234,316,41,Selected,6,0xffdf83);
+   TextAt("培育屋 · 生蛋与领取",66,234,290,41,14,Ink,true);
   }
  }
  void HatchParty5(){
@@ -71,11 +68,18 @@ partial class Window {
   resultNote=(inParty?"":("已领取 "+state.Taken.Count+" 颗"+(state.Hatched>0?"，":"")))+
     (state.Hatched>0?"已孵化 "+state.Hatched+" 颗":"")+"。请用「一键导出」保存进度。";
   Note(resultNote);ds.Focus();System.Media.SystemSounds.Exclamation.Play();
+  // Unified Spec 5.6: Prompt ONLY after formally receiving & verifying target egg(s).
+  if(!inParty&&state.Taken.Count>0&&state.Hatched==0&&!hiddenEmulator&&p.Live){
+   if(MessageBox.Show(this,"已正式领到并核实目标蛋！\r\n是否立即一键孵化？","一键孵化",
+     MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes){
+    HatchParty5();
+   }
+  }
  }
  void ExecuteEgg5(Target selected){
   if(!ready||busy||!p.Held||!h.EggMode)return;
   var original=h;var page=nearPage;
-  int count=eggCount5;bool hatch=hatchEgg5;
+  int count=eggCount5;bool hatch=false; // Never auto-hatch silently; prompt after receipt.
   int free=6-original.Field.Count;
   if(count>free){Note("队伍只剩 "+free+" 个空位，请减少领取数量。",true);return;}
   var rule=Criteria().Copy();

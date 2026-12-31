@@ -7,12 +7,12 @@ using System.Windows.Forms;
 
 internal sealed partial class ResidentHost {
  sealed class DeskHeader:Control {
-    static readonly string[] captions={"野生刷闪","定点刷闪","孵蛋刷闪","表里 ID","存档管理","设置"};
+    static readonly string[] captions={"野生刷闪","定点刷闪","孵蛋刷闪","表里 ID","存档管理","设置","闪光记录"};
     static readonly string[] icons={"Leaf","Crosshair","Egg","IdCard"};
-    static readonly string[] commands={"tab0","tab1","tab2","tab3","saves","settings"};
+    static readonly string[] commands={"tab0","tab1","tab2","tab3","saves","settings","shinyRecords"};
     readonly Dictionary<string,Bitmap> art=new Dictionary<string,Bitmap>();
     readonly Dictionary<int,Font> faces=new Dictionary<int,Font>();
-    readonly Rectangle[] slots=new Rectangle[6];
+    readonly Rectangle[] slots=new Rectangle[7];
     readonly DeskButton addTask=new DeskButton{Name="addTask",TabIndex=0};
     internal Action<string> Command;
     float unit=1;
@@ -35,7 +35,7 @@ internal sealed partial class ResidentHost {
     void PositionAddTask(){
        if(addTask==null||Width==0||unit<=0)return;
        addTask.Font=Face(14,true);
-       addTask.Bounds=new Rectangle(Width-X(305),X(14),X(116),X(37));
+       addTask.Bounds=new Rectangle(Width-X(392),X(14),X(116),X(37));
     }
     internal void Configure(int page,bool busy,float scale){
        if(unit==scale&&page==task&&busy==blocked)return;
@@ -100,11 +100,11 @@ internal sealed partial class ResidentHost {
        g.InterpolationMode=InterpolationMode.HighQualityBicubic;
        int w=(int)Math.Round(Width/unit);
        Picture(g,"brand",24,13,38);DrawWordmark(g);
-       bool compact=w<1000;
-       int start=compact?198:232,space=Math.Min(134,(w-start-310)/4);
-       for(int i=0;i<6;i++){
+       bool compact=w<1060;
+       int start=compact?192:226,space=Math.Min(128,(w-start-402)/4);
+       for(int i=0;i<7;i++){
           int x=start+i*space;
-          slots[i]=i==5?R(w-69,9,44,47):i==4?R(w-175,5,105,55):R(x-10,0,Math.Min(space,121),65);
+          slots[i]=i==5?R(w-69,9,44,47):i==4?R(w-175,5,105,55):i==6?R(w-264,5,86,55):R(x-10,0,Math.Min(space,118),65);
           if(!blocked&&hot==i)using(var fill=new SolidBrush(Skin.C(0x353940)))
              g.FillRectangle(fill,Rectangle.Inflate(slots[i],-1,-5));
           if(i<4){
@@ -113,6 +113,8 @@ internal sealed partial class ResidentHost {
              Label(g,captions[i],R(x+(compact?1:34),0,73,65),15,task==i,task==i?0xffcf42:0xe5e7eb);
           }else if(i==4){
              Picture(g,"FolderOpendark",w-164,24);Label(g,captions[i],R(w-138,0,68,65),14,false,0xf1f2f4);
+          }else if(i==6){
+             Label(g,"★ 闪光记录",R(w-258,0,78,65),13,false,0xf2ca66);
           }else Picture(g,"Settings2dark",w-58,24);
           if(Focused&&ShowFocusCues&&target==i)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(slots[i],-2,-7),Color.White,BackColor);
        }
@@ -128,7 +130,7 @@ internal sealed partial class ResidentHost {
        if(i>=0&&e.Button==MouseButtons.Left){target=i;Command(commands[i]);}
     }
     protected override bool ProcessCmdKey(ref Message m,Keys k){
-       if(k==Keys.Left||k==Keys.Right){target=(target+(k==Keys.Left?5:1))%6;Invalidate();return true;}
+       if(k==Keys.Left||k==Keys.Right){target=(target+(k==Keys.Left?6:1))%7;Invalidate();return true;}
        if(!blocked&&(k==Keys.Space||k==Keys.Enter)){Command(commands[target]);return true;}
        return base.ProcessCmdKey(ref m,k);
     }

@@ -21,6 +21,7 @@ internal sealed partial class ResidentHost {
     internal DeskButton(){
        SetStyle(ControlStyles.Selectable|ControlStyles.StandardClick|ControlStyles.ResizeRedraw|
           ControlStyles.OptimizedDoubleBuffer|ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint,true);
+       SetStyle(ControlStyles.StandardDoubleClick,false);
        Cursor=Cursors.Hand;BackColor=Color.White;TabStop=true;
        AccessibleRole=AccessibleRole.PushButton;
     }

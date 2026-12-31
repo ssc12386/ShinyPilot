@@ -176,8 +176,10 @@ partial class Pilot {
   }
  }
  bool StopSuiteGame(){
-    padBits=0;ReleaseKeys();exit=true;
-    if(worker!=null&&!worker.Join(5500)){
+    padBits=0;ReleaseKeys();
+    if(game!=null&&game.PilotWindow!=null)game.PilotWindow.ConfirmedClose=true;
+    exit=true;
+    if(worker!=null&&!worker.Join(6500)){
        Status("正在结束本次游戏，请稍后重试。");return false;
     }
     FormClosing-=ClosingApp;

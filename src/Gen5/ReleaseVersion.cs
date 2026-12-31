@@ -1,6 +1,7 @@
 using System.Reflection;
-[assembly: AssemblyVersion(Release.File)]
-[assembly: AssemblyFileVersion(Release.File)]
+[assembly: AssemblyVersion("1.0.15.5")]
+[assembly: AssemblyFileVersion("1.0.15.5")]
+[assembly: AssemblyProduct("Shiny Pilot")]
 [assembly: AssemblyInformationalVersion(Release.File)]
 // Player release number stays fixed unless explicitly changed.
 static class Release {

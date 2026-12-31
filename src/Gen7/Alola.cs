@@ -54,16 +54,16 @@ static class DB {
  }
  public static void Fresh(string path,byte[] data){using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))f.Write(data,0,data.Length);}
 #if GEN7_LIVE
- public static string StartFolder(int v,Save7 save,int language,string store){
+ public static string StartFolder(int v,Save7 save,int language,string store,ConsolePlace place=null){
 #else
- public static string StartFolder(int v,Save7 save,int language){
+ public static string StartFolder(int v,Save7 save,int language,ConsolePlace place=null){
    string store=Store;
 #endif
    string root=Path.Combine(store,"Sessions",DateTime.Now.ToString("yyMMdd-HHmmss")+"-"+Games[v]+"-"+Guid.NewGuid().ToString("N").Substring(0,6));
    string file=SavePath(root,v);
    if(file.Length>246)throw new IOException("存档路径过长，请将程序移至短路径。");
    Directory.CreateDirectory(root);
-   if(save==null)ConsoleLocale.Prepare(root,language);
+   if(save==null)ConsoleLocale.Prepare(root,language,place);
    else {
      if(v!=save.Version)throw new InvalidDataException("存档与游戏版本不符。");
      Directory.CreateDirectory(Path.GetDirectoryName(file));Fresh(file,save.Bytes);
@@ -170,15 +170,21 @@ sealed class Site {
 }
 sealed class Criteria {
  public int Nature=-1,MinV,Gender=-1,Ability=-1;
+ public int[] Natures;
  public int[] Low=new int[6],High=Enumerable.Repeat(31,6).ToArray();
  public bool Pass(int[] iv,int nature,int gender,int ability){
-    if((Nature!=-1&&Nature!=nature)||(Gender!=-1&&Gender!=gender)||(Ability!=-1&&Ability!=ability))return false;
+    if(Natures!=null&&Natures.Length>0){
+      if(Array.IndexOf(Natures,nature)<0)return false;
+    }else if(Nature!=-1&&Nature!=nature)return false;
+    if((Gender!=-1&&Gender!=gender)||(Ability!=-1&&Ability!=ability))return false;
     int n=0;for(int i=0;i<6;i++){if(iv[i]<Low[i]||iv[i]>High[i])return false;if(iv[i]==31)n++;}return n>=MinV;
  }
- public bool Active{get{return Nature!=-1||Gender!=-1||Ability!=-1||MinV!=0||Low.Any(n=>n!=0)||High.Any(n=>n!=31);}}
+ public bool Active{get{return (Natures!=null&&Natures.Length>0)||Nature!=-1||Gender!=-1||Ability!=-1||MinV!=0||Low.Any(n=>n!=0)||High.Any(n=>n!=31);}}
 }
 sealed class Hit {
  public int Frame,Id;public MainRow Main;public EggRow7 Egg;public string[] Cells;
+ public int WalkRoll=-1;
+ public string WalkStatus="";
 #if !GEN7_DATA_ONLY
  public int? TrialOffset;
 #endif
@@ -214,13 +220,16 @@ sealed class Search7 {
  public Blink7 Model;public int Skipped;
  public MainRng Source;public MainPlan Plan;public Egg7 Eggs;public Area Area;public Site Site;
  public int Low,High,WildId,WantShow=-1,WantT=-1,WantS=-1,WantTSV=-1;
+ public int WalkMode; // 0=none/honey/fish/static, 1=walk, 2=ride
+ public int WalkPreferred,WalkSecondary,WalkSkipped;
  public bool Only,Live;public Criteria Filter=new Criteria();
  public List<Hit> Hits=new List<Hit>();public int Count;
  public const int MaxRows=3000;
  public bool IsId{get{return Plan!=null&&Plan.Kind==MainKind.Id;}}
  public void Run(Func<bool> cancel){
+   WalkPreferred=WalkSecondary=WalkSkipped=0;
    if(High<Low)throw new Exception("上限不能小于起点。");
-   if(Site!=null&&Site.Locked)throw new Exception("此来源锁闪，已停用刷取。请选择其他来源。");
+   if(Site!=null&&Site.Locked)Only=false;
    if(Site!=null&&Site.Partner&&Only&&((Plan.TID^Plan.SID)>>4)==1009)
        throw new Exception("玩家 TSV 与小智相同（1009），此进度的搭档帽皮卡丘无法出闪。");
    if(Eggs!=null){
@@ -245,7 +254,24 @@ sealed class Search7 {
         if((WantShow!=-1&&WantShow!=r.ShowID)||(WantT!=-1&&WantT!=r.TID)||(WantS!=-1&&WantS!=r.SID)||(WantTSV!=-1&&WantTSV!=r.TSV))continue;
       }else if((Only&&!r.Shiny)||!Filter.Pass(r.IV,r.Nature,r.Gender,r.Ability))continue;
       if(Model!=null&&Model.Press(i)<0){Skipped++;continue;}
-      if(++Count<=MaxRows)Hits.Add(Hit.FromMain(i,id,r,IsId,Area!=null));
+      var hit=Hit.FromMain(i,id,r,IsId,Area!=null);
+      if(Area!=null&&WalkMode>0){
+        int roll=(int)(pool[i]%100);
+        hit.WalkRoll=roll;
+        bool reachable=r.PIDIndex>=96&&(WalkMode==2?roll==0:roll<=15);
+        if(!reachable){
+          WalkSkipped++;
+          continue;
+        }
+        if(WalkMode==2){
+          hit.WalkStatus="推荐(0)";WalkPreferred++;
+        }else if(roll<=8){
+          hit.WalkStatus="推荐("+roll+")";WalkPreferred++;
+        }else{
+          hit.WalkStatus="可试("+roll+")";WalkSecondary++;
+        }
+      }
+      if(++Count<=MaxRows)Hits.Add(hit);
    }
    Plan.Extra=extra;
  }

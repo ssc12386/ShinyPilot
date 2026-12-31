@@ -257,6 +257,33 @@ internal sealed partial class ResidentHost {
              case 12:
                 if(desk==null)return 0;
                 desk.Receive(value);break;
+             case 15:
+                // P1-6: Record Gen 3 official shiny hit into unified ShinyArchive (real .ss0 savestate + screenshot).
+                try{
+                   var ser=new System.Web.Script.Serialization.JavaScriptSerializer();
+                   var rec=ser.Deserialize<System.Collections.Generic.Dictionary<string,object>>(value);
+                   if(rec!=null){
+                      string gk=rec.ContainsKey("gameKey")?Convert.ToString(rec["gameKey"]):"G3";
+                      string gn=rec.ContainsKey("gameName")?Convert.ToString(rec["gameName"]):"第三世代";
+                      int sp=rec.ContainsKey("speciesId")?Convert.ToInt32(rec["speciesId"]):0;
+                      string sn=rec.ContainsKey("speciesName")?Convert.ToString(rec["speciesName"]):"";
+                      string nat=rec.ContainsKey("nature")?Convert.ToString(rec["nature"]):"";
+                      string ivs=rec.ContainsKey("ivs")?Convert.ToString(rec["ivs"]):"";
+                      uint pid=rec.ContainsKey("pid")?Convert.ToUInt32(rec["pid"]):0u;
+                      string stype=rec.ContainsKey("shinyType")?Convert.ToString(rec["shinyType"]):"闪光";
+                      string stateFile=rec.ContainsKey("statePath")?Convert.ToString(rec["statePath"]):"";
+                      string shotFile=rec.ContainsKey("shotPath")?Convert.ToString(rec["shotPath"]):"";
+                      string backupPath="";
+                      if(!string.IsNullOrEmpty(stateFile)&&File.Exists(stateFile))
+                         backupPath=ShinyArchive.SaveOfficialBackup("G3_"+gk,Path.GetExtension(stateFile),File.ReadAllBytes(stateFile),pid.ToString("X8"));
+                      Bitmap shot=null;
+                      try{if(!string.IsNullOrEmpty(shotFile)&&File.Exists(shotFile))using(var tmp=new Bitmap(shotFile))shot=new Bitmap(tmp);}catch(Exception){}
+                      using(shot){
+                         ShinyArchive.RecordShinyHit(3,"G3_"+gk,gn,sp,sn,nat,ivs,pid,0,stype,shot,backupPath);
+                      }
+                   }
+                }catch(Exception ex){Trace("GBA shiny archive "+ex.Message);}
+                break;
              case 11:
                 var signal=drawing;if(signal!=null)signal.TrySetResult(true);
                 break;
@@ -313,12 +340,17 @@ internal sealed partial class ResidentHost {
        IntPtr result;
        return SendMessageTimeout(h,0x111,new IntPtr(40201),IntPtr.Zero,0x2,450,out result)!=IntPtr.Zero;
     }
+    [DllImport("user32")]static extern bool GetWindowRect(IntPtr h,out Rect r);
+    struct Rect { public int Left,Top,Right,Bottom; }
     string HoldGames(){
        if(heldGames.Count!=0)return "";
        IntPtr h=IntPtr.Zero;
        while((h=FindWindowEx(IntPtr.Zero,h,"ShinyPilotMgba",null))!=IntPtr.Zero){
           int pid;GetWindowThreadProcessId(h,out pid);
           if(!IsWindowVisible(h)||!OurPlayer(h,pid))continue;
+          Rect rc;
+          if(!IsIconic(h)&&GetWindowRect(h,out rc)&&rc.Right-rc.Left>=200&&rc.Bottom-rc.Top>=160)
+             UnifiedSettings.SaveWindowRect("Gen3",new Rectangle(rc.Left,rc.Top,rc.Right-rc.Left,rc.Bottom-rc.Top));
           var title=PlayerTitle(h);
           bool play=title.EndsWith("游戏中"),paused=title.Contains("已暂停");
           if(!IsWindowEnabled(h)||!play&&!paused){

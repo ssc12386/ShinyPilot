@@ -54,7 +54,14 @@ sealed partial class FieldHunt7 {
         return -1;
     }
     public bool MeterEachWindow;
-    public int RetryRead=300,MaxTrials=36,MaxDraws=450000,MinOffset,InitialDelay,ExpectedSpecies;
+    public bool OnlyShiny=true;
+    public Func<FieldTrial7,bool> TargetMatch;
+    public int RetryRead=300,MaxTrials=50,MaxDraws=450000,MinOffset,InitialDelay,ExpectedSpecies;
+    bool IsTargetHit(FieldTrial7 t){
+        if(t==null||t.Monster==null||!t.Fresh||!t.Matched)return false;
+        if(TargetMatch!=null)return TargetMatch(t);
+        return t.Monster.Shiny;
+    }
     public double InitialRate;
     public int TrialNumber {get;private set;}
     public Save7 Player {get;private set;}
@@ -73,17 +80,6 @@ sealed partial class FieldHunt7 {
     void Check(){if(canceled())throw new OperationCanceledException();}
     public void Release(){Core.Touch=false;Core.StickX=Core.StickY=0;Core.Keys=0;}
     public void Step(int n,int key=0,int x=0,int y=0,bool tap=false){
-#if GEN7_LIVE
-        // Forward-only waits can far outlive a normal load batch. Only roll
-        // over at a completed checkpoint, before idle input, never mid-press.
-        if(n>=30&&key==0&&x==0&&y==0&&!tap&&trial!=null&&current!=null&&trial.Heavy){
-            Check();
-            var point=current;
-            Rotate();
-            current=null;
-            Restore(point);
-        }
-#endif
         Core.Touch=tap;
         if(tap)Core.Pointer(x,y,true);
         Core.StickX=tap?(short)0:(short)x;Core.StickY=tap?(short)0:(short)y;
@@ -203,12 +199,15 @@ sealed partial class FieldHunt7 {
     }
     int Next(int from,bool optional=false){
         for(int i=Math.Max(1,from);i<MaxDraws;i++){
-            uint value=(uint)Draws[i];
-            if(PartnerCap&&IsShiny(value,Player.Id))value^=0x10000000;
-            if(IsShiny(value,Owner)&&ChosenPosition(i)>=0)return i;
+            if(OnlyShiny){
+                uint value=(uint)Draws[i];
+                if(PartnerCap&&IsShiny(value,Player.Id))value^=0x10000000;
+                if(!IsShiny(value,Owner))continue;
+            }
+            if(ChosenPosition(i)>=0)return i;
         }
         if(optional)return -1;
-        throw new InvalidOperationException("当前搜索范围内没有下一个闪光候选。");
+        throw new InvalidOperationException(OnlyShiny?"当前搜索范围内没有下一个闪光候选。":"当前搜索范围内没有下一个目标候选。");
     }
     sealed class Window {
         public byte[] Bytes;
@@ -305,17 +304,17 @@ sealed partial class FieldHunt7 {
             var basePoint=new Window(point,0);
             int delay=InitialDelay,miss=0;
             // Calibrate at this location and for this one selected event.
-            // Never transfer a measured delay between different encounters.
+            // Calibration allows unlimited recoverable retries; an incidental shiny
+            // during calibration rolls back normally so official hunting starts clean.
             var delays=new Queue<int>();
             if(delay<=0){
-                say("正在试遇，核对对手及消耗量…");
-                for(int i=0;i<5&&TrialNumber<MaxTrials;i++){
+                say("正在自动校准，核对对手及消耗量…");
+                for(int i=0;;i++){
+                    Check();
                     Restore(basePoint.Bytes);
-                    var sample=Trial(FirstCall?0:i*17,-1,basePoint.Pos,true);
+                    var sample=Trial(FirstCall?0:(i%8)*17,-1,basePoint.Pos,true);
                     if(FirstCall&&sample.Monster==null){
-                        // A failed call is decided for this turn. Keep the
-                        // original draw origin when moving to the next one.
-                        if(i>=2||TrialNumber>=MaxTrials||!ReopenOrb())return sample;
+                        if(i>=2||!ReopenOrb())return sample;
                         var next=Snapshot();
                         int pos=IdleAt(next);
                         if(pos>=MaxDraws-1||pos<basePoint.Pos)return sample;
@@ -324,13 +323,16 @@ sealed partial class FieldHunt7 {
                         continue;
                     }
                     if(sample.Monster==null&&AllowEmpty)continue;
-                    if(sample.Monster==null||!sample.Fresh||!sample.Matched||sample.Monster.Shiny)return sample;
+                    if(sample.Monster==null||!sample.Fresh||!sample.Matched)return sample;
                     if(ExpectedSpecies>0&&sample.Monster.Species!=ExpectedSpecies)return sample;
+                    if(sample.Monster.Shiny)say("校准期间遇到偶发闪光，已正常回档继续校准…");
                     delay=sample.Delay;
                     if(delay>=0)delays.Enqueue(delay);
                     break;
                 }
-                if(delay<0||TrialNumber>=MaxTrials)return Last;
+                if(delay<0)return Last;
+                // Reset official trial counter so target hunting gets the full 50 tries.
+                TrialNumber=0;
             }
             if(rate<=0){
                 Check();Restore(basePoint.Bytes);
@@ -392,8 +394,9 @@ sealed partial class FieldHunt7 {
                         if(++miss>=6)return t;
                         n=Math.Max(0,n+(j%2==0?3:-6));continue;
                     }
-                    if(t.Monster==null||!t.Fresh||!t.Matched||t.Monster.Shiny||
+                    if(t.Monster==null||!t.Fresh||!t.Matched||IsTargetHit(t)||
                        ExpectedSpecies>0&&t.Monster.Species!=ExpectedSpecies)return t;
+                    if(t.Monster.Shiny)say("遇到确认非目标闪光，已回档继续刷取所选目标…");
                     miss=0;
                     if((ExpectedSpecies>0||FirstCall||MeterEachWindow)&&t.Delay>=0){
                         if(delays.Count==5)delays.Dequeue();

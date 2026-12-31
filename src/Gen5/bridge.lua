@@ -73,8 +73,35 @@ local bootSample,entrySample,entryIndex
 local function rememberEntry(boot)
  bootSample,entrySample,entryIndex=boot,seed(),rd(mt+2496)
 end
+local manualMult,autoMult,paceNext,speedCheckClock=1,8,0,0
+local function syncSpeedMults()
+ local now=os.clock()
+ if now<speedCheckClock then return end
+ speedCheckClock=now+0.25
+ local f=io.open(root.."manual-speed-mult","rb")
+ if f then local v=tonumber(f:read("*l") or "");f:close();if v==0 or v==1 or v==2 or v==4 or v==8 then manualMult=v end end
+ local g=io.open(root.."auto-speed-mult","rb")
+ if g then local v=tonumber(g:read("*l") or "");g:close();if v==0 or v==1 or v==2 or v==4 or v==8 then autoMult=v end end
+end
+local function paceMult(mult)
+ if mult==2 or mult==4 or mult==8 then
+  local now=os.clock()
+  local dt=1.0/(60.0*mult)
+  if paceNext==0 or now>paceNext+0.1 then paceNext=now+dt
+  else
+   while os.clock()<paceNext do end
+   paceNext=paceNext+dt
+  end
+ end
+end
 local function speed(b)
- if b~=fast then fast=b;emu.speedmode(b and "maximum" or "normal") end
+ syncSpeedMults()
+ local wantMode=b and (autoMult==1 and "normal" or autoMult==0 and "maximum" or "nothrottle")
+  or (manualMult==1 and "normal" or manualMult==0 and "maximum" or "nothrottle")
+ if b~=fast or currentSpeedMode~=wantMode then
+  fast=b;currentSpeedMode=wantMode
+  emu.speedmode(wantMode)
+ end
 end
 local function paint()
  if view then view:write(gui.gdscreenshot());view:flush() end
@@ -87,6 +114,8 @@ local function frame(keys,x,y,forceRender)
  local render=forceRender or view and os.clock()>=nextView
  if render and fast then emu.speedmode("nothrottle") end
  emu.frameadvance()
+ local activeMult=fast and autoMult or manualMult
+ if activeMult>1 then paceMult(activeMult) end
  if jobToken then
   jobFrames=jobFrames+1
   if jobFrames%96==0 then put("pulse",jobToken.." "..jobFrames) end

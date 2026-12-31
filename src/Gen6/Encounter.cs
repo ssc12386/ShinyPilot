@@ -419,8 +419,6 @@ partial class Hunt {
              throw new Exception(UnconfirmedBattle(early.Opponents,false));
        }else{
           entering=early.Opponents[0];
-          if(entering.Shiny&&(expected==null||!Search.Equal(expected,entering)||expected.Ability!=entering.Ability))
-             throw new Exception(KeepShiny(expected,entering));
           if(trial.Task==1&&entering.Species!=trial.Number)
              throw new Exception("对手与所选定点不符，已保留战斗。"+entering.Detail);
           tell("已读到"+DB.Name(entering.Species)+(entering.Shiny?" ★":"")+"，等待登场动画结束…");
@@ -453,8 +451,6 @@ partial class Hunt {
        throw new Exception("登场时现场发生变化，已暂停。请保留战斗。"+entering.Detail);
     bool one=first!=null&&foes.Skip(1).All(m=>m==null);
     if(!one&&trial.Walking&&FightMenu(game.Frame)&&FiveBars(game.Frame)){
-       string stars=ShinyWarning(foes);
-       if(stars!=null)throw new Exception(stars);
        if(end.MapId!=Start.MapId||!SameSlots(end.Party,Start.Party)||!FreshWalkGroup(foes))
           throw new Exception("走动时触发群战，未能逐只核对，已保留现场。");
        throw new OrdinaryWalkHorde();
@@ -578,12 +574,12 @@ partial class Hunt {
        }
        catch(OrdinaryWalkHorde){
           if(retry==2||idle>1260)throw new Exception("连续遇到群战，已保留本次战斗。请换个位置再试。");
-          tell("走动时遇到群战，已逐只核实没有闪光。正在从原地重测单只路线…");
+          tell("走动时遇到群战，正在从原地重测单只路线…");
           if(!ReuseExit||sampledExit==null)RestoreTrial(Point,anchor,Start);
           idle+=92;
        }
     }
-    if(m0.Shiny)throw new TrialShinyException("发现闪光，已暂停。"+m0.Detail);
+    if(m0.Shiny)tell("校准试遇期间遇到偶发闪光，已正常回档继续校准…");
 
     var values=new MT(Start).Take(6500);
     Delay=Array.IndexOf(values,m0.EC);
@@ -667,25 +663,25 @@ partial class Hunt {
     // measurement must not accumulate into the next wait.
     bool variableBattle=trial.Task==1&&trial.V>=2&&
        (trial.Number==249||trial.Number==250||trial.Number==100||trial.Number==101);
-    int tries=trial.WaterScent||variableBattle?14:6;
+    int tries=50;
     var window=new MeasuredWindow(wait);
     var used=new HashSet<int>();
     for(int i=0;i<tries;i++){
        used.Add(wait);
-       tell("第 "+(i+1)+" 次核对 "+DB.Name(Species)+" +"+t.Advance);
+       tell("第 "+(i+1)+" / 50 次核对 "+DB.Name(Species)+" +"+t.Advance);
 #if !STANDALONE
        if(variableBattle)tell("WAIT "+wait+" DELAY "+Delay+" PREFIX "+prefix);
 #endif
        var m=TrialResult(wait,t.P);
        if(Search.Equal(t.P,m)&&t.P.Ability==m.Ability)return "已命中并核对 +"+t.Advance+"  "+m.Detail+
            (trial.GiftEgg?"。已核实新增的蛋，请由当前训练家孵化。":"");
-       if(m.Shiny)return "发现闪光，已保留现场！"+m.Detail;
        int actual=Array.IndexOf(seq,m.EC);
-       // A retry requires the complete real spread and an ordinary opponent.
+       // Confirmed non-target shiny rolls back & continues hunting the selected target.
        var model=m.Species==Species?spread:trial.WaterScent?TrialSpread(trial,Start,m,seq,actual,charm):null;
        if(actual<0||Math.Abs(t.Advance-actual)>(trial.Task==0?360:64)||model==null||!model.Matches(seq,actual,m))
           return "实际遭遇与预测不符，已保留现场。"+m.Detail;
-       tell("实测 +"+actual+"，继续核对原目标 +"+t.Advance+"。");
+       if(m.Shiny)tell("遇到确认非目标闪光（+"+actual+"），已回档继续核对原目标 +"+t.Advance+"。");
+       else tell("实测 +"+actual+"，继续核对原目标 +"+t.Advance+"。");
        if(trial.WaterScent||variableBattle){wait=window.Correct(wait,t.Advance-actual);}
        else if(m.Species==Species)wait+=t.Advance-actual;
        if(!trial.WaterScent&&!variableBattle&&used.Contains(wait)){

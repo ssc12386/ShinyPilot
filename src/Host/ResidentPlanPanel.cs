@@ -260,19 +260,16 @@ internal sealed partial class ResidentHost {
                     Add("note","查看停手要求",53,534,112,35,"plain",false,ok);
                 }else if(page==2){
                     Add("source",PlaceName,177,446,192,38,"dropdown",false,ok);
-                    Add("hatch","领到后自动孵化",53,489,188,36,"check",p.Hatch);
                 }
             }else if(gen==4||gen==5){
                 if(gen==4&&page==2){
                     Add("collect","自动领蛋",53,446,143,36,"check",p.Collect);
-                    Add("hatch","自动孵化",216,446,153,36,"check",p.Hatch);
                 }
                 if(gen==5&&page==2){
                     Add("collect","自动生蛋",53,446,105,37,"check",p.Collect);
-                    Add("hatch","自动孵化",160,446,106,37,"check",p.Hatch);
-                    Add("eggCount","领 1 颗",270,446,99,37,"dropdown",false,ok);
+                    Add("eggCount","领 1 颗",166,446,99,37,"dropdown",false,ok);
                 }
-                if(page==0)Add("details","推进方式",53,486,316,36,"outline",false,ok);
+                if(page==0)Add("chatot","聒噪鸟",53,492,140,36,"check",p.Chatot,ok);
                 Add("seed",p.AutoClock&&(gen==4||p.Region==0)?"优先反查 Seed · 自动调时":"优先反查 Seed",53,534,226,36,"check",p.Reverse,ok);
                 Add("clock","调节时间",281,534,88,36,"plain",false,ok);
             }else if(special){
@@ -280,8 +277,7 @@ internal sealed partial class ResidentHost {
             }
             Add("import","导入存档",53,h-119,316,42,"button",false,ok,Gold);
             Add("columns","表格设置",w-143,229,92,33,"outline");
-            Add("details","任务选项",w-294,h-106,103,39,"link",false,ok);
-            string execute=page==2&&gen==5?(p.Hatch?"领取并孵化":"领取目标蛋"):"刷选中目标";
+            string execute=page==2&&gen==5?"领取目标蛋":"刷选中目标";
             Add("run",execute,w-177,h-106,126,39,"button",false,false);
             int tall=Face(15).Height+1;
             var box=R(221,356,148,40);

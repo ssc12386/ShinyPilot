@@ -85,7 +85,10 @@ internal static class IdFlow7 {
         return new State{Rng=rng,Player=p};
     }
     internal static Point Read(Engine e,object token) {
-        if(token==null||!Live(e)||!Confirm(e.Core.Frame))throw new InvalidOperationException(
+        if(token==null||!Live(e))throw new InvalidOperationException(
+            "请在新游戏输入名字，在确认画面选中“是”，先别确认。");
+        e.Core.Step(0,true);
+        if(!Confirm(e.Core.Frame))throw new InvalidOperationException(
             "请在新游戏输入名字，在确认画面选中“是”，先别确认。");
         var s=Peek(e);
         if(s.Player.Id!=0)throw new InvalidOperationException("已经分配了 ID，请核对实际结果或开启新的独立游戏。");
@@ -393,5 +396,204 @@ internal static class IdFlow7 {
         } finally {
             e.Core.Keys=0;e.Clear();e.Pause=true;
         }
+    }
+
+    // P0-4: Full-auto US/UM New Game flow from power-on to Name Confirmation screen ("Yes" highlighted).
+    // Selects exact Language (JP=1, EN=2, ZH-CN=9), Gender (0=Boy, 1=Girl), Appearance (0..3),
+    // enters PlannedName on the keyboard, and pauses cleanly at Confirm(frame) so IdFlow7.Read/Run takes over.
+    internal static bool AutoBootToConfirm(Engine e, int language, int gender, int look, string name,
+        Func<bool> cancel, Action<string> progress) {
+        if (!Live(e)) return false;
+        Action chk = () => { if (cancel() || e.Exit) throw new OperationCanceledException(); };
+        Action<int, int> stepKeys = (n, k) => {
+            for (int i = 0; i < n; i++) { chk(); e.Tick(k, i == n - 1 || i % 24 == 0); }
+        };
+        Action<int, int> tap = (x, y) => {
+            chk();
+            e.Core.Pointer(x, y, true);
+            try { stepKeys(10, 0); } finally { e.Core.Pointer(200, 240, false); }
+            stepKeys(36, 0);
+        };
+
+        // Language list order in US/UM (9 rows on touchscreen / D-pad):
+        // 0:日本語(1), 1:English(2), 2:Français(3), 3:Italiano(4), 4:Deutsch(5),
+        // USUM language list order depends on console region:
+        // USA/EUR (cid=1,2): 0:English, 1:Español, 2:Français, 3:Deutsch, 4:Italiano, 5:日本語, 6:한국어, 7:简体中文, 8:繁體中文
+        // JPN/CHN/TWN:       0:日本語, 1:English, 2:Español, 3:Français, 4:Deutsch, 5:Italiano, 6:한국어, 7:简体中文, 8:繁體中文
+        int cid = (e.Place ?? ConsolePlace.Default(language)).ConsoleId;
+        int langDowns = (cid == 1 || cid == 2)
+            ? (language == 2 ? 0 : language == 1 ? 5 : language == 9 ? 7 : 0)
+            : (language == 1 ? 0 : language == 2 ? 1 : language == 9 ? 7 : 0);
+        // Portrait grid in US/UM: 8 portraits (4 Boy on top row / left-to-right, 4 Girl on bottom row / left-to-right)
+        // Touch centers for the 8 portrait cards on the 3DS lower screen (x in [40..360], y in [240..480]):
+        int[] px = { 84, 161, 239, 316 };
+        int py = gender == 1 ? 404 : 316;
+        int lookIdx = Math.Max(0, Math.Min(3, look));
+
+        bool langPicked = false;
+        bool lookPicked = false;
+        bool typedName = false;
+        if (progress != null) progress("全自动开局 · 正在选择游戏语言…");
+
+        for (int tick = 0; tick < 9000; tick += 30) {
+            chk();
+            stepKeys(30, 0);
+            var f = e.Core.Frame;
+            if (Confirm(f)) return true;
+
+            // Stage 3: Name keyboard detected -> type planned name & confirm!
+            if (!typedName && Slot(f, language) == 0) {
+                if (progress != null) progress("全自动开局 · 正在自动输入主角名…");
+                string toType = !string.IsNullOrWhiteSpace(name) ? name : (language == 1 ? "あ" : language == 9 ? "１" : "A");
+                // Reuse the exact keyboard layout/slot typing logic.
+                int pos = 0;
+                for (int i = 0; i < toType.Length; i++) {
+                    char c = toType[i];
+                    if (language == 9 && c >= '\uff01' && c <= '\uff5e') c = (char)(c - 0xfee0);
+                    int layout = Layout(e.Core.Frame, language);
+                    int x, y;
+                    if (!Locate(c, layout, language, out x, out y)) {
+                        int next = layout == 1 ? 2 : 1;
+                        if (layout == 3 || !Locate(c, next, language, out x, out y)) break;
+                        tap(294, 454);
+                        stepKeys(36, 0);
+                    }
+                    tap(x, y);
+                    stepKeys(36, 0);
+                    pos++;
+                }
+                if (pos > 0) {
+                    tap(language == 1 ? 280 : 300, language == 1 ? 450 : 350); // OK on keyboard
+                    stepKeys(90, 0);
+                    typedName = true;
+                }
+                if (Confirm(e.Core.Frame)) return true;
+                continue;
+            }
+
+            // Stage 1: Early boot language screen (top screen has bright white/yellow language pills;
+            // bottom screen has dark instruction box "Use the +Control Pad to select a language...").
+            if (!langPicked && tick >= 180 && !FieldHunt7.Dark(f)) {
+                int brightTop = 0, darkBottom = 0;
+                for (int y = 76; y < 224; y += 8)
+                    for (int x = 80; x < 320; x += 16) {
+                        var c = f.GetPixel(x, y);
+                        if (c.R > 210 && c.G > 205 && c.B > 170) brightTop++;
+                    }
+                for (int y = 264; y < 460; y += 12)
+                    for (int x = 80; x < 320; x += 20) {
+                        var c = f.GetPixel(x, y);
+                        if (c.R < 65 && c.G < 65 && c.B < 65) darkBottom++;
+                    }
+                if (brightTop >= 45 && darkBottom >= 80) {
+                    // Reset cursor cleanly to index 0 (日本語), then move down to requested language.
+                    for (int u = 0; u < 9; u++) { stepKeys(5, 16); stepKeys(12, 0); } // Up (bit 4 = 16)
+                    for (int d = 0; d < langDowns; d++) { stepKeys(5, 32); stepKeys(14, 0); } // Down (bit 5 = 32)
+                    stepKeys(8, 256); stepKeys(60, 0); // A select language
+                    stepKeys(8, 256); stepKeys(90, 0); // A confirm "Yes"
+                    langPicked = true;
+                    if (progress != null) progress("全自动开局 · 已选择语言，正在推进库库伊开场对话…");
+                    continue;
+                }
+            }
+
+            // Stage 2: Detect 8-portrait appearance selection screen (bright multi-color portraits on lower screen).
+            if (langPicked && !lookPicked && tick >= 600) {
+                int coloredPortraits = 0;
+                foreach (int cx in px) {
+                    var c1 = f.GetPixel(cx, 316);
+                    var c2 = f.GetPixel(cx, 404);
+                    if (c1.R + c1.G + c1.B > 180 && c2.R + c2.G + c2.B > 180) coloredPortraits++;
+                }
+                // Check if top screen is blue gradient (Kukui photo select) with bright bottom portraits
+                int topBlue = 0;
+                for (int x = 60; x < 340; x += 20) if (Blue(f.GetPixel(x, 40))) topBlue++;
+                if (coloredPortraits >= 4 && topBlue >= 8 && !Confirm(f)) {
+                    if (progress != null) progress("全自动开局 · 正在选择主角性别与形象 " + (lookIdx + 1) + "…");
+                    tap(px[lookIdx], py);
+                    stepKeys(60, 0);
+                    stepKeys(8, 256); // Confirm selected portrait ("Yes")
+                    stepKeys(90, 0);
+                    lookPicked = true;
+                    continue;
+                }
+            }
+
+            // Advance Kukui dialogues safely with short A presses.
+            if (langPicked && !Confirm(f) && Slot(f, language) < 0) {
+                stepKeys(6, 256);
+                stepKeys(24, 0);
+            }
+        }
+        return Confirm(e.Core.Frame);
+    }
+
+    // P0-4: After target ID is verified in live RAM, advance past bedroom wakeup / Mom cutscene
+    // to the first saveable overworld moment, execute in-game Save, and verify disk `main` matches!
+    internal static Save7 AdvanceToFirstSaveAndVerify(Engine e, Save7 expected, Func<bool> cancel, Action<string> progress) {
+        if (e == null || e.Core == null || expected == null)
+            throw new InvalidOperationException("缺少目标 ID 核对信息，无法执行首次保存。");
+        Action chk = () => { if (cancel() || e.Exit) throw new OperationCanceledException(); };
+        Action<int, int> stepKeys = (n, k) => {
+            for (int i = 0; i < n; i++) { chk(); e.Tick(k, i == n - 1 || i % 24 == 0); }
+        };
+        Action<int, int> tap = (x, y) => {
+            chk();
+            e.Core.Pointer(x, y, true);
+            try { stepKeys(10, 0); } finally { e.Core.Pointer(200, 240, false); }
+            stepKeys(36, 0);
+        };
+
+        if (progress != null) progress("目标 ID 已核对 · 正在自动推进至首个可保存地图…");
+        bool menuOpened = false;
+        for (int tick = 0; tick < 18000 && !menuOpened; tick += 30) {
+            chk();
+            stepKeys(30, 0);
+            var f = e.Core.Frame;
+            if (FieldHunt7.OnMap(f)) {
+                // Try opening X menu to check whether saving is unlocked!
+                stepKeys(8, 512); // X button
+                stepKeys(60, 0);
+                if (FieldHunt7.FieldMenu(e.Core.Frame)) {
+                    menuOpened = true;
+                    break;
+                }
+                // If X menu isn't unlocked yet (still inside bedroom before getting Hat/Bag),
+                // step downward / press A to progress the Mom intro cutscene.
+                e.Core.StickY = 32000;
+                try { stepKeys(24, 0); } finally { e.Core.StickY = 0; }
+                stepKeys(8, 256);
+                stepKeys(24, 0);
+            } else {
+                // Advance opening cutscene / Mom dialogue cleanly with A.
+                stepKeys(6, 256);
+                stepKeys(24, 0);
+            }
+        }
+        if (!menuOpened)
+            throw new InvalidOperationException("已核对目标 ID，但尚未到达可打开 X 菜单保存的位置，已安全暂停保留现场。请手动保存。");
+
+        if (progress != null) progress("已到达首个可保存地图 · 正在执行游戏内保存…");
+        // In US/UM X menu page 1, Save icon is at bottom-right (around x=305, y=435) or reachable via X-menu save button.
+        // Try touching Save icon on lower screen, then press A -> A to confirm "Yes, save the game".
+        tap(305, 435);
+        stepKeys(48, 0);
+        for (int k = 0; k < 10; k++) {
+            stepKeys(8, 256); // A to confirm Save
+            stepKeys(60, 0);
+            try {
+                var disk = e.ReadDisk();
+                if (disk != null && disk.Id == expected.Id && disk.OT == expected.OT &&
+                    disk.Gender == expected.Gender && disk.Language == expected.Language) {
+                    if (progress != null) progress("首次游戏内保存已写入并回读核验通过！");
+                    return disk;
+                }
+            } catch (Exception) { }
+        }
+        // Final disk verification check
+        var verified = e.ReadDisk();
+        if (verified == null || verified.Id != expected.Id || verified.OT != expected.OT || verified.Gender != expected.Gender)
+            throw new InvalidOperationException("游戏内保存尚未写入磁盘 main，已保留现场，请手动确认保存。");
+        return verified;
     }
 }

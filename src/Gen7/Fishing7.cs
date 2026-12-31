@@ -214,7 +214,8 @@ sealed partial class FieldHunt7 {
                                 }
                                 break;
                             }
-                            if(!t.Fresh||!t.Matched||t.Monster.Shiny)return t;
+                            if(!t.Fresh||!t.Matched||IsTargetHit(t))return t;
+                            if(t.Monster.Shiny)say("钓鱼遇到确认非目标闪光，已回档继续刷取所选目标…");
                             int delta=ec-t.EC;
                             int hint=t.Delay>=0?t.Delay:t.EC-pos-(int)Math.Round(clamp*rate);
                             if(hint>50&&hint<600)after=(int)Math.Round(.6*after+.4*hint);

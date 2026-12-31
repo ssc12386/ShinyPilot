@@ -47,9 +47,17 @@ internal sealed partial class ResidentHost {
     int launch=Math.Max(112,(int)Math.Round(137*scale));
     int pick=Math.Max(96,(int)Math.Round(122*scale));
     int gap=Math.Max(6,(int)Math.Round(10*scale));
-    int x=client.Width-147-launch;
+    int settingsW=Math.Max(74,(int)Math.Round(84*scale));
+    int x=client.Width-22-settingsW-gap-launch;
     int y=client.Height-Math.Max(37,(int)Math.Round(28*scale)+16);
     return new Rectangle(picker?x-gap-pick:x,y,picker?pick:launch,33);
+ }
+ static Rectangle BottomSettingsBox(Size client){
+    double scale=Math.Max(.75,Math.Min(1,Math.Min(client.Width/1108.0,client.Height/766.0)));
+    int settingsW=Math.Max(74,(int)Math.Round(84*scale));
+    int x=client.Width-22-settingsW;
+    int y=client.Height-Math.Max(37,(int)Math.Round(28*scale)+16);
+    return new Rectangle(x,y,settingsW,33);
  }
  sealed class ResidentWorkbench : IDisposable {
     readonly ResidentHost host;
@@ -59,6 +67,7 @@ internal sealed partial class ResidentHost {
     readonly DeskLabel empty=new DeskLabel{Name="emptyResults",TextAlign=ContentAlignment.MiddleCenter,Padding=new Padding(16,4,16,4)};
     readonly DeskLabel status=new DeskLabel{Name="operationStatus",TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true};
     readonly DeskButton generation=new DeskButton{Name="generationMenu",TabIndex=0};
+    readonly DeskButton bottomSettings=new DeskButton{Name="unifiedSettingsBtn",TabIndex=95};
     readonly DeskHeader header=new DeskHeader();
     readonly PredictionTable list;
     readonly TextBox[] boxes=new TextBox[4];
@@ -107,12 +116,22 @@ internal sealed partial class ResidentHost {
           if(key=="settings"){
              var current=Source;
              if(Active&&!writing&&menu==null&&current!=null)
-                host.ShowPerformance(header,()=>{
+                host.ShowSettingsCenter(()=>{
                     if(Active&&!writing&&Source==current&&!current.Busy)Invoke("action","settings");
                 });
+          }else if(key=="shinyRecords"){
+             if(Active&&!writing&&menu==null)host.ShowShinyRecords();
           }else if(key=="addTask"){
              if(Active&&!writing&&menu==null)host.ShowTaskAdd(Source);
           }else Invoke("action",key);
+       };
+       Add(bottomSettings);
+       bottomSettings.Click+=(s,e)=>{
+          var current=Source;
+          if(Active&&!writing&&menu==null&&current!=null)
+             host.ShowSettingsCenter(()=>{
+                 if(Active&&!writing&&Source==current&&!current.Busy)Invoke("action","settings");
+             });
        };
        Add(generation);generation.Click+=(s,e)=>SelectGeneration();
        for(int i=0;i<boxes.Length;i++){
@@ -191,10 +210,35 @@ internal sealed partial class ResidentHost {
     }
     bool forwarding;
     public bool Forward(Keys k){
-       if(forwarding)return false;
-       if(!Active||!(k==Keys.F1||k==Keys.F6||k==(Keys.Control|Keys.O)))return false;
-       if(!header.Focused&&!grid.ContainsFocus&&!boxes.Any(t=>t.Focused)&&!generation.Focused&&!actions.Any(b=>b.Focused))return false;
-       try{forwarding=true;return Object.Equals(Invoke("key",(int)k),true);}finally{forwarding=false;}
+       if(forwarding||!Active)return false;
+       var cfg=UnifiedSettings.Current;
+       try{
+          forwarding=true;
+          if(UnifiedSettings.MatchesKey(k,cfg.KeyPause,Keys.F6)){
+             if(Object.Equals(Invoke("action","game"),true))return true;
+             return Object.Equals(Invoke("key",(int)Keys.F6),true);
+          }
+          if(UnifiedSettings.MatchesKey(k,cfg.KeyStep,Keys.F7)){
+             if(Object.Equals(Invoke("key",(int)Keys.F7),true))return true;
+             return Object.Equals(Invoke("action","step"),true);
+          }
+          if(UnifiedSettings.MatchesKey(k,cfg.KeyRead,Keys.F8)){
+             if(Object.Equals(Invoke("action","read"),true))return true;
+             return Object.Equals(Invoke("key",(int)Keys.F8),true);
+          }
+          if(UnifiedSettings.MatchesKey(k,cfg.KeyRun,Keys.F9)){
+             return Object.Equals(Invoke("action","run"),true);
+          }
+          if(UnifiedSettings.MatchesKey(k,cfg.KeyStop,Keys.F10)){
+             return Object.Equals(Invoke("action","stop"),true);
+          }
+          if(UnifiedSettings.MatchesKey(k,cfg.KeyFullscreen,Keys.F11)){
+             return Object.Equals(Invoke("key",(int)Keys.F11),true);
+          }
+          if(!(k==Keys.F1||k==(Keys.Control|Keys.O)))return false;
+          if(!header.Focused&&!grid.ContainsFocus&&!boxes.Any(t=>t.Focused)&&!generation.Focused&&!actions.Any(b=>b.Focused))return false;
+          return Object.Equals(Invoke("key",(int)k),true);
+       }finally{forwarding=false;}
     }
     void SelectGeneration(){
        if(!Active||Source.Busy||menu!=null)return;
@@ -302,6 +346,13 @@ internal sealed partial class ResidentHost {
           Inputs(Get(state,"inputs",none));
           Grid(state,attach);
           Buttons(Get(state,"buttons",none),Get(state,"task",-1)==0,Get(state,"busy",false));
+          var setBox=BottomSettingsBox(parent.ClientSize);
+          bottomSettings.Font=Face(13,false);
+          bottomSettings.Bind("⚙ 设置","outline",0xffffff,false);
+          bottomSettings.Enabled=!Get(state,"busy",false);
+          tips.SetToolTip(bottomSettings,"打开统一设置中心（模拟器、渲染接口、性能档位、倍率、声音与快捷键）");
+          Place(bottomSettings,setBox);
+          if(bottomSettings.Visible)bottomSettings.BringToFront();
           status.Text=Get(state,"status","");status.ForeColor=Skin.C(Get(state,"statusColor",0x657082));
           status.Font=Face(13);status.Cursor=Get(state,"statusLink",false)?Cursors.Hand:Cursors.Default;
           Place(status,Get(state,"statusBox",Rectangle.Empty));
@@ -353,7 +404,7 @@ internal sealed partial class ResidentHost {
        if(key=="search"&&label=="查询")return "search";
        if(WildKey(key))return key;
        if(Source!=null&&Source.Generation==7&&(key=="open"||key=="closeGame"||key=="game"||key=="help"||key=="readInfo7"||key=="clearRow7"||key=="offline7"||key=="lookup7"||key=="guide7"||key=="log7"||key=="note7"))return key;
-       if(key=="target"||key=="guide"||key=="details"||key=="clock"||key=="seed"||key=="source"||key=="hatch"||key=="collect")return key;
+       if(key=="target"||key=="guide"||key=="details"||key=="clock"||key=="seed"||key=="source"||key=="hatch"||key=="collect"||key=="chatot")return key;
        return "action"+Math.Round(box.X/unit)+"_"+Math.Round(box.Y/unit);
     }
     static bool WildKey(string key){return key=="ballKind"||key=="oneClickCatch";}
@@ -377,6 +428,8 @@ internal sealed partial class ResidentHost {
        for(int i=0;i<specs.Length+(wild?2:0);i++){
           var b=i<specs.Length?specs[i]:i==specs.Length?noPicker:noCatch;
           string key=Get(b,"key",""),title=Get(b,"label",""),style=Get(b,"kind","button");
+          // Spec: remove old "选项" next to "刷选中目标" and remove all UI "运行日志" toggles/entries.
+          if(key=="log7"||title.Contains("运行日志")||(key=="details"&&title=="任务选项"))continue;
           var box=Get(b,"box",Rectangle.Empty);
           bool ball=WildKey(key),picker=key=="ballKind";
           if(ball){

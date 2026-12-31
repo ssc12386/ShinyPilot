@@ -9,8 +9,9 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
-[assembly:System.Reflection.AssemblyVersion("0.9.47.0")]
-[assembly:System.Reflection.AssemblyFileVersion("0.9.47.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.15.5")]
+[assembly:System.Reflection.AssemblyFileVersion("1.0.15.5")]
+[assembly:System.Reflection.AssemblyProduct("Shiny Pilot")]
 partial class Pilot {
  const string Example=@"LocalData\ShinyPilot-Gen6-Lab\ASbag.main";
  const string Every="全部定点";
@@ -155,7 +156,7 @@ partial class Pilot {
   rodChoice.SelectionChangeCommitted+=(s,e)=>{if(rodChoice.SelectedIndex>0&&SiteReview.Areas(v,GuideLanguage,rodChoice.Text).Length>0)ChooseKind(rodChoice.Text);else PaintMethod();};
   rangeLabel=LabelOn(this);rangeLabel.Text="最大推进";range=Entry(this,"300000");
   shiny=new CheckBox{Checked=true,Font=Skin.Font(11),ForeColor=Skin.Ink,Text=" 仅闪光"};Controls.Add(shiny);
-  hatchEgg=new CheckBox{Checked=true,Font=Skin.Font(10),ForeColor=Skin.Ink,Text="领到后自动孵化",Visible=false};Controls.Add(hatchEgg);
+  hatchEgg=new CheckBox{Checked=false,Font=Skin.Font(10),ForeColor=Skin.Ink,Text="领到后自动孵化",Visible=false};Controls.Add(hatchEgg);
   tips.SetToolTip(hatchEgg,"勾选后在寄放屋前往返走步。取消勾选会在核对目标蛋后停下。");
 
   shiny.CheckedChanged+=(s,e)=>{
@@ -209,7 +210,14 @@ partial class Pilot {
   idLimit=LabelOn(idBottom,10,true);idLimit.Text="最大重选次数";
  }
 
- void FocusGame(){if(!opened||paused||busy)return;ActiveControl=null;gameFocus=true;}
+ void FocusGame(){
+   if(!opened||paused||busy)return;
+   ActiveControl=null;gameFocus=true;
+   if(game!=null&&game.PilotWindow!=null){
+      var owner=TopLevelControl as Form??this;
+      docking.Show(owner,game.PilotWindow);
+   }
+ }
  void CloseGame(){
    if(busy||!launched)return;
     if(!ConfirmGameClose())return;

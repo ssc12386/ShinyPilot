@@ -7,6 +7,7 @@ using System.Collections.Generic;
 partial class Pilot {
  uint? verifiedID;
  Profile verifiedName;
+ bool staleRows;
  Save SavedProgress(){
    string path=DB.SavePath(root,v);
    if(!File.Exists(path))throw new FileNotFoundException("请先在游戏里正常保存，完成后再导出。");
@@ -194,8 +195,16 @@ partial class Pilot {
  void InvalidateRead(){
     ResetFixedNotice();
     System.Threading.Interlocked.Exchange(ref watching,null);
-    hunt=null;expanded=false;dirty=false;manualTarget=null;
+    hunt=null;expanded=false;dirty=false;staleRows=false;manualTarget=null;
     table.SelectedIndices.Clear();table.VirtualListSize=0;rows=new List<Target>();detail.Text="";
+    source=null;
+ }
+ void MarkRowsStale(){
+    ResetFixedNotice();
+    System.Threading.Interlocked.Exchange(ref watching,null);
+    hunt=null;expanded=false;dirty=false;manualTarget=null;
+    staleRows=rows.Count>0;
+    table.SelectedIndices.Clear();
     source=null;
  }
 }

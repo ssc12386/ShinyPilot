@@ -55,14 +55,18 @@ internal sealed class DsSound45 {
       if(channel!=null){hasState=false;mutedHere=false;}
      }
      if(channel!=null&&!child.HasExited){
-      if(!hasState||play!=applied){
-       if(!play){
-        int muted;channel.GetMute(out muted);
-        if(muted==0){Guid g=Guid.Empty;channel.SetMute(1,ref g);mutedHere=true;}
-       }else if(mutedHere){
-        Guid g=Guid.Empty;channel.SetMute(0,ref g);mutedHere=false;
-       }
-       hasState=true;applied=play;
+      var cfg=UnifiedSettings.Current;
+      bool wantSound=play&&cfg.SoundEnabled;
+      float wantVol=Math.Max(0f,Math.Min(1f,cfg.Volume/100f));
+      if(!hasState||wantSound!=applied){
+       Guid g=Guid.Empty;
+       channel.SetMute(wantSound?0:1,ref g);
+       if(wantSound)channel.SetMasterVolume(wantVol,ref g);
+       mutedHere=!wantSound;
+       hasState=true;applied=wantSound;
+      }else if(wantSound){
+       Guid g=Guid.Empty;
+       channel.SetMasterVolume(wantVol,ref g);
       }
      }
      lock(io)if(manual==play)Monitor.Wait(io,channel!=null?600:delay);
@@ -131,7 +135,7 @@ internal sealed class DsSound45 {
  }
  [ComImport,Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
  interface ISimpleAudioVolume{
-  void SetMasterVolume();void GetMasterVolume();void SetMute(int mute,ref Guid context);void GetMute(out int mute);
+  void SetMasterVolume(float level,ref Guid context);void GetMasterVolume(out float level);void SetMute(int mute,ref Guid context);void GetMute(out int mute);
  }
 }
 

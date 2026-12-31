@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows.Forms;
 using System.Drawing;
@@ -46,6 +46,8 @@ partial class Pilot:UI {
  volatile int px,py;
  bool gameFocus,resumeFocus;
  Retro game;
+ readonly NativeDock3DS docking=new NativeDock3DS();
+ System.Windows.Forms.Timer dockTimer;
  Hunt hunt;
  ChainForm chainWindow;
  VideoFrame source;
@@ -97,6 +99,8 @@ partial class Pilot:UI {
    DragEnter+=(s,e)=>{if(!launched&&e.Data.GetDataPresent(DataFormats.FileDrop))e.Effect=DragDropEffects.Copy;};
    DragDrop+=(s,e)=>{try{Import(((string[])e.Data.GetData(DataFormats.FileDrop))[0]);}catch(Exception ex){Warn(this,ex.Message);}};
    FormClosed+=(s,e)=>{
+     if(dockTimer!=null){dockTimer.Stop();dockTimer.Dispose();dockTimer=null;}
+     docking.Reset();
      lock(pictureLock){next=spare=null;}
      if(screen.Image!=null)screen.Image.Dispose();if(backBuffer!=null)backBuffer.Dispose();source=null;
    };
@@ -222,29 +226,18 @@ partial class Pilot:UI {
     rom=Locate();return rom!=null;
  }
  string Locate(){
-   string remembered=Path.Combine(DB.Store,DB.Games[v]+".txt");
-   try{
-     if(File.Exists(remembered)){
-       string p=File.ReadAllText(remembered);
-       if(File.Exists(p)&&DB.Version(p)==v)return p;
-     }
-   }catch(Exception){}
-   string dir=@"Games\第六世代（3DS）";
-   foreach(string folder in new[]{dir,Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)}){
-     if(!Directory.Exists(folder))continue;
-     try{
-       foreach(string pattern in new[]{"*.cci","*.cxi","*.cia","*.3ds"})
-         foreach(string file in Directory.GetFiles(folder,pattern))
-           try{if(DB.Version(file)==v)return file;}catch(Exception){}
-     }catch(IOException){}catch(UnauthorizedAccessException){}
-   }
-   return null;
+    string picked=AppDomain.CurrentDomain.GetData("ShinyPilot.Local."+DB.Games[v]) as string;
+    if(!String.IsNullOrWhiteSpace(picked)&&File.Exists(picked)){
+       try{if(GameImage.Inspect(picked).Version==v)return picked;}
+       catch(IOException){}catch(UnauthorizedAccessException){}catch(InvalidDataException){}
+    }
+    return null;
  }
  void PickRom(){
     using(var d=new OpenFileDialog{Title="选择自备的未加密游戏",Filter="3DS 游戏|*.cci;*.3ds;*.cxi;*.cia"})if(d.ShowDialog(this)==DialogResult.OK){
       int index=DB.Version(d.FileName);if(save!=null&&save.Player.V!=index)throw new Exception("当前存档和游戏版本不同。");
       if(index!=v)version.SelectedIndex=index;
-      rom=d.FileName;File.WriteAllText(Path.Combine(DB.Store,DB.Games[v]+".txt"),rom);
+      rom=d.FileName;AppDomain.CurrentDomain.SetData("ShinyPilot.Local."+DB.Games[v],rom);var rememberLocal=AppDomain.CurrentDomain.GetData("ShinyPilot.RememberLocal") as Action<string,string>;if(rememberLocal!=null)rememberLocal(DB.Games[v],rom);
       if(save!=null)Launch();else Status("已选择 "+DB.Titles[v]+"，请导入存档或选择独立新游戏。");
     }
  }
@@ -291,7 +284,6 @@ partial class Pilot:UI {
  }
  void Loop(IDisposable permit){
     Retro session=null;
-    LaunchCache videoCache=null;
     string failure=null;
     try{
 #if STANDALONE
@@ -316,42 +308,72 @@ partial class Pilot:UI {
          DB.Fresh(Path.GetDirectoryName(main)+".metadata",new byte[]{0,0,4,0,1,0,0,0,1,0,0,0,1,0,0,0});
       }
       if(stopping())throw new OperationCanceledException();
-      session=game=new Retro{Resolution=highResolution?2:1,NewLanguage=consoleLanguage,Place=place};
-      if(rom==null){videoCache=new LaunchCache(root,v);session.ContextReady=videoCache.Load;}
-      Tell("正在启动 "+DB.Titles[v]+"…");
+      session=game=new Retro{Resolution=highResolution?2:1,NewLanguage=consoleLanguage,Place=place,NativeVersion=v};
+      Tell("正在启动原版 Azahar · "+DB.Titles[v]+"…");
       session.Open(path,root);
       if(stopping())throw new OperationCanceledException();
+      Post(()=>{
+         if(dockTimer==null){
+            dockTimer=new System.Windows.Forms.Timer{Interval=120};
+            dockTimer.Tick+=(ds,de)=>{
+               var owner=TopLevelControl as Form??this;
+               if(!exit&&opened&&game!=null&&game.PilotWindow!=null&&!suiteAway)
+                  docking.Follow(owner,game.PilotWindow);
+            };
+         }
+         dockTimer.Start();
+      });
       if(save==null&&v>=2)boot=IdBoot.Capture(session,PaintFrame);
       if(stopping())throw new OperationCanceledException();
       opened=true;preparingGame=false;
       string entryStatus=null;
       if(entering){
          Post(()=>{Buttons();});
-         entry=new QuickEntry(game,v,PaintFrame,Tell,()=>cancelEntry||exit);
-         entryStatus=entry.Enter();
+         session.PilotWindow.Lock(true);
+         try{
+            entry=new QuickEntry(game,v,PaintFrame,Tell,()=>cancelEntry||exit);
+            entryStatus=entry.Enter();
+         }finally{
+            try{session.PilotWindow.Lock(false);}catch{}
+         }
       }
       var naming=pendingName;paused=naming!=null||cancelEntry;
+      string apiNote=session.PilotWindow!=null
+         ? ("实际渲染："+GraphicsProbe.ApiLabel(session.PilotWindow.ActualApi)+
+            (string.IsNullOrEmpty(session.PilotWindow.ActualGpu)?"":" ("+session.PilotWindow.ActualGpu+")")+
+            (session.PilotWindow.UsedFallback?" · "+session.PilotWindow.FallbackMessage:""))
+         : "";
       Post(()=>{
          entering=false;busy=false;pendingName=null;
          if(save==null)WatchFirstSave();
          if(naming!=null){if(pendingLookup)RunFastId(naming,filter);else PrepareIdList(naming);return;}
          if(page!=3)ShowGameIfNeeded();Buttons();RefreshPlace();
-         if(entryStatus!=null){if(!paused)FocusGame();Status(entryStatus);return;}
-         Status(page==3?(v>=2?"填好名字后直接点「开始刷取」，无需操作游戏。":"选好开场语言、形象和名字，点「开始刷取」列出 ID。"):"点击双屏开始操作。点「一键导出」自动保存并导出。");
+         if(entryStatus!=null){if(!paused)FocusGame();Status(entryStatus+(apiNote.Length>0?"  ["+apiNote+"]":""));return;}
+         Status((page==3?(v>=2?"填好名字后直接点「开始刷取」，无需操作游戏。":"选好开场语言、形象和名字，点「开始刷取」列出 ID。"):"原版 Azahar 窗口已就绪，可直接手动游玩。点「一键导出」保存并导出。")+(apiNote.Length>0?"  ["+apiNote+"]":""));
       });
       var clock=Stopwatch.StartNew();long nextTick=0;
-      Action present=PaintFrame;
+      long sampleTick=0;
       using(var wait=new FrameWait())while(!exit){
-        Action action;if(jobs.TryDequeue(out action)){session.Audio.Enable(false);action();nextTick=clock.ElapsedTicks;continue;}
-        session.Audio.Enable(!paused&&!busy&&!entering&&!fast&&!exit);
-        if(paused){Thread.Sleep(4);nextTick=clock.ElapsedTicks;continue;}
+        if(session.PilotWindow!=null&&session.PilotWindow.Ended){
+           failure="原版 Azahar 窗口已关闭。进度副本保存在 "+root;
+           exit=true;break;
+        }
+        Action action;if(jobs.TryDequeue(out action)){action();nextTick=clock.ElapsedTicks;continue;}
+        if(paused){Thread.Sleep(5);nextTick=clock.ElapsedTicks;continue;}
         if(!fast&&clock.ElapsedTicks<nextTick){wait.Sleep(nextTick-clock.ElapsedTicks);continue;}
         nextTick=Math.Max(clock.ElapsedTicks-Stopwatch.Frequency/30,nextTick)+Stopwatch.Frequency/60;
         if(fast)nextTick=clock.ElapsedTicks;
-        game.Pointer(px,py,pointer);game.StickX=ax;game.StickY=ay;
-        game.StepLive(keys|padBits,!fast,present);
-        CheckBattle();TrackTransition();
-        if(game.Ticks==1200&&game.Frame==null)throw new Exception("没有收到游戏画面。"+game.Error);
+        // Native Azahar handles keyboard/gamepad/touch/video directly.
+        // Only sample a frame periodically when BattleWatch or Wild catch UI needs it.
+        bool needSample=Volatile.Read(ref watching)!=null||(page==0&&save!=null);
+        int sampleEvery=UnifiedSettings.Current.PerfTier>=UnifiedSettings.TierLow?60:30;
+        bool doCapture=needSample&&(++sampleTick%sampleEvery==0);
+        game.Step(0,doCapture);
+        if(doCapture&&game.Updated){
+           PaintFrame();
+           CheckBattle();
+        }
+        TrackTransition();
       }
     }catch(OperationCanceledException){
        failure="已停止准备游戏，原存档未改动。";
@@ -362,19 +384,24 @@ partial class Pilot:UI {
        // Release the worker's own native context before enabling a retry.
        try{
           if(session!=null)session.Close();
-          if(failure==null&&videoCache!=null)videoCache.Commit();
        }
        catch(Exception ex){if(failure==null)failure="关闭游戏时出错。"+ex.Message;}
        finally{if(permit!=null)permit.Dispose();}
-       if(failure!=null&&!exit)Post(()=>{
-          preparingGame=entering=cancelEntry=paused=busy=launched=false;pendingName=null;
-          if(chainWindow!=null&&!chainWindow.IsDisposed)chainWindow.Close();
-          if(game==session)game=null;
-          boot=null;entry=null;
+       Post(()=>{
+          if(dockTimer!=null){dockTimer.Stop();}
+          docking.Reset();
+          if(failure!=null||exit){
+             preparingGame=entering=cancelEntry=paused=busy=launched=false;pendingName=null;
+             if(chainWindow!=null&&!chainWindow.IsDisposed)chainWindow.Close();
+             if(game==session)game=null;
+             boot=null;entry=null;
+             exit=false;
 #if SIX_DESK
-          SuiteHideScreen();
+             SuiteHideScreen();
 #endif
-          Status(failure);Buttons();
+             if(failure!=null)Status(failure);
+             Buttons();
+          }
        });
     }
  }
@@ -411,10 +438,21 @@ partial class Pilot:UI {
     Interlocked.Exchange(ref watching,null);
     ReleaseKeys();padBits=0;paused=true;busy=true;Status("");preview=false;expanded=false;Buttons();
     jobs.Enqueue(()=>{
+       bool locked=false;
        try{
         game.Touch=false;game.StickX=game.StickY=0;
-        job();Post(()=>{busy=false;done();Buttons();});
-       }catch(Exception e){Console.Error.WriteLine(e);Post(()=>{busy=false;if(hunt!=null&&hunt.ScentHit!=null)lastScentHit=hunt.ScentHit;InvalidateRead();BindScentArea();Status(e.Message);if(problem!=null)problem(e);Buttons();});}
+        if(game.PilotWindow!=null){
+           game.PilotWindow.Lock(true);locked=true;
+           if(game.Frame==null)game.Step(0,true);
+        }
+        job();
+        if(locked&&game.PilotWindow!=null){game.PilotWindow.Lock(false);locked=false;}
+        Post(()=>{busy=false;done();Buttons();});
+       }catch(Exception e){
+        if(locked&&game!=null&&game.PilotWindow!=null)try{game.PilotWindow.Lock(false);}catch{}
+        Console.Error.WriteLine(e);
+        Post(()=>{busy=false;if(hunt!=null&&hunt.ScentHit!=null)lastScentHit=hunt.ScentHit;InvalidateRead();BindScentArea();Status(e.Message);if(problem!=null)problem(e);Buttons();});
+       }
     });
  }
  void ReadHere(){
@@ -440,25 +478,24 @@ partial class Pilot:UI {
    if(ready&&paused&&(hunt.HasTrial||hunt.HasNursery)){RefreshRows();return;}
    int axis=0;
    if(selected.Directional&&selected.CanRead){
-      bool heldPause=paused;paused=true;ReleaseKeys();padBits=0;
-      bool direct=selected.Approach;
-      using(var dialog=new UI{Text=direct?"选择靠近方向":"选择往返方向",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(428,154),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false}){
-         var note=LabelOn(dialog,10);note.SetBounds(18,9,396,78);
-         note.Text="请在"+selected.Kind+"中停稳，选择两侧仍在遇敌区的方向，避开门和训练家。小步往返，首遇后列出当地种类和实测帧。";
-         if(selected.Kind=="冲浪")note.Text="请先在开阔水面停稳。往返方向的两侧各留至少三格水面，避开岸边和训练家。首遇后列出当地种类和实测帧。";
-          if(direct)note.Text=selected.TrialHint;
-         int column=0;
-         foreach(int key in direct?new[]{16,32,64,128,0}:new[]{128,32,0}){
-           var button=Btn(dialog,"",()=>{axis=key;dialog.Close();},key==128);
-           button.Text=key==128?"左右往返":key==32?"上下往返":"取消";
-           if(direct){
+      if(!selected.Approach){
+         // Unified Spec 5.1: Grass / walking defaults directly to left-right oscillation without modal direction dialog.
+         axis=128;
+      }else{
+         bool heldPause=paused;paused=true;ReleaseKeys();padBits=0;
+         using(var dialog=new UI{Text="选择靠近方向",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(428,154),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false}){
+            var note=LabelOn(dialog,10);note.SetBounds(18,9,396,78);
+            note.Text=selected.TrialHint;
+            int column=0;
+            foreach(int key in new[]{16,32,64,128,0}){
+              var button=Btn(dialog,"",()=>{axis=key;dialog.Close();},key==128);
               button.Text=key==16?"向上":key==32?"向下":key==64?"向左":key==128?"向右":"取消";
               button.SetBounds(12+(column++)*82,98,74,37);
-           }else button.SetBounds(key==128?18:key==32?154:290,98,120,37);
+            }
+            dialog.ShowDialog(this);
          }
-         dialog.ShowDialog(this);
+         if(axis==0){paused=heldPause;return;}
       }
-      if(axis==0){paused=heldPause;return;}
    }
    int requested=LocatedScent?hunt.Species:selected.Scent?wantedWild:0;
    lastScentHit=null;
@@ -477,6 +514,7 @@ partial class Pilot:UI {
    bool wasPaused=paused;
    State field=null;
    Submit(()=>{
+     if(game.PilotWindow!=null)game.Step(0,true);
      if(game.Frame==null)throw new Exception("请等待双屏显示。");
      source=game.Frame.Copy();
      if(selected.Scent){
@@ -517,8 +555,32 @@ partial class Pilot:UI {
     var t=Current;if(dirty||busy||t==null||hunt==null||!hunt.Ready||!ActionsOpen||!MatchingRead)return;
     runCaption=page==3?"正在刷取表里 ID":"正在刷取"+(t.P==null?selected.Title:DB.Name(t.P.Species));
     string text="";
-    if(page==2)hunt.HatchAfterPickup=hatchEgg.Checked;
-    Submit(()=>{text=hunt.Execute(t,source);},()=>{
+    string backupPath=null;
+    if(page==2)hunt.HatchAfterPickup=false;
+    Submit(()=>{
+      text=hunt.Execute(t,source);
+      if(text!=null&&text.StartsWith("已命中")&&game!=null&&game.PilotWindow!=null){
+         try{
+            uint titleId=(uint)(v==0?0x00055d00:v==1?0x00055e00:v==2?0x0011c400:0x0011c500);
+            uint pid=t.P!=null?t.P.PID:t.Id;
+            backupPath=game.PilotWindow.Backup(titleId,pid);
+            if(t.P!=null&&t.P.Shiny){
+               Bitmap shot=null;
+               try{
+                  if(game.Frame!=null){
+                     shot=new Bitmap(game.Frame.Width,game.Frame.Height,System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+                     game.Frame.WriteBitmap(shot);
+                  }
+               }catch(Exception){}
+               using(shot){
+                  ShinyArchive.RecordShinyHit(6,DB.Games[v],DB.Titles[v],t.P.Species,DB.Name(t.P.Species),
+                     DB.Natures[t.P.Nature],string.Join("/",t.P.IV),t.P.PID,t.P.EC,"闪光",shot,backupPath);
+               }
+            }
+         }catch(Exception){}
+      }
+    },()=>{
+      if(!string.IsNullOrEmpty(backupPath))text+="  即时备份已生成："+backupPath;
       FinishTarget(t,text);
     },e=>{
       if(page==1||page==2)ShowReadProblem(e,true);
@@ -527,19 +589,27 @@ partial class Pilot:UI {
  void FinishTarget(Target t,string text){
       if(hunt!=null&&hunt.ScentHit!=null)lastScentHit=hunt.ScentHit;
       if(page==2&&hunt!=null&&hunt.CanRefilterEgg&&t.Egg!=null&&t.Egg.SecondTiming){
-         // The old rows belong to the first question. Only the new
-         // second-egg read remains usable after a range miss.
          manualTarget=null;detail.Text="";
          desc.Text=hunt.PairText+"  ·  首蛋已保留，第二颗待领";
          AcceptRows(new List<Target>(),null);
       }
       if((page==1||page==2)&&!ready)ShowFieldResult(t,text);
       Status(text);Log("执行结果",t,text);
+      // Unified Spec 5.6: ONLY after target egg is formally received & verified, ask whether to hatch immediately.
+      if(page==2&&hunt!=null&&hunt.LastEggState!=null&&text!=null&&text.StartsWith("已命中并核对")){
+         if(MessageBox.Show(TopLevelControl,"已正式领到并核实目标蛋！\r\n是否立即一键孵化？","一键孵化",
+               MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes){
+            string hatchText="";
+            var h=hunt;
+            runCaption="正在一键孵化目标蛋";
+            Submit(()=>{hatchText=h.HatchReceivedEgg();},()=>{Status(hatchText);Log("一键孵化",t,hatchText);});
+            return;
+         }
+         Status(text+"  已交还手动，请自行孵化并保存。");
+      }
       if(page==3&&text.StartsWith("已命中")){
          verifiedID=t.Id;verifiedName=hunt.Start.Player.WithId(t.Id);boot=null;
 #if SIX_DESK
-         // Keep the verified row available after handing control back to the
-         // player. The candidate list itself must expire when the game resumes.
          directIdResult=t;
 #endif
          profile.Text=text+"   ·   待游戏内保存";NameHint();
@@ -551,17 +621,16 @@ partial class Pilot:UI {
    padBits=0;ReleaseKeys();paused=!paused;
    if(!paused){
       ClearAssistant28("已恢复手动，请回到指定画面后重新读取。");
-      InvalidateRead();
+      MarkRowsStale();
       if(selected.Scent){
          selected=Route.Horde(v);
-         filter=new Filter{Max=filter.Max};DisplayFilter();
          desc.Text=selected.Title+"  ·  "+ScentMap.Auto+"  ·  "+Flag(selected);
          hint.Text=ScentHelp(selected);BindScentArea();DescribeRoute(selected);
       }
       ShowGameIfNeeded();gameFocus=true;ActiveControl=null;
    }
    if(page==3)NameHint();
-   Status(paused?"已暂停，可单帧或读取现场。":lastScentHit!=null?lastScentHit+"。请保留它，避免群攻。":NeedsFirstSave&&verifiedID.HasValue?SaveKeys:"已恢复手动操作。");Buttons();
+   Status(paused?"已暂停，可单帧或读取现场。":staleRows?"已恢复手动（原预测表已失效，请重新读取）。":lastScentHit!=null?lastScentHit+"。请保留它，避免群攻。":NeedsFirstSave&&verifiedID.HasValue?SaveKeys:"已恢复手动操作。");Buttons();
  }
  void Cancel(){if(preparingGame){cancelEntry=true;Status("正在停止准备游戏…");return;}if(entering){cancelEntry=true;Status("正在停止快速进入…");return;}var active=exporting??hunt;if(active!=null&&busy){if(active.WritingSave){Status("正在等待游戏写入完成，请勿关闭。");return;}active.Stop=true;Status("正在停止…");}}
  void Single(){if(opened&&!busy){ClearAssistant28("已单帧推进，请重新读取。");InvalidateRead();if(selected.Scent){filter=new Filter{Max=filter.Max};DisplayFilter();}BindScentArea();Submit(()=>{game.Step(0,true);PaintFrame();},()=>Status("已推进一帧。"));}}
@@ -608,6 +677,7 @@ partial class Pilot:UI {
  void ClosingApp(object sender,FormClosingEventArgs ev){
     if(busy&&worker!=null&&worker.IsAlive){Cancel();ev.Cancel=true;return;}
     if(opened&&!ConfirmGameClose()){ev.Cancel=true;return;}
-    exit=true;Cancel();if(worker!=null)worker.Join(5000);
+    if(game!=null&&game.PilotWindow!=null)game.PilotWindow.ConfirmedClose=true;
+    exit=true;Cancel();if(worker!=null)worker.Join(6000);
  }
 }

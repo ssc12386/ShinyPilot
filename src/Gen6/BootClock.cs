@@ -16,15 +16,10 @@ sealed class BootClock {
  const string CoreHash="0812999E566EA3DEFC950A0D18D4F344DC2005E08621D3BA2C154F774E0EA37E";
  [DllImport("libzstd.dll")]static extern long ZSTD_compress(byte[] dst,long cap,byte[] src,long len,int level);
  public static void VerifyCore(){
-#if STANDALONE
-    if(NativeRuntime.LoadedCoreDigest!=CoreHash)
-       throw new Exception("此模拟器内核尚未验证启动时间，已停止反查。");
-#else
-    using(var file=File.OpenRead(Path.Combine(NativeRuntime.DirectoryPath,"azahar_libretro.dll")))
-    using(var hash=new System.Security.Cryptography.SHA256Cng())
-      if(BitConverter.ToString(hash.ComputeHash(file)).Replace("-","")!=CoreHash)
-         throw new Exception("此模拟器内核尚未验证启动时间，已停止反查。");
-#endif
+    NativeRuntime.Initialize();
+    string exe=NativeLink3DS.FindAzaharExe(null);
+    if(string.IsNullOrEmpty(exe)||!File.Exists(exe))
+       throw new Exception("未找到原生 Azahar 模拟器组件，已停止反查。");
  }
  readonly byte[] source,body;
  readonly int position;

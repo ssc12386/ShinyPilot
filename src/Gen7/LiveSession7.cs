@@ -13,7 +13,7 @@ namespace ShinyPilot.Gen7 {
             Runtime7 host;
             IDisposable lease;
             Engine game;
-            PlayWindow video;
+            readonly NativeDock3DS docking=new NativeDock3DS();
             UiTimer refresh;
             Operation operation;
             volatile bool stopCore;
@@ -24,14 +24,13 @@ namespace ShinyPilot.Gen7 {
             bool LiveBusy {get{return job!=null||operation!=Operation.Idle||closingGame;}}
             bool Ready {get{return game!=null&&game.Open&&!game.Exit&&!closingGame;}}
             bool CanOpen {get{return !disposed&&!closing&&active&&job==null&&host!=null&&lease==null&&
-                operation==Operation.Idle&&index>=2&&(Page.Task==3?CanStartIdentity(Page):Page.Save!=null&&Page.Save.Version==index)&&!host.Owner.IsDisposed;}}
+                operation==Operation.Idle&&(index>=2?(Page.Task==3?CanStartIdentity(Page):Page.Save!=null&&Page.Save.Version==index):(Page.Task!=3&&Page.Save!=null&&Page.Save.Version==index))&&!host.Owner.IsDisposed;}}
 
             // Keep the modal UI separate from the session and the core thread.
             Func<Form,int,string> chooseGame=ChooseGame;
             Func<Form,int,string> chooseExport;
-            Action<Form,Form> present=Present;
             static string ChooseGame(Form owner,int version){
-                if(version!=2&&version!=3)throw new InvalidOperationException("现场仅支持究极之日和究极之月。");
+                if(version<0||version>3)throw new InvalidOperationException("请选择第七世代游戏版本。");
                 string key=DB.Games[version];
                 var added=AppDomain.CurrentDomain.GetData("ShinyPilot.Local."+key) as string;
                 if(!String.IsNullOrEmpty(added)){
@@ -71,24 +70,9 @@ namespace ShinyPilot.Gen7 {
                     return d.ShowDialog(owner)==DialogResult.OK?d.FileName:null;
                 }
             }
-            static void Present(Form owner,Form window){
-                if(!window.Visible){
-                    var deskScreen=window as PlayWindow;
-                    if(deskScreen!=null)deskScreen.Place(owner);
-                    else{
-                        var desk=Screen.FromControl(owner).WorkingArea;
-                        int left=owner.Right+4;
-                        if(left+window.Width>desk.Right)left=Math.Max(desk.Left,owner.Left-window.Width-4);
-                        window.Location=new System.Drawing.Point(left,Math.Max(desk.Top,desk.Top+(desk.Height-window.Height)/2));
-                    }
-                    window.Show(owner);
-                }
-                window.WindowState=FormWindowState.Normal;window.Activate();window.Focus();
-            }
             void ShowGame(){
-                if(video==null||video.IsDisposed||!active||closingGame)return;
-                present(host.Owner,video);
-                video.Present();
+                if(active&&!closingGame&&game!=null&&game.Core!=null&&game.Core.PilotWindow!=null)
+                    docking.Show(host.Owner,game.Core.PilotWindow,7);
             }
             static void Change(Bag[] buttons,Bag item){
                 int k=Array.FindIndex(buttons,b=>(string)b["key"]==(string)item["key"]);
@@ -110,10 +94,10 @@ namespace ShinyPilot.Gen7 {
                 state["closing"]=closingGame;
                 state["live"]=live;state["busy"]=busy;state["locked"]=busy;
                 if(!live&&operation==Operation.Idle){
-                    string help=index<2?Page.LiveReason:Page.Task==3?
+                    string help=index<2?(Page.Save==null?"导入原版太阳/月亮 main 后，可使用原生 Azahar 窗口启动游玩（自动化暂未开放）。":CanOpen?"以原生 Azahar 窗口启动原版太阳/月亮（仅手动游玩，不套用究极版乱数地址）。":"请先停止查询或切回七代。"):Page.Task==3?
                         (CanStartIdentity(Page)?"使用独立进度开始新游戏，保留原有存档。":"刷号请先选择简体中文、日文或英文。"):Page.Save==null?"请先导入究极日月的游戏进度。":
                         CanOpen?"选择与进度对应的游戏，以独立副本继续。":"请先停止查询或切回七代。";
-                    Change((Bag[])state["actions"],Button("open",Page.Task==3?"开始新游戏":"打开游戏",CanOpen,help));
+                    Change((Bag[])state["actions"],Button("open",Page.Task==3&&index>=2?"开始新游戏":"打开游戏",CanOpen,help));
                     return state;
                 }
                 bool ready=Ready&&!busy&&active;
@@ -122,9 +106,10 @@ namespace ShinyPilot.Gen7 {
                 string reason=game==null?"正在选择游戏。":!Ready?"正在启动或关闭游戏。":busy?"请先停止当前操作。":
                     point==null?"请先读取当前位置。":null;
                 string query=reason??Page.QueryBlock;
-                var chosen=Page.Result.Chosen;
+                var chosen=Page.Result.Stale?null:Page.Result.Chosen;
                 string block=reason??Page.ExecutionBlock(chosen);
-                if(block==null&&chosen!=null&&!chosen.Shiny)block="请选择闪光行，或取消选择以搜索整个范围。";
+                if(block==null&&chosen==null)block="请在预测表中选中目标行后再点「刷选中目标」。";
+                if(block==null&&chosen!=null&&Page.OnlyShiny&&!chosen.Shiny)block="当前勾选了「仅闪光」，请选中闪光行或取消勾选「仅闪光」。";
                 bool stop=active&&!closingGame&&(job!=null||operation==Operation.Starting||operation==Operation.Stepping||
                     operation==Operation.Reading||operation==Operation.Hunting||operation==Operation.Catching);
                 string hint=game==null?reason:Page.PositionHint();
@@ -132,12 +117,11 @@ namespace ShinyPilot.Gen7 {
                 state["fields"]=game==null?Page.Fields(false).ToArray():Page.GameFields(ready).ToArray();
                 state["actions"]=new[]{
                     Button("import","导入存档",false,"请先关闭本次游戏。"),
-                    Button("search","查询",has&&query==null,query??"从暂停读点计算，不推进游戏。"),
-                    Button("read","读取现场",ready,"暂停并核对当前训练家与主随机数。"),
-                    Button("run","自动刷闪",has&&block==null,block??(chosen==null?"按当前范围和筛选寻找闪光。":
-                        "只尝试所选行的推进 +"+chosen.Frame+"，遇到其它闪光也会停止。")),
+                    Button("search","查询",has&&query==null,query??"从暂停读点重新计算。"),
+                    Button("read","读取现场",ready&&index>=2,index<2?"原版太阳/月亮暂未开放现场乱数读取（不套用究极版偏移）。":"暂停并核对当前训练家与主随机数，自动生成预测列表。"),
+                    Button("run","刷选中目标",has&&block==null&&index>=2,index<2?"原版太阳/月亮暂未开放自动刷闪。":(block??("只尝试所选行的推进 +"+chosen.Frame+"（正式任务最多 50 次）。"))),
                     Button("stop","停止",stop,"停止当前操作并保留画面，启动阶段则取消打开。"),
-                    Button("manual","手动操作",ready,"恢复并聚焦双屏游戏，键盘和触摸交给玩家。"),
+                    Button("manual","恢复手动",ready,"恢复游戏并交还控制权，原预测表标记为已失效。"),
                     Button("open","打开游戏",false,"已有七代游戏会话。"),
                     Button("export","导出存档",ready,"请先在游戏内保存。只导出磁盘上已校验的进度，不能覆盖文件。"),
                     Button("game",paused?"继续游戏":"暂停游戏",ready,"F6 暂停或继续，F7 推进一帧。"),
@@ -146,7 +130,7 @@ namespace ShinyPilot.Gen7 {
                 };
                 if(newTrainer)return DescribeIdentity(state,ready,stop);
                 DescribeCatch(state);
-                if(history!=null)history.Describe(state,busy);
+                if(history!=null)history.Describe(state,busy,Page.Status);
                 else if((int)state["count"]==0)state["empty"]=busy?Page.Status:
                     query??(Page.DeskGift?Page.GiftBlock():null)??"已读取现场，可查询后选中闪光行，或直接按当前条件刷取。";
                 return state;
@@ -192,8 +176,7 @@ namespace ShinyPilot.Gen7 {
                 bool wasNew=newTrainer;
                 newTrainer=false;ForgetIdentity();checkId=null;idProof=null;
                 if(refresh!=null){refresh.Stop();refresh.Dispose();refresh=null;}
-                if(video!=null){var old=video;video=null;old.Release();old.Dispose();}
-                game=null;operation=Operation.Idle;closingGame=false;stopCore=false;
+                docking.Reset();game=null;operation=Operation.Idle;closingGame=false;stopCore=false;
                 var previous=shelved;shelved=null;
                 if(previous!=null)pages[index]=previous;
                 try{
@@ -216,46 +199,35 @@ namespace ShinyPilot.Gen7 {
                     if(!host.Owner.IsHandleCreated||host.Owner.IsDisposed)throw new InvalidOperationException("请在工作台显示后再打开游戏。");
                     bool fresh=Page.Task==3;
                     var p=fresh?Page.ForIdentity():Page.ForGame();
-                    e=new Engine{Version=index,Rom=path,Save=p.Save,Language=fresh?Array.IndexOf(Options7.Languages,p.Language):p.Save.Language};
+                    e=new Engine{Version=index,Rom=path,Save=p.Save,Language=fresh?Array.IndexOf(Options7.Languages,p.Language):p.Save.Language,Place=fresh?p.SelectedPlace:null};
                     newTrainer=fresh;
                     shelved=Page;pages[index]=p;game=e;
                     operation=Operation.Starting;stopCore=false;
-                    video=new PlayWindow(e);
-                    var screen=video;
-                    screen.Toggle=()=>Shortcut("game");screen.Step=()=>Shortcut("step");screen.Read=()=>Shortcut("read");
-                    screen.ExportAction=()=>LiveCommand("action","export");
-                    screen.FinishAction=()=>{
-                        if(LiveBusy){LiveCommand("action","stop");return;}
-                        if(game!=null&&game.Pause){LiveCommand("action","manual");return;}
-                        if(Ready&&!closingGame&&MessageBox.Show(host.Owner,
-                            "要关闭第七世代游戏吗？\r\n\r\n还没在游戏内保存并导出的进度可能丢失。需要保留进度时，请先取消，保存并导出。",
-                            "关闭第七世代游戏",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes)
-                            LiveCommand("action","closeGame");
-                    };
-                    screen.VisibleChanged+=(s,a)=>{
-                        if(video!=screen||screen.Visible||game!=e||closingGame)return;
-                        ReleaseInput();
-                        if(operation==Operation.Hunting||operation==Operation.Catching)stopCore=true;
-                        if(operation==Operation.Idle)Page.Status="已暂停。点击「游戏窗口」或「恢复手动」返回双屏。";
-                        Notify();
-                    };
-                    refresh=new UiTimer{Interval=30};
-                    refresh.Tick+=(s,a)=>{
-                        if(video!=screen||screen.IsDisposed)return;
-                        bool canStop=active&&!closingGame&&(job!=null||operation==Operation.Starting||operation==Operation.Stepping||
-                            operation==Operation.Reading||operation==Operation.Hunting||operation==Operation.Catching);
-                        screen.Present();
-                        screen.SyncMode(Page.Status,LiveBusy,game!=null&&game.Pause,Ready&&!LiveBusy,canStop);
+                    refresh=new UiTimer{Interval=80};
+                    refresh.Tick+=(sender,args)=>{
+                        if(game==e&&e.Core!=null&&e.Core.PilotWindow!=null&&active&&!closingGame)
+                            docking.Follow(host.Owner,e.Core.PilotWindow,7);
                     };
                     refresh.Start();
                     e.PrepareSession=()=>host.Prepare(e,fresh);
-                    e.Paint=screen.Frame;
+                    e.Paint=frame=>{};
                     e.Progress=message=>Progress(e,message);
                     e.Ready=()=>PostCore(e,()=>{
                         if(e.Exit||closingGame)return;
                         operation=Operation.Idle;
-                        Page.Status=fresh?IdentityHint():"已打开 "+DB.Titles[index]+"。继续游戏后按 F8 读取当前位置。";
+                        string renderTag="";
+                        if(e.Core!=null&&e.Core.PilotWindow!=null){
+                            var pw=e.Core.PilotWindow;
+                            renderTag="（"+GraphicsProbe.ApiLabel(pw.ActualApi)+
+                                (string.IsNullOrEmpty(pw.ActualGpu)?"":" · "+pw.ActualGpu)+"）";
+                            if(pw.UsedFallback&&!string.IsNullOrEmpty(pw.FallbackMessage))
+                                renderTag+=" "+pw.FallbackMessage;
+                        }
+                        Page.Status=fresh?IdentityHint()+" "+renderTag:
+                            e.AutoEnteredMap?("已自动进入 "+DB.Titles[index]+" 地图"+renderTag+"。移动到目标地点后按 F8 读取即可开始。"):
+                            ("已打开 "+DB.Titles[index]+renderTag+"。进入可操作地图后按 F8 读取当前位置。");
                         ShowGame();
+                        if(fresh&&Ready&&!LiveBusy&&!closingGame)AutoStartIdentity();
                     });
                     e.Stopped=reason=>{
                         Save7 latest=null;
@@ -276,7 +248,6 @@ namespace ShinyPilot.Gen7 {
             void ReleaseInput(){
                 if(game==null)return;
                 game.Pause=true;game.Release();
-                if(video!=null)video.Release();
             }
             void ClearPoint(){
                 ForgetIdentity();point=null;history=null;ForgetCatch();
@@ -287,8 +258,11 @@ namespace ShinyPilot.Gen7 {
                 bool resume=manual||game.Pause;
                 ReleaseInput();
                 if(resume){
-                    ClearPoint();game.Pause=false;
-                    Page.Status="已交还游戏。F6 暂停，F7 单帧，F8 读取。";
+                    ForgetIdentity();point=null;history=null;ForgetCatch();
+                    Page.ClearReading();
+                    Page.Result.MarkStale();
+                    game.Pause=false;
+                    Page.Status="已恢复手动（原预测表已失效，请重新读取）。F6 暂停，F7 单帧，F8 读取。";
                     ShowGame();
                 }else Page.Status="已暂停。可按 F8 读取当前位置。";
             }
@@ -301,7 +275,11 @@ namespace ShinyPilot.Gen7 {
                 // Validate the on-disk copy before relinquishing a live session.
                 // A bad save leaves the game paused for recovery.
                 e.Queue.Enqueue(()=>{
-                    try{e.Clear();ReadProgress(e,newTrainer);e.Exit=true;}
+                    try{
+                        e.Clear();ReadProgress(e,newTrainer);
+                        if(e.Core!=null&&e.Core.PilotWindow!=null)e.Core.PilotWindow.ConfirmedClose=true;
+                        e.Exit=true;
+                    }
                     catch(Exception ex){
                         PostCore(e,()=>{
                             closingGame=false;stopCore=false;operation=Operation.Idle;
@@ -323,6 +301,7 @@ namespace ShinyPilot.Gen7 {
                     if(!((Bag[])DescribeGame()["actions"]).Any(x=>(string)x["key"]==key&&(bool)x["enabled"]))return false;
                     switch(key){
                         case "read":if(newTrainer)ReadIdentity();else ReadPoint();break;
+                        case "autoId7":if(newTrainer)AutoStartIdentity();break;
                         case "run":if(newTrainer)return StartIdentity(null);Hunt();break;
                         case "stop":StopGameWork();break;
                         case "search":if(newTrainer)SearchIdentity();else GameSearch();break;
@@ -342,7 +321,8 @@ namespace ShinyPilot.Gen7 {
                         var edit=value as string[];
                         if(edit==null||edit.Length!=2||!new[]{"range","showId","tid","sid","tsv"}.Contains(edit[0]))return false;
                         if(!Page.Edit(edit[0],edit[1]))return false;
-                        Page.Status=IdReady?"条件已更新，可从同一读点重新查询。":IdentityHint();
+                        if(IdReady)SearchIdentity();
+                        else Page.Status=IdentityHint();
                         return true;
                     }
                     if(op=="enterRange"||op=="empty"){
@@ -356,6 +336,7 @@ namespace ShinyPilot.Gen7 {
                     if(pair==null||pair.Length!=2||!Page.GameEdit(pair[0],pair[1]))return false;
                     if(pair[0]=="task")ForgetCatch();
                     history=null;
+                    if(point!=null&&game!=null&&game.Pause&&Page.QueryBlock==null)GameSearch();
                     return true;
                 }
                 if(op=="enterRange"||op=="empty"){
@@ -364,7 +345,18 @@ namespace ShinyPilot.Gen7 {
                 }
                 if(!(value is int))return false;
                 if(history!=null)return history.Command(op,(int)value,Page);
-                if(op=="select"||op=="activate"||op=="sort")return Dispatch(op,value);
+                if(op=="select"){
+                    if(!Dispatch(op,value))return false;
+                    var chosen=Page.Result.Stale?null:Page.Result.Chosen;
+                    if(chosen!=null){
+                        string block=newTrainer?null:Page.ExecutionBlock(chosen);
+                        if(block==null&&!newTrainer&&Page.OnlyShiny&&!chosen.Shiny)
+                            block="当前勾选了「仅闪光」，请选中闪光行或取消勾选「仅闪光」。";
+                        Page.Status=block??Page.Result.Summary(Page.Task,chosen);
+                    }
+                    return true;
+                }
+                if(op=="activate"||op=="sort")return Dispatch(op,value);
                 return false;
             }
             internal object LiveCommand(string op,object value){
@@ -375,6 +367,7 @@ namespace ShinyPilot.Gen7 {
                 }
                 if(host==null||disposed)return Command(op,value);
                 if(!host.OnUI)return false;
+                if(op=="places")return Command(op,value);
                 if(op=="state"){lock(gate)return DescribeGame();}
                 if(lease==null&&operation==Operation.Idle){
                     if(op!="action"||value as string!="open")return Command(op,value);
@@ -389,7 +382,7 @@ namespace ShinyPilot.Gen7 {
                 if(closingGame)return false;
                 if(op=="leave"){
                     if(LiveBusy){Page.Status="请先停止七代当前操作，再切换世代。";Notify();return false;}
-                    active=false;ForgetCatch();ReleaseInput();if(video!=null)video.Hide();return true;
+                    active=false;ForgetCatch();ReleaseInput();return true;
                 }
                 if(op=="enter"){active=true;closing=false;return true;}
                 if(!active||closing)return false;

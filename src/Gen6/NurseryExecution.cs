@@ -51,9 +51,9 @@ partial class Hunt {
     }
     int wait=row.Wait-advance;
     var tried=new HashSet<int>();
-    for(int attempt=0;attempt<9;attempt++){
+    for(int attempt=0;attempt<50;attempt++){
        Check();
-       if(attempt>0)tell("正在校正同一颗蛋的领取时机    "+(attempt+1)+" / 9");
+       if(attempt>0)tell("正在校正同一颗蛋的领取时机    "+(attempt+1)+" / 50");
        tried.Add(wait);
        var after=Receive(wait,Start,eggSlot,snap,pic,near);
        var egg=after.Party[eggSlot];
@@ -64,17 +64,17 @@ partial class Hunt {
           EggRequire(ExactChild(expected,egg),"种子一致但新蛋属性不符，已保留实际领到的蛋。"+egg.Detail);
           return after;
        }
-       if(egg.Shiny)throw new TrialShinyException("发现其他闪光蛋，已保留在队伍中。"+egg.Detail);
        EggRequire(got>=0&&ExactChild(pair.FixedPid?waitingEgg:WithPid(waitingEgg,seq[got]),egg),
           "领取结果无法与本次读取对应，已保留现场。"+egg.Detail);
+       if(egg.Shiny)tell("遇到确认非目标闪光蛋，已回档继续领取所选目标蛋…");
        int next=wait+row.Advance-got;
        if(tried.Contains(next)){
-          for(int j=1;j<=20;j++){
+          for(int j=1;j<=60;j++){
              int test=next+(j%2==1?1:-1)*((j+1)/2);
              if(test>=0&&!tried.Contains(test)){next=test;break;}
           }
        }
-       if(next<0||attempt==8)break;
+       if(next<0||attempt==49)break;
        RestoreEggPoint(snap,pic,near);wait=next;
     }
     RestoreEggPoint(Point,eggPoint,Start);Ready=true;
@@ -134,7 +134,18 @@ partial class Hunt {
        throw new OperationCanceledException(reason);
     }
  }
- string ExecuteEggPlan(Target row){
+    internal State LastEggState {get;private set;}
+    internal int LastEggSlot {get;private set;}
+    internal Monster LastEggMon {get;private set;}
+    internal string HatchReceivedEgg(){
+       if(LastEggState==null||LastEggMon==null)return "未找到已领取的目标蛋，请手动孵化。";
+       var st=LastEggState;int sl=LastEggSlot;var mon=LastEggMon;
+       LastEggState=null;LastEggMon=null;
+       LeaveDayCare();
+       return HatchSelected(st,sl,mon);
+    }
+    string ExecuteEggPlan(Target row){
+    LastEggState=null;LastEggMon=null;
     bool firstShiny=ProtectFirst;
     var after=TimeEgg(row);
     if(after==null)return "未命中，已回到领蛋确认并保留原目标。";
@@ -156,13 +167,11 @@ partial class Hunt {
     }
     var actual=after.Party[slot];
     if(!ExactChild(row.P,actual)){
-       if(actual.Shiny)return "已保留闪光蛋，实际结果与目标不同，请核对。"+actual.Detail;
        return "实际结果与所选目标不符，已保留在第 "+(slot+1)+" 位。"+actual.Detail;
     }
+    LastEggState=after;LastEggSlot=slot;LastEggMon=actual;
     string result="已命中并核对"+(firstShiny?"已有闪光蛋":"第 "+(slot+1)+" 位的"+(actual.Shiny?"闪光蛋":"蛋"));
     tell(result+"。"+actual.Detail);
-    if(!HatchAfterPickup)return result+"，请继续游戏并保存。"+actual.Detail;
-    LeaveDayCare();
-    return HatchSelected(after,slot,actual);
+    return result+"，请确认是否立即一键孵化。"+actual.Detail;
  }
 }

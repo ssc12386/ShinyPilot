@@ -125,7 +125,8 @@ partial class Window {
    app.table.Visible=true;
    app.heading.Visible=true;
    app.FitResultTable();
-   ((PredictionTable)app.table).PickingLocked=app.busy;
+   bool stale=!ReadyHere&&!app.busy&&app.table.VirtualListSize>0;
+   ((PredictionTable)app.table).PickingLocked=app.busy||stale;
    bool empty=app.table.VirtualListSize==0;
    if(empty){
     var label=app.emptyResults;
@@ -272,7 +273,6 @@ partial class Window {
     }else{
 #if FOURTH
      Check("自动领蛋",53,446,146,37,app.collectEgg);
-     Check("自动孵化",211,446,158,37,app.hatchEgg);
 #else
      NurseryOptions();
 #endif
@@ -338,7 +338,7 @@ partial class Window {
    if(app.p.Live)ActionBox("游戏窗口",right-87,190,87,35,White,Peek);
 
    string context="";
-   if(!ReadyHere&&!app.busy&&app.table.VirtualListSize>0)context="上次结果 · 仅供核对";
+   if(!ReadyHere&&!app.busy&&app.table.VirtualListSize>0)context="已失效，请重新读取";
    int setup=right-92;
    bool waiting=false;
 #if !FOURTH
@@ -372,7 +372,7 @@ partial class Window {
    }else if(!String.IsNullOrEmpty(Status)){
     bool unsafeState=app.error||ActionNotice30.Problem(Status);
     if(unsafeState||ActionNotice30.Prompt(Status)){
-     Hit("查看完整提示",435,line,right-435,38,RunLog);
+     Hit("查看完整提示",435,line,right-435,38,()=>UnifiedSettings.ShowFriendlyError(app.TopLevelControl,"运行提示",Status));
      OperationLine(Status,435,line,right-435,38,unsafeState?0xb23329:Ink);
     }
    }
@@ -404,12 +404,9 @@ partial class Window {
      TextAt(values,435,h-86,right-647,24,13,Dim);
     }else TextAt(info,435,h-106,right-647,42,13,Ink,true);
    }else TextAt(info,435,h-106,right-647,42,13,Dim);
-   bool opts=Hit("选项",right-204,h-106,66,42,app.Options);
-   Art("SlidersHorizontalmuted",right-201,h-93,16,16);
-   TextAt("选项",right-179,h-106,37,42,13,opts?Ink:Dim);
    string label=RunChosen.Text=="开始刷取"?"刷选中目标":RunChosen.Text;
 #if !FOURTH
-   if(Page==2)label=app.eggCount5>1?"连领 "+app.eggCount5+" 颗":app.hatchEgg5?"领取并孵化":"领取目标蛋";
+   if(Page==2)label=app.eggCount5>1?"连领 "+app.eggCount5+" 颗":"领取目标蛋";
 #endif
    ActionBox(Page==3?"刷选中 ID":label.Length==0?"刷选中目标":label,right-132,h-106,132,39,Dark,
     ()=>{if(RunChosen.Enabled&&RunChosen.Visible)RunChosen.PerformClick();},

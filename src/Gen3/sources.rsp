@@ -1,10 +1,12 @@
-/target:winexe
 /nologo
 /platform:x64
 /optimize+
+/target:winexe
 /codepage:65001
-/r:System.IO.Compression.dll
-/r:System.Windows.Forms.dll
+/define:PILOT_RECOVERABLE
+/r:System.Core.dll
 /r:System.Drawing.dll
+/r:System.Windows.Forms.dll
+/r:System.IO.Compression.dll
 Launcher.cs
 DesktopAssets.cs

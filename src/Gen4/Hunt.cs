@@ -59,17 +59,8 @@ sealed partial class HuntPosition {
   catch(Exception){return null;}
  }
  bool KeepOtherWild(Pilot p,StarterTarget expected,StarterTarget actual){
-  if(WildInterrupted)return true;
-  if(Mode!=Kind.Grass||Game.Code!="CPUJ"||actual==null||actual.Egg||
-     actual.Raw==null||!actual.Shiny)return false;
-  try{CheckResult(expected,actual);return false;}
-  catch(InvalidDataException){
-   OtherWild=actual;Received=null;MeasuredAdvance=-1;Proof=ProofError=StarterRecovery=null;
-   // Take already obtained a fresh, validated raw encounter. With raw set,
-   // STOP only releases the controls. Never UNDO or COMMIT this battle.
-   try{WildManual=p.Call("STOP")=="MANUAL";}catch(Exception){WildManual=false;}
-   return true;
-  }
+  // Unified Spec 4.6: Confirmed non-target shinies roll back & continue hunting the selected target.
+  return false;
  }
  public StaticEncounter Encounter;
  public Area4 Area;
@@ -309,7 +300,7 @@ sealed partial class HuntPosition {
  readonly Dictionary<uint,int> releaseOffsets=new Dictionary<uint,int>();
  public bool StageGift {get{return Mode==Kind.Gift&&Game.Johto&&Game.Jp&&(Map==521||Map==522)&&(Species==483||Species==484||Species==487);}}
  bool RingDialog {get{return Mode==Kind.Gift&&Map==522&&Game.Johto&&Game.Jp;}}
- bool LakeRed {get{return Mode==Kind.Fixed&&Species==130&&Map==88&&Game.Johto&&Game.Jp;}}
+ bool LakeRed {get{return Mode==Kind.Fixed&&Species==130&&Map==88&&Game.Johto;}}
  // Raikou is created first in the Burned Tower. Its four personality/IV
  // draws are followed by one or more route draws before Entei is created.
  // The game's sixteen Johto route indices correspond to map IDs 33..48.

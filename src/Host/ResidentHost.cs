@@ -15,9 +15,10 @@ using System.Collections.Generic;
 
 [assembly:AssemblyTitle("Shiny Pilot · 第三至第七世代")]
 [assembly:AssemblyProduct("Shiny Pilot")]
-[assembly:AssemblyDescription("内部合编候选 · 第三至第七世代")]
-[assembly:AssemblyVersion("1.0.14.36")]
-[assembly:AssemblyFileVersion("1.0.14.36")]
+[assembly:AssemblyDescription("全世代统一原生窗口版 · 第三至第七世代")]
+[assembly:AssemblyVersion("1.0.15.5")]
+[assembly:AssemblyFileVersion("1.0.15.5")]
+[assembly:AssemblyInformationalVersion("1.0.15.5")]
 
 internal sealed partial class ResidentHost : Form {
  internal const string Caption="Shiny Pilot · 第三至第七世代";
@@ -76,15 +77,7 @@ internal sealed partial class ResidentHost : Form {
     AppDomain.CurrentDomain.SetData(ConsoleLease.SixthKey,new Func<IDisposable>(()=>ConsoleLease.Acquire(6)));
     foreach(string n in new[]{"34","345","3456","34567"})Environment.SetEnvironmentVariable("SHINYPILOT_GEN"+n,"1");
     foreach(string n in new[]{Gen34Save.Key,Gen34Save.View,"SHINYPILOT_PICKER","SHINYPILOT_GEN34_SAVE"})Environment.SetEnvironmentVariable(n,null);
-    var library=Path.Combine(Data,"本机游戏库.bin");
-    if(!String.IsNullOrEmpty(QA)){
-       Directory.CreateDirectory(QA);
-       string local=Environment.GetEnvironmentVariable("SHINYPILOT_TEST_LIBRARY");
-       if(!string.IsNullOrEmpty(local)&&File.Exists(local))library=Path.GetFullPath(local);
-    }
-    if(!File.Exists(library))throw new FileNotFoundException("请将「组件」目录和主程序放在同一目录，再重新打开。");
-    Environment.SetEnvironmentVariable("SHINYPILOT_GAME_LIBRARY",library);
-    Trace("configured "+Process.GetCurrentProcess().Id);
+    ConfigureLocal(); Trace("configured "+Process.GetCurrentProcess().Id);
     OpenTaskLibrary();
  }
  internal ResidentHost(int start,string path){
@@ -118,7 +111,7 @@ internal sealed partial class ResidentHost : Form {
        TextRenderer.DrawText(e.Graphics,Failure.Length>0?Failure:"正在准备"+names[initial]+"工作台…",Font,view.ClientRectangle,Color.FromArgb(82,94,113),TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak);
     };
     SaveDrop.Attach(this,RouteSave);
-    FormClosed+=(s,e)=>EndPerformance(); Shown+=(s,e)=>{StartPerformance();Trace("host shown "+Handle);BeginInvoke((Action)(()=>Navigate(initial,startupSave)));
+    FormClosed+=(s,e)=>EndPerformance(); Shown+=(s,e)=>{StartPerformance();Trace("host shown "+Handle);BeginInvoke((Action)(()=>LocalStart(initial,startupSave)));
 #if HAS_STANDBY && SESSION_SETUP && !LOCAL_IMPORT
        if(!LowResource&&initial==3&&String.IsNullOrEmpty(startupSave)&&Environment.ProcessorCount>=4)
            BeginGba(Warm(3),"jp");
@@ -130,7 +123,7 @@ internal sealed partial class ResidentHost : Form {
  }
  internal void RouteSave(string save){
     try{
-       if(String.IsNullOrWhiteSpace(save))return;
+       if(localDialog!=null||readingLocal||String.IsNullOrWhiteSpace(save))return;
        int n=Gen34Save.Generation(save);
        Navigate(n,Path.GetFullPath(save));
     }catch(Exception ex){Report(ex);}
@@ -142,7 +135,7 @@ internal sealed partial class ResidentHost : Form {
  void Report(Exception error){
     Exception x=error.GetBaseException();
     Failure=x.Message;Trace("FAIL "+error);view.Invalidate();
-    if(String.IsNullOrEmpty(QA))MessageBox.Show(this,Failure,"Shiny Pilot",MessageBoxButtons.OK,MessageBoxIcon.Information);
+    if(String.IsNullOrEmpty(QA))UnifiedSettings.ShowFriendlyError(this,"Shiny Pilot 操作提示",Failure,true);
  }
  static Assembly LoadModule(int n,int readers){
     if(n==7)return LoadSeventh();
@@ -280,7 +273,7 @@ internal sealed partial class ResidentHost : Form {
     }
  }
  internal async void Navigate(int n,string save=null){
-    if(n<3||n>7||closing||stoppingFifth!=null||IsDisposed)return;
+    if(localDialog!=null||n<3||n>7||closing||stoppingFifth!=null||IsDisposed)return;
     if(ExitRequested||Disposing)return;
     Module prior=Active;
     if(moving||prior!=null&&prior.Busy){
@@ -314,7 +307,7 @@ internal sealed partial class ResidentHost : Form {
       if(prior!=null)gameChoice[Current]=state[2];
       if(state[1]=="3"&&save!=null)state[1]="1";
       nav=state[0]+":"+state[1]+":"+(gameChoice[n]??"");
-      Module next=reset?null:Page(n);
+      nav=PreferredNavigation(n,nav,save);Module next=reset?null:Page(n);
       if(connect){nav=pendingPlan.Navigation;next=null;}
       bool setup=next==null&&!connect&&!reset&&CanPlan(n,nav,save);
       // Pause before any asynchronous load. Even a first visit to another
@@ -528,7 +521,7 @@ internal sealed partial class ResidentHost : Form {
  void ClosingDesk(object sender,FormClosingEventArgs e){
     Trace("close request moving="+moving+" closing="+closing+" pages="+pages.Count+" reason="+e.CloseReason);
     bool requested=e.CloseReason==CloseReason.UserClosing||e.CloseReason==CloseReason.TaskManagerClosing;
-    if(disposedOnce)return;
+    if(disposedOnce)return;if(localDialog!=null&&localDialog.IsSaving){e.Cancel=true;return;}
     // An X while waiting on a first, empty desktop requires no import,
     // gameplay or save to finish. Still close all previous pages normally.
     bool emptyClose=requested&&moving&&waitingForEmptyDesk&&!ExitRequested&&(Page(3)==null||Page(3).Setup!=null)&&
@@ -614,7 +607,7 @@ internal sealed partial class ResidentHost : Form {
     Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
     try{
        Configure();
-       string file=null;int gen=ReadLast();
+       bool setupRoms=OnLocalArgs(ref args);string file=null;int gen=ReadLast();
        if(args.Length==1){file=Path.GetFullPath(args[0]);gen=Gen34Save.Generation(file);}
        else if(args.Length==2&&args[0]=="--gen"&&Int32.TryParse(args[1],out gen)&&gen>=3&&gen<=7){}
        else if(args.Length!=0)throw new InvalidDataException("请选择一个游戏内存档。");
@@ -626,7 +619,7 @@ internal sealed partial class ResidentHost : Form {
                 var other=FindWindow(null,Caption);
                 if(other==IntPtr.Zero)other=FindWindow(null,EarlierCaption);
                 if(other!=IntPtr.Zero){if(IsIconic(other))ShowWindowAsync(other,9);SetForegroundWindow(other);
-                   if(file!=null&&!SaveDrop.Forward(other,file))MessageBox.Show("请在已打开的工作台里导入存档。",Caption);
+                   if(setupRoms)PostLocal(other);else if(file!=null&&!SaveDrop.Forward(other,file))MessageBox.Show("请在已打开的工作台里导入存档。",Caption);
                    return 0;
                 }
                 Thread.Sleep(100);
@@ -634,7 +627,7 @@ internal sealed partial class ResidentHost : Form {
              return 0;
           }
           QueueInitial(gen,file);
-          try{using(var main=new ResidentHost(gen,file))Application.Run(main);}
+          try{using(var main=new ResidentHost(gen,file)){main.InstallLocal(setupRoms); Application.Run(main);}}
           finally{single.ReleaseMutex();}
        }
        return 0;

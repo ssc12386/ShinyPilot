@@ -12,12 +12,16 @@ sealed class LaunchCache {
     string driverFile;
     const long Max=12*1024*1024;
     [DllImport("opengl32",ExactSpelling=true)]static extern IntPtr glGetString(int name);
-    internal LaunchCache(string root,int version){
+    internal LaunchCache(string root,int version,string gameFile){
         string file="00040000"+DB.TitlesId[version].ToString("X8")+".bin";
         string gl=Path.Combine(root,"Azahar","shaders","opengl");
         session=Path.Combine(gl,"transferable",file);
         compiled=Path.Combine(gl,"precompiled","separable",file);
-        catalog=Path.Combine(DB.Store,"ShaderCache",Path.GetFileName(NativeRuntime.DirectoryPath),file);
+        var input=new FileInfo(gameFile);
+        string stamp=input.FullName+"|"+input.Length+"|"+input.CreationTimeUtc.Ticks+"|"+input.LastWriteTimeUtc.Ticks;
+        string imageKey;
+        using(var sha=new SHA256Cng())imageKey=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(stamp)),0,12).Replace("-","");
+        catalog=Path.Combine(DB.Store,"ShaderCache","Local",imageKey,Path.GetFileName(NativeRuntime.DirectoryPath),file);
     }
     static long Length(string path){
         var f=new FileInfo(path);

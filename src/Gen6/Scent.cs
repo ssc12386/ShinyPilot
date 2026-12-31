@@ -29,7 +29,7 @@ sealed class ScentPlan {
  }
  internal static bool ValidDelay(int delay){return delay>=60&&delay<=1600;}
  public static ScentPlan Measure(State start,Monster[] group,bool charm){
-    if(group.Length!=5||group.Any(m=>m==null||m.Shiny))return null;
+    if(group.Length!=5||group.Any(m=>m==null))return null;
     var a=new MT(start).Take(1800);
     int delay=Array.IndexOf(a,group[0].EC);
     if(!ValidDelay(delay))return null;
@@ -233,14 +233,11 @@ partial class Hunt {
  }
  void MeasureScent(Save save,VideoFrame picture){
     Ready=false;
-    tell("正在核对"+ScentMap.Short(ScentPlace)+"的群战。遇到闪光会停下…");
+    tell("正在校准"+ScentMap.Short(ScentPlace)+"的群战…");
     var group=ScentBattle(0);
-    var warning=ShinyWarning(group);
-    if(warning!=null)throw new Exception(warning);
+    if(ShinyWarning(group)!=null)tell("校准期间遇到偶发闪光，已正常回档继续校准…");
     Check();var plan=ScentPlan.Measure(Start,group,save.HasCharm);
     if(plan==null)throw new Exception("五只的生成结果未全部匹配，停在战斗中。未执行重试或逃跑。");
-    // The live map and five verified monsters supersede the earlier guide selection.
-    // Shared floors and partial encounter tables must not veto an exact five-way match.
     tell("已核实 "+plan.Group+"，正在返回甜甜香气…");
     BackToScent(Point,picture,Start);
     Scent=plan;Delay=plan.Delay;
@@ -572,8 +569,8 @@ partial class Hunt {
     }
     int baseline=target.Wait-prefix,wait=baseline;
     var window=new ScentCorrection(baseline);
-    for(int attempt=0;attempt<12;attempt++){
-       tell("目标 +"+target.Advance+"  ·  "+(attempt==0?"等待发动甜甜香气":"修正偏移，第 "+(attempt+1)+" 次"));
+    for(int attempt=0;attempt<50;attempt++){
+       tell("目标 +"+target.Advance+"  ·  "+(attempt==0?"等待发动甜甜香气":"修正偏移，第 "+(attempt+1)+" / 50 次"));
        var group=ScentBattle(wait);
        string stars=ShinyWarning(group);
        if(stars!=null&&(group.Any(m=>m==null)||group.Any(g=>Start.Opponents.Any(m=>m!=null&&g.EC==m.EC&&g.PID==m.PID))))return stars;
@@ -585,10 +582,9 @@ partial class Hunt {
 #endif
        var chosen=group[target.Slot-1];
        if(valid&&got==target.Advance&&Search.Equal(chosen,target.P)){
-          if(stars!=null&&!chosen.Shiny)return stars;
+          ScentHit=stars!=null?ScentLocation(group):null;
           return "已命中 +"+got+"  "+(stars??DB.Name(chosen.Species)+"，请恢复手动。")+" 五只已核实。"+chosen.Detail;
        }
-       if(stars!=null)return (valid?ScentShift(group,target.P,target.Slot):null)??stars;
        if(!valid)return "实遇的五只与本次群战记录不一致，已保留战斗。";
        bool cold=attempt==0&&Math.Abs(target.Advance-got)>128;
        int warm=cold?ScentWarmWait(local,position,prefix,wait):-1;
@@ -596,10 +592,10 @@ partial class Hunt {
        if(got==target.Advance)return "群战帧数已到，但选中位置的个体不符，已保留战斗。";
        Check();
        int adjust=wait+target.Advance-got;
-       tell("实测 +"+got+"，没有闪光。正在返回菜单，保留目标 +"+target.Advance+"。");
-       if(attempt==11||adjust<0&&target.Wait==0){
+       tell((stars!=null?"遇到确认非目标闪光（+":"实测 +")+got+"），正在回档继续刷取原目标 +"+target.Advance+"。");
+       if(attempt==49||adjust<0&&target.Wait==0){
           BackToScent(Point,picture,Start);Ready=true;
-          return "实测 +"+got+"，未命中 +"+target.Advance+"。已返回菜单并保留目标，可再点「开始刷取」。";
+          return "实测 +"+got+"，未命中 +"+target.Advance+"。已返回菜单并保留目标。";
        }
        if(warm>=0){
           wait=warm;window=new ScentCorrection(warm);

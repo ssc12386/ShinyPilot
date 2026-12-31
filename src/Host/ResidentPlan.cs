@@ -66,7 +66,9 @@ internal sealed partial class ResidentHost {
             throw new InvalidOperationException("游戏版本与所选配置不一致，已停止操作。请核对游戏版本和语言。");
         }
         if(m.Generation!=3){
-            string[] args={start.Page.ToString(),start.Range,start.Shiny?"1":"0",start.Hatch?"1":"0",start.Collect?"1":"0",start.Game.ToString()};
+            string[] args=(m.Generation==4||m.Generation==5)?
+                new[]{start.Page.ToString(),start.Range,start.Shiny?"1":"0",start.Hatch?"1":"0",start.Collect?"1":"0",start.Game.ToString(),start.Chatot?"1":"0"}:
+                new[]{start.Page.ToString(),start.Range,start.Shiny?"1":"0",start.Hatch?"1":"0",start.Collect?"1":"0",start.Game.ToString()};
             if(!Object.Equals(m.Bind("plan",args),true))throw new InvalidOperationException("无法同步搜索条件，请核对任务后重试。");
         }else{
             var begin=clock.ElapsedMilliseconds;
@@ -167,7 +169,7 @@ internal sealed partial class ResidentHost {
         readonly ResidentHost host;
         readonly Module self;
         internal int Gen,Page,Game,Region,Starter;
-        internal bool Shiny=true,Hatch,Collect,Reverse=true,AutoClock=true;
+        internal bool Shiny=true,Hatch,Collect,Chatot,Reverse=true,AutoClock=true;
         internal string Range="300000",Waiting,Error="";
         internal bool Active {get{return host.Active==self&&!host.moving&&!host.ExitRequested;}}
         internal string Navigation{get{return (Region==0?"jp":"us")+":"+Page+":"+Game;}}
@@ -313,6 +315,7 @@ internal sealed partial class ResidentHost {
                 case "shiny":Shiny=!Shiny;Update();break;
                 case "hatch":Hatch=!Hatch;Update();break;
                 case "collect":Collect=!Collect;Update();break;
+                case "chatot":Chatot=!Chatot;Update();break;
                 case "import":Import();break;
                 case "target":Connect(Gen==3&&Page!=1?"guide":key);break;
                 case "eggCount":if(Gen==5&&Page==2)Connect(key);break;

@@ -1731,7 +1731,30 @@ local function openTick()
 end
 
 local manualUntil=nil
+local manualMult,autoMult,paceNext=1,8,0
+local function readMultFile(name,fallback)
+ local f=io.open(root..name,"rb")
+ if not f then return fallback end
+ local v=tonumber(f:read("*l") or "")
+ f:close()
+ if v==0 or v==1 or v==2 or v==4 or v==8 then return v end
+ return fallback
+end
+local function paceSpeed(mult)
+ if mult==1 then return end
+ if mult==2 or mult==4 or mult==8 then
+  local now=os.clock()
+  local step=1.0/(60.0*mult)
+  if paceNext==0 or now>paceNext+0.1 then paceNext=now+step
+  else
+   while os.clock()<paceNext do end
+   paceNext=paceNext+step
+  end
+ end
+end
 local function manualTick()
+ manualMult=readMultFile("manual-speed-mult",manualMult)
+ autoMult=readMultFile("auto-speed-mult",autoMult)
  local f=io.open(root.."manual-speed","rb")
  if f then
   local held=f:read(1)=="1"
@@ -1744,7 +1767,11 @@ local function manualTick()
  end
  if manualUntil and os.clock()>=manualUntil then
   manualUntil=nil
-  setSpeed("normal")
+  setSpeed(manualMult==1 and "normal" or manualMult==0 and "maximum" or "nothrottle")
+ elseif not manualUntil then
+  local want=manualMult==1 and "normal" or manualMult==0 and "maximum" or "nothrottle"
+  if currentSpeed~=want then setSpeed(want) end
+  if manualMult>1 then paceSpeed(manualMult) end
  end
 end
 

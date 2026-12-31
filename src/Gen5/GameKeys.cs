@@ -9,6 +9,21 @@ static class GameKeys {
  internal static readonly string[] Buttons={"Up","Down","Left","Right","A","B","X","Y","L","R","Start","Select"};
  internal static readonly Keys[] Keyboard={Keys.Up,Keys.Down,Keys.Left,Keys.Right,Keys.X,Keys.Z,Keys.S,Keys.A,Keys.Q,Keys.W,Keys.Enter,Keys.RShiftKey};
  internal const Keys Boost=Keys.Space;
+ internal static void SyncFromUnified(){
+  var map=UnifiedSettings.Current.GameKeys;
+  for(int i=0;i<Buttons.Length;i++){
+   string val;
+   if(!map.TryGetValue(Buttons[i],out val)||string.IsNullOrWhiteSpace(val))continue;
+   string norm=val.Trim();
+   if(norm.Equals("RShift",StringComparison.OrdinalIgnoreCase))Keyboard[i]=Keys.RShiftKey;
+   else if(norm.Equals("LShift",StringComparison.OrdinalIgnoreCase))Keyboard[i]=Keys.LShiftKey;
+   else if(norm.Equals("Enter",StringComparison.OrdinalIgnoreCase)||norm.Equals("Return",StringComparison.OrdinalIgnoreCase))Keyboard[i]=Keys.Enter;
+   else{
+    Keys k=UnifiedSettings.ParseHotkey(norm,Keyboard[i]);
+    if(k!=Keys.None)Keyboard[i]=k;
+   }
+  }
+ }
  internal static string Caption(Keys key){
   switch(key){
    case Keys.Up:return "↑";

@@ -5,7 +5,11 @@ enum Way7 { Walk, Ride, Honey, Rod, Bubbles, Static, Gift, Nursery, SOS }
 sealed class Encounter7 {
     public static readonly string[] Names={"走路遇敌","水上骑乘","甜甜蜜","钓鱼 · 普通","钓鱼 · 水花","定点遇敌","领取礼物","寄放屋领蛋","首次闯入 · 胆怯球"};
     public Way7 Way;
-    public int Stride=32,Direction,Tries=60,Low,High=300000,Sync=-1,Species;
+    public int Stride=32,Direction,Tries=50,Low,High=300000,Sync=-1,Species;
+    public double InitialRate=-1;
+    public EggRow7 TargetEgg;
+    public Egg7 NurseryModel;
+    public bool OnlyShiny=true;
     public Site Site;
     public Area Area;
     public Criteria Filter=new Criteria();
@@ -16,13 +20,13 @@ sealed class Encounter7 {
     MainRow lockedRow;
     int lockedSpecies;
     internal void LockStation(int species,MainRow row){
-        if(lockedRow!=null||Way!=Way7.Static||Site==null||Site.Locked||Grove||Berry||
-           Site.Id!=species||row==null||!row.Shiny||row.Index!=Low||Low!=High||
+        if(lockedRow!=null||Way!=Way7.Static||Site==null||Grove||Berry||
+           Site.Id!=species||row==null||(OnlyShiny&&!row.Shiny)||row.Index!=Low||Low!=High||
            row.PIDIndex<Low+62||row.PIDIndex>Low+64||row.IV==null||row.IV.Length!=6)
             throw new InvalidOperationException("所选定点与查询结果不一致，请重新读取并查询。");
         lockedSpecies=species;
         lockedRow=new MainRow{Index=Low,PIDIndex=row.PIDIndex,TID=row.TID,SID=row.SID,
-            PID=row.PID,EC=row.EC,Shiny=true,Nature=row.Nature,Gender=row.Gender,
+            PID=row.PID,EC=row.EC,Shiny=row.Shiny,Nature=row.Nature,Gender=row.Gender,
             Ability=row.Ability,IV=(int[])row.IV.Clone()};
         SelectedOrigin=true;
     }
@@ -91,7 +95,7 @@ sealed class Encounter7 {
             return;
         }
         if(Gift||Way==Way7.Static){
-            if(Site==null||Site.Locked||Site.Starter||Site.Gift!=Gift)throw new InvalidOperationException("当前来源不能用这种方式刷取。");
+            if(Site==null||Site.Starter||Site.Gift!=Gift)throw new InvalidOperationException("当前来源不能用这种方式刷取。");
         }else if(Area==null||Area.Version!=version||Area.Fishing!=Rod||Rod&&((Area.Mode=="bubble")!=(Way==Way7.Bubbles))||
                   Moving&&Area.Surf!=(Way==Way7.Ride)||Species!=0&&!Area.Slots.Contains(Species))
             throw new InvalidOperationException("请核对游戏版本、遇敌方式、地点及目标种类。");
@@ -133,7 +137,7 @@ sealed class Encounter7 {
         if(pid>=0&&(pid<=ec||pid>=pool.Length))return -1;
         for(int extra=0;extra<=(Area==null?0:1);extra++){
             int id;var r=Forecast(pool,ec,out id,extra);
-            if(r==null||!r.Shiny||r.Index<Low||r.Index>High||(Species!=0&&Species!=id))continue;
+            if(r==null||(OnlyShiny&&!r.Shiny)||r.Index<Low||r.Index>High||(Species!=0&&Species!=id))continue;
             if(lockedRow!=null&&!SameSelection(id,r))continue;
             if(pid>=0){
                 uint expected=(uint)pool[pid];
@@ -228,11 +232,15 @@ sealed class Encounter7 {
         GiftReturned=AwaitingParty=Verified=Accepted=false;Actual=null;Result="";WaterAdvice=null;
         engine.WatchBattle=false;
         var h=new FieldHunt7(engine,stop,log,Trigger){
-            MaxTrials=Tries,Stride=Stride,Vertical=Direction>=2,Reverse=(Direction&1)!=0,RetryRead=1100,
-            MinOffset=Low,MaxDraws=DrawLimit,AllowEmpty=Moving,Inspect=Inspect,Checkpoint=Checkpoint
+            MaxTrials=Math.Min(50,Tries),Stride=Stride,Vertical=Direction>=2,Reverse=(Direction&1)!=0,RetryRead=1100,
+            MinOffset=Low,MaxDraws=DrawLimit,AllowEmpty=Moving,Inspect=Inspect,Checkpoint=Checkpoint,OnlyShiny=OnlyShiny,
+            InitialRate=InitialRate>0?InitialRate:0
         };
         h.MaxTrials=h.Budget7(h.MaxTrials);
-        if(h.MaxTrials<Tries)log("低占用模式   单个模拟器运行，本次最多试遇 "+h.MaxTrials+" 次。");
+        h.TargetMatch=tr=>tr!=null&&tr.Monster!=null&&tr.Fresh&&tr.Matched&&
+            (!OnlyShiny||tr.Monster.Shiny)&&InRange(tr.Monster,tr.EC,tr.PID)&&SpeciesOk(tr.Monster)&&
+            Filter.Pass(tr.Monster.IV,tr.Monster.Nature,tr.Monster.Gender,tr.Monster.Ability+1)&&
+            (!SingleStation||ConfirmStation(tr,tr.Monster));
         h.FocusedRod=Rod&&(Species!=0||Low==High);
         if(Gift)h.UseGift(Site.Id,Site.Partner);
         else if(Site!=null && !Grove)h.ExpectedSpecies=Site.Id;
@@ -256,8 +264,13 @@ sealed class Encounter7 {
             // A much lower encounter rate on Lapras. In confirmed water
             // trials the check immediately before the slot was always 0.
             h.WalkPriority=0;
+            h.WalkSecondaryMax=0;
             h.MoveBudget=Math.Max(200,Stride*3);
             if(Stride<20)h.Brake=24;
+        }else if(Way==Way7.Walk||Grove){
+            h.WalkPriority=8;
+            h.WalkSecondaryMax=15;
+            h.SelectedWalkRow=SelectedOrigin&&Low==High;
         }
         h.Release();
         var point=engine.Core.Snapshot();
@@ -267,6 +280,14 @@ sealed class Encounter7 {
             throw new InvalidOperationException("无法核实训练家或队伍，请进入对应进度后再试。");
         Prepare(p);
         if(Nursery){
+            if(TargetEgg!=null&&NurseryModel!=null){
+                Actual=FieldHunt7.RunNurseryRoute(engine,NurseryModel,TargetEgg,Filter,OnlyShiny,stop,log,imported);
+                Verified=Actual!=null&&Actual.Monster!=null&&Actual.Fresh&&Actual.Matched;
+                Accepted=Verified;
+                Result=Verified?("已正式领到并核实目标蛋："+Brief(Actual.Monster)):
+                    (Actual!=null&&Actual.Monster!=null?("已领到蛋但校验未通过："+Brief(Actual.Monster)):"未领到目标蛋，已暂停。");
+                return;
+            }
             if(!FieldHunt7.EggPrompt(h.Frame))throw new InvalidOperationException("请停在寄放屋第一次领蛋选择框，并将光标放在「是」。");
             h.UseEgg(p,Filter);
             log(DB.Name(h.Egg.Species)+"的蛋   消耗 "+h.Egg.Used+"   "+(h.Egg.PidKnown?"蛋种子已锁定闪光":"主随机数决定 PID"));
@@ -283,7 +304,8 @@ sealed class Encounter7 {
             throw new InvalidOperationException("已在战斗中，请先检查对手。");
         if(Berry&&!FieldHunt7.GiftPrompt(h.Frame))throw new InvalidOperationException("请停在树果堆有宝可梦跳出来的黑框红箭头处。");
         if(GroveHoney&&!FieldHunt7.FieldMenu(h.Frame))throw new InvalidOperationException("请在波尼树林草丛里打开 X 菜单第一页。");
-        if(Way==Way7.Static&&!Berry&&!GroveHoney&&!FieldHunt7.OnMap(h.Frame))throw new InvalidOperationException("尚未识别到可控制的地图画面。");
+        if(Way==Way7.Static&&!Berry&&!GroveHoney&&!FieldHunt7.OnMap(h.Frame))
+            throw new InvalidOperationException("尚未识别到可控制的地图画面（"+FieldHunt7.DescribeMapCheck(h.Frame)+"）。");
         if(Rod&&!FieldHunt7.Spot(h.Frame))throw new InvalidOperationException("请面对钓点，等黄色 A 标记出现再开始。");
         if(Gift&&!FieldHunt7.GiftPrompt(h.Frame))throw new InvalidOperationException("请先在领取黑框等到红色箭头出现。");
         if(!Nursery)h.EventAt=SelectedEvent;
@@ -319,7 +341,7 @@ sealed class Encounter7 {
         }
         Verified=true;Player=live;
         bool inRange=InRange(m2,t.EC,t.PID);
-        Accepted=m2.Shiny&&inRange&&SpeciesOk(m2)&&Filter.Pass(m2.IV,m2.Nature,m2.Gender,m2.Ability+1);
+        Accepted=(!OnlyShiny||m2.Shiny)&&inRange&&SpeciesOk(m2)&&Filter.Pass(m2.IV,m2.Nature,m2.Gender,m2.Ability+1);
         if(SingleStation)Accepted=Accepted&&ConfirmStation(t,m2);
         log("现场复核   "+Brief(m2)+"   "+m2.IvText);
         // A normal, twice-checked gift can otherwise leave the player
@@ -363,17 +385,17 @@ sealed class Encounter7 {
             throw new InvalidOperationException("队伍、训练家或领取状态已变化，请重新读取。");
         Prepare(player);
         if(stop())throw new OperationCanceledException();
-        q.Only=true;
+        q.Only=OnlyShiny;
         if(choice!=null)q.Low=q.High=Low;
         q.Run(stop);
         var goal=q.Hits.FirstOrDefault();
-        if(goal==null)throw new InvalidOperationException("范围内没有可对齐的闪光伙伴，未按 A。请扩大范围或放宽筛选。");
-        if(choice!=null&&(choice.Main==null||!choice.Shiny||choice.Id!=Site.Id||choice.Frame!=Low||
+        if(goal==null)throw new InvalidOperationException("范围内没有可对齐的目标伙伴，未按 A。请扩大范围或放宽筛选。");
+        if(choice!=null&&(choice.Main==null||(OnlyShiny&&!choice.Shiny)||choice.Id!=Site.Id||choice.Frame!=Low||
            choice.Frame!=High||choice.EC!=goal.EC||choice.PID!=goal.PID||choice.Main.PIDIndex!=goal.Main.PIDIndex||
            !choice.Main.IV.SequenceEqual(goal.Main.IV)||choice.Main.Nature!=goal.Main.Nature||
            choice.Main.Ability!=goal.Main.Ability||choice.Main.Gender!=goal.Main.Gender))
             throw new InvalidOperationException("所选目标已变化，未按 A。请重新读取并选择。");
-        var pilot=new Pilot7(e,stop,log){Inspect=Inspect,Limit=Tries};
+        var pilot=new Pilot7(e,stop,log){Inspect=Inspect,Limit=Math.Min(50,Tries)};
         Result=pilot.Starter(q,goal,choice==null);
         var t=Actual=pilot.Reported;
         if(t==null||t.Monster==null)return;
@@ -386,10 +408,10 @@ sealed class Encounter7 {
             Result="已保留初始伙伴，第二次读取未完成。请手动核对。";return;
         }
         Verified=true;Player=live;AwaitingParty=live.Count==0;
-        Accepted=confirm.Shiny&&SpeciesOk(confirm)&&InRange(confirm,t.EC,t.PID)&&
+        Accepted=(!OnlyShiny||confirm.Shiny)&&SpeciesOk(confirm)&&InRange(confirm,t.EC,t.PID)&&
             Filter.Pass(confirm.IV,confirm.Nature,confirm.Gender,confirm.Ability+1)&&
             (choice==null||ShinyPilot.Gen7.LiveRows7.Reading.Compare(t,choice,this)==7);
-        Result=(Accepted?"命中并复核":confirm.Shiny?"已保护其他闪光":"未命中，已暂停")+
+        Result=(Accepted?"命中并复核":"未命中，已暂停")+
             "   "+Brief(confirm)+"。请手动完成后续对话，确认入队后在游戏内保存。";
     }
 #endif

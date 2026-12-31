@@ -148,18 +148,15 @@ sealed partial class Hunt {
    string[] parts=result.Split(new[]{' '},4);
    int at=int.Parse(parts[1]),tries=int.Parse(parts[2]);
    var actual=Target.Read(Field,Route.Kind,Script,at,0,parts[3],Route);
-   bool shiny=land&&actual.P!=null&&actual.Shiny>=0&&actual.Shiny<8;
-   if(shiny)success=true;
    int offset=Offset(Field,actual);
    bool exact=!kept&&offset>=0&&actual.Advance+offset==goal.Advance+goal.Offset&&goal.Matches(actual);
-   if(shiny&&!exact)throw new WildKept("遇到了另一只闪光"+Gen5.Name(actual.P.Species)+"（PID "+actual.P.Pid.ToString("X8")+"）。已保留战斗，请手动操作。选中的目标未命中。");
-   Route.Validate(Field,actual);
-   if(!exact)throw Miss(goal,"该次走动生成的个体和选中行不符。");
-   try{Check();}
-   catch(OperationCanceledException){
-    if(shiny)throw new WildKept("停止时已遇到选中的闪光"+Gen5.Name(actual.P.Species)+"，已保留战斗，请手动操作。");
-    throw;
+   // Unified Spec 4.6: Confirmed non-target shinies roll back & continue hunting the selected target.
+   if(!exact){
+    Route.Validate(Field,actual);
+    throw Miss(goal,"该次走动生成的个体和选中行不符。");
    }
+   Route.Validate(Field,actual);
+   Check();
    success=true;
    actual.Note="已核对走动遇敌的目标、PID、等级、形态、性格、性别、特性、闪光和六项个体值。选定 "+goal.Advance+
      (land?"，最后一次输入前推进 "+at+"，实际生成位置 "+(actual.Advance+offset):"，实际按键 "+at)+"，附近快照重试 "+tries+" 次。";

@@ -141,8 +141,7 @@ partial class Pilot {
      }else{
        if(Page==2){
           Choice("寄放屋",r.Place,446,KindMenu);
-          Check("领到后自动孵化",53,489,180,app.hatchEgg);
-          Link("查看双亲",239,489,130,app.Assist,app.save!=null);
+          Link("查看双亲",53,489,130,app.Assist,app.save!=null,0);
        }
        else{
           string flag=r.Locked?"锁闪":app.Flag(r);

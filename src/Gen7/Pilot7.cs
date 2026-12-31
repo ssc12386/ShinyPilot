@@ -151,7 +151,8 @@ sealed class Pilot7 {
    index=Grant(rng,q.Plan,goal.Id,0,out m);
    delay=index;
    progress("试领   +"+index+"    PID "+m.PID.ToString("X8"));
-   if(m.Shiny||index==goal.Frame)return Report(m,index,goal);
+   if(index==goal.Frame&&Same(m,goal.Main))return Report(m,index,goal);
+   if(m.Shiny)progress("试领遇到非目标闪光，已回档继续刷取所选目标…");
    restore();
    }
    // Keep a near checkpoint. If an NPC skips the chosen input, measure the
@@ -212,8 +213,8 @@ sealed class Pilot7 {
        }
        progress("已核对按键点 +"+pos+"，正在领取并核对个体…");
        index=Grant(rng,q.Plan,candidate.Id,pos,out m);
-       if(m.Shiny||index==target)return Report(m,index,candidate);
-       restore();progress("本次实际 +"+index+"，未命中，已回到读取点。");continue;
+       if(index==target&&Same(m,candidate.Main))return Report(m,index,candidate);
+       restore();progress((m.Shiny?"本次为非目标闪光（+":"本次实际 +")+index+"），未命中目标，已回到读取点。");continue;
      }
      if(target-origin>100){
        origin=Advance(rng,target-82,true,origin);start=e.Core.Snapshot();
@@ -232,7 +233,8 @@ sealed class Pilot7 {
        int actual=Advance(rng,requested,true,origin);
        index=Grant(rng,q.Plan,goal.Id,actual,out m);
        progress("实际 +"+index+"    PID "+m.PID.ToString("X8")+"    偏差 "+(index-target));
-       if(m.Shiny||index==target)return Report(m,index,candidate);
+       if(index==target&&Same(m,candidate.Main))return Report(m,index,candidate);
+       if(m.Shiny)progress("遇到非目标闪光，已回档继续刷取所选目标…");
        restore();
        int adjust=actual+target-index;
        if(adjust<origin||adjust>target)break;

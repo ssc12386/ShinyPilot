@@ -356,6 +356,78 @@ def _pilot_accelerate_jp(home,region):
         return (_pilot_us_files if region == 'us' else _pilot_jp_files)(scan,gui,root)
     game_files.discover=once
 
+"""The Lite edition has two UI threads but a single in-process catalogue."""
+
+def _pilot_local_keys(surface):
+    # A Tk child owns keyboard focus, so the WinForms parent's command key
+    # handler does not see Ctrl+Shift+R. Send the same app-local command.
+    ancestor=api('GetAncestor',W.HWND,W.HWND,W.UINT)
+    post=api('PostMessageW',W.BOOL,W.HWND,W.UINT,W.WPARAM,W.LPARAM)
+    pid_for=api('GetWindowThreadProcessId',W.DWORD,W.HWND,C.POINTER(W.DWORD))
+    def manage(event=None):
+        if surface.shown and is_window(parent):
+            host=ancestor(parent,2)
+            pid=W.DWORD()
+            if host and pid_for(host,C.byref(pid)) and pid.value==os.getpid():
+                post(host,0x8000+0x0576,0,0)
+        return 'break'
+    surface.root.bind('<Control-Shift-KeyPress-R>',manage,add='+')
+
+    # The controller initially discovers all physical working copies. Keep
+    # retired copies for their saves, but resolve games against the active
+    # selection. Python's os.environ is a snapshot, so read the process-local
+    # marker directly. It contains only the selected four-letter game codes.
+    kernel=C.WinDLL('kernel32',use_last_error=True)
+    get_env=kernel.GetEnvironmentVariableW
+    get_env.argtypes=W.LPCWSTR,W.LPWSTR,W.DWORD
+    get_env.restype=W.DWORD
+    codes=C.create_unicode_buffer(80)
+    flow=surface.flow
+    ids=flow.ids
+    validated=set(flow.library)
+    current=None
+    def sync(*_):
+        nonlocal current
+        size=get_env('SHINYPILOT_LOCAL_GBA',codes,len(codes))
+        if not 0<size<len(codes) or current==codes.value:
+            return
+        current=codes.value
+        chosen=set(current.split('|'))
+        installed=set()
+        for label,(_,code,path,_) in flow.gui.GAMES.items():
+            if code not in chosen or not os.path.isfile(path):
+                continue
+            if label not in validated:
+                try:
+                    from game_files import import_rom
+                    if import_rom(flow.gui,path)!=label:
+                        continue
+                except (OSError,ValueError):
+                    continue
+                validated.add(label)
+            installed.add(label)
+        flow.library.clear()
+        flow.library.update(installed)
+        if hasattr(ids,'kbd'):
+            ids.refresh_rom()
+    old_rom=flow.rom
+    old_save=flow.save_game_label
+    old_id=ids.bundled_rom
+    def rom(page):
+        sync()
+        return old_rom(page)
+    def save_label(page,path):
+        sync()
+        return old_save(page,path)
+    def id_rom():
+        sync()
+        return old_id() if ids.game.get() in flow.library else None
+    flow.rom=rom
+    flow.save_game_label=save_label
+    ids.bundled_rom=id_rom
+    surface.root.bind('<FocusIn>',sync,add='+')
+    sync()
+
 # Embedded only in the unified desktop, before class Surface. All tkinter
 # access and all original commands remain on the interpreter's own STA.
 import json as _wb3json
@@ -715,9 +787,12 @@ class ThirdBall:
             item=self._num(data[4*i:4*i+2])
             if item==0: continue
             amount=self._num(data[4*i+2:4*i+4])^key
-            if item not in self.types or item in result or not 1<=amount<=999:
+            if item not in self.types or not 1<=amount<=999:
                 raise ValueError('无法确认背包球种和数量，未继续投球。')
-            result[item]=(i,amount)
+            if item in result:
+                result[item]=(result[item][0],result[item][1]+amount)
+            else:
+                result[item]=(i,amount)
         return result
 
     def _position(self):
@@ -892,26 +967,31 @@ class ThirdBall:
         original=self._inventory()
         if self.kind not in original:
             raise ValueError('背包中没有'+self.name+'，没有改用其他球。')
-        if self.kind==1 and (not self.job.master or self.job.limit!=1):
-            raise ValueError('大师球须单次确认。')
+        # Unified Spec 6.2: Immutable pre-throw base savestate. Every confirmed breakout
+        # restores this exact savestate and shifts +1, +2, +3... emulated frames from it.
+        self.c.call('MSAVE','thirdCatchBase',timeout=3)
+        attempt=0
         while True:
             self.job.check()
+            self.job.progress='正在一键捕捉（'+self.name+'）…'
+            if attempt>0:
+                self.c.call('MLOAD','thirdCatchBase',timeout=3)
+                self._guard()
+                if self._state()!=cursor or self._inventory()!=original:
+                    raise ValueError('回档后未能确认投球前状态一致，已暂停。')
+                self._wait(attempt)
+                self._guard()
+            self.job.count=0
             after=self._one(cursor,original)
             self.job.check()
-            if self.job.count>=self.job.limit:
-                reason='本次投球已完成。' if self.job.limit==1 else '已达到本次投球上限。'
-                break
-            if self.kind not in after:
-                reason=self.name+'已用完，没有改用其他球。'
-                break
             reason=self._next(after)
-            if reason:break
-            self._guard()
-            cursor=self._state()
-            original=self._inventory()
-            if original!=after:raise ValueError('背包已经改变，停止续投。')
+            if reason:
+                break
+            # Confirmed breakout (returned to battle command menu with same foe):
+            # increment offset from the SAME base savestate and retry.
+            attempt+=1
         self._guard()
-        return self.job.detail()+reason+'捕捉结果请看游戏画面。'
+        return '一键捕捉成功！净消耗 1 颗'+self.name+'。'+reason+'请手动确认并保存进度。'
 
 
 class ThirdBorrow:
@@ -1000,8 +1080,7 @@ class ThirdCatch:
             buttons.append(dict(key=key,label=label,box=[x,top,size,height],
                                 color=color,enabled=bool(enabled)))
         add('ballKind',ThirdBall.types[self.kind]+'  ▾',position,w,0xffffff,active)
-        label='续投 · 最多5球' if self.repeat else '一键捕捉 · 1 球'
-        if self.pending:label='正在投球…'
+        label='正在捕捉…' if self.pending else '一键捕捉'
         add('oneClickCatch',label,right-z,z,0xffcf42,active and panel.ready())
 
     def _available(self,owner,panel,version=None):
@@ -1031,15 +1110,6 @@ class ThirdCatch:
         for k,label in ThirdBall.types.items():
             menu.add_radiobutton(label=label,variable=self.choice,value=k,
                                  command=lambda k=k:selected(k))
-        def toggle():
-            if h.desk.menu is menu and self.kind!=1 and self._available(owner,panel,version):
-                self.repeat=None if self.repeat else h._context
-                h._rev+=1
-                h.report()
-        self.again=tk.IntVar(h.root,value=int(bool(self.repeat)))
-        menu.add_separator()
-        menu.add_checkbutton(label='挣脱后续投（本次最多 5 球）',variable=self.again,
-                             state='disabled' if self.kind==1 else 'normal',command=toggle)
         menu.update_idletasks()
         if h.desk.menu is not menu or not self._available(owner,panel,version):return
         x,y=self.anchor
@@ -1097,21 +1167,8 @@ class ThirdCatch:
             record=Path(ui.SESSION).read_bytes()
         except (OSError,ValueError):
             return f.warn('游戏窗口已变化，请重新读取当前位置。')
-        if kind==1:
-            version=h._version()
-            self.pending=True
-            try:
-                confirmed=messagebox.askyesno('确认使用大师球','本次将消耗一个大师球。确定投出吗？',
-                                               parent=h.root,default='no')
-            finally:
-                self.pending=False
-            if (not confirmed or not self._available(owner,panel,version) or
-                    self.kind!=kind or not panel.ready() or f.rom(owner)!=rom):
-                return
-            self.kind=4  # one deliberate Master Ball selection only
-        limit=5 if kind!=1 and self.repeat and self.repeat==h._context else 1
         self.repeat=None
-        job=self.job=ThirdBallJob(limit,master=kind==1)
+        job=self.job=ThirdBallJob(1,master=kind==1)
         reply=queue.Queue()
         def work():
             try:reply.put(self._work(code,rom,kind,record,job))
@@ -2934,10 +2991,7 @@ class SharedThird:
                 bg.create_rectangle(scale(447)-dx,scale(359)-dy,scale(width-63)-dx,scale(362)-dy,fill=line,outline='')
                 bg.create_rectangle(scale(447)-dx,scale(359)-dy,scale(447+(width-510)*percent)-dx,
                                     scale(362)-dy,fill='#ffbc19',outline='')
-            label(435,380,120,37,'运行日志',15,ink,True)
-            self._id_log.place(x=scale(435)-dx,y=scale(422)-dy,width=scale(width-51)-scale(435),
-                               height=max(32,scale(height-164)-scale(422)),bordermode='ignore')
-            owner.out.view.configure(font=font(max(10,scale(13))),bg='white',fg=ink,highlightbackground=line,padx=scale(8),pady=scale(6))
+            self._id_log.place_forget()
             label(435,height-155,88,38,'运行状态',13,muted)
             bg.create_line(scale(435)-dx,scale(height-112)-dy,scale(width-51)-dx,scale(height-112)-dy,fill=line)
             label(435,height-106,width-735,39,'独立新游戏',13,muted)
@@ -2977,6 +3031,8 @@ class SharedThird:
             field = dict(key=key, box=box, text=str(var.get()), enabled=self._available(widget), max=maximum)
             inputs.append(field)
         for key, widget in self._buttons(owner, panel).items():
+            if key in ('options', 'log', 'runlog'):
+                continue
             box = self._box(widget)
             if box is not None:
                 buttons.append(self._button(key,widget,box))
@@ -3382,6 +3438,7 @@ class Surface:
                 self.shared._edit(owner, False, ['range', upper])
                 self.shared._edit(owner, False, ['shiny', only])
         self.report()
+        _pilot_local_keys(self)
         send(1, self.prev)
         self.root.after(1, self.tick)
     def attach(self):

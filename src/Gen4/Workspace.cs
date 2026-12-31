@@ -404,7 +404,6 @@ partial class Window {
   void EggPanel(){
 #if FOURTH
    Check("按个体值范围自动领蛋",53,301,305,40,app.collectEgg);
-   Check("自动孵化",53,347,305,40,app.hatchEgg);
 #else
    Box(53,303,316,87,Paper,8);
    TextAt("3 号道路 · 培育屋",69,312,284,28,15,Ink,true);
@@ -446,10 +445,8 @@ partial class Window {
    TextAt(action,btn+58,y,bw-62,45,15,Ink,true);
    if(canReplace)Link("更换存档",cx-64,y+48,128,32,Import,1);
    Box(439,bottom,w-494,1,Edge);
-   bool logs=Hit("运行日志",438,bottom+8,110,45,RunLog);
-   TextAt(">_",440,bottom,26,61,14,logs?Ink:Dim);TextAt("运行日志",466,bottom,98,61,13,logs?Ink:Dim);
    string msg=notice!=""?notice:missing?"等待选择游戏文件":Pair?"等待选择版本":id?"等待打开新游戏":loaded?"等待打开游戏":"等待导入存档";
-   TextAt(msg,551,bottom,w-606,61,13,Dim,false,2);
+   TextAt(msg,440,bottom,w-495,61,13,Dim,false,2);
   }
 
 #if GEN345 && !SIX_DESK
@@ -462,7 +459,7 @@ partial class Window {
   bool CanThrowHere(){
    if(confirmingBall||!CaptureInMain||Page!=0||IsDisposed||!Visible||app.suiteAway||app.busy||
       !app.Enabled||app.confirmingClose||app.sessionSaving||!app.p.Live||app.p.Held||
-      app.ballCodes==null||app.ballChoice==null||app.ballChoice.IsDisposed||
+      !app.catchInBattle||app.ballCodes==null||app.ballCodes.Length==0||app.ballChoice==null||app.ballChoice.IsDisposed||
       app.continueBalls==null||app.continueBalls.IsDisposed||
       app.ballChoice.Items.Count!=app.ballCodes.Length)return false;
 #if FOURTH
@@ -477,12 +474,6 @@ partial class Window {
    if(!current())return;
    var balls=app.ballChoice;
    var m=Menu();
-   Add(m.Items,"挣脱后续投",()=>{
-    if(!current())return;
-    InvalidateCatch();
-    app.continueBalls.Checked=!app.continueBalls.Checked;Invalidate();
-   },app.continueBalls.Checked);
-   m.Items.Add(new ToolStripSeparator());
    for(int i=0;i<app.ballCodes.Length;i++){
     int index=i;
     Add(m.Items,balls.GetItemText(balls.Items[i]),()=>{
@@ -495,6 +486,7 @@ partial class Window {
   }
   void CatchFooter(int cy){
    if(!CaptureInMain||Page!=0)return;
+   app.RefreshLiveBalls();
    int right=ClientSize.Width-147,gap=Math.Max(6,X(10)),button=Math.Max(112,X(137)),pick=Math.Max(96,X(122));
    int top=X(cy)-16;
    bool active=CanThrowHere();
@@ -502,25 +494,13 @@ partial class Window {
    var child=pilot.Ds;
    var codes=app.ballCodes;
    int epoch=catchEpoch,selected=active?app.ballChoice.SelectedIndex:-1;
-   bool again=app.continueBalls!=null&&app.continueBalls.Checked;
    Func<bool> current=()=>active&&epoch==catchEpoch&&pilot==app.p&&child==pilot.Ds&&
-    codes==app.ballCodes&&CanThrowHere()&&selected==app.ballChoice.SelectedIndex&&again==app.continueBalls.Checked;
+    codes==app.ballCodes&&CanThrowHere()&&selected==app.ballChoice.SelectedIndex;
    string name=active?app.ballChoice.GetItemText(app.ballChoice.SelectedItem):"选择球种";
    SharedCommand("ballKind",name,new Rectangle(right-button-gap-pick,top,pick,33),White,()=>CatchMenu(current),active,"dropdown");
-   SharedCommand("oneClickCatch",again?"一键捕捉 · 续投":"一键捕捉",
+   SharedCommand("oneClickCatch","一键捕捉",
       new Rectangle(right-button,top,button,33),Gold,()=>{
        if(!current())return;
-       if(codes[selected]==1){
-        DialogResult answer;
-        confirmingBall=true;
-        try{
-         answer=MessageBox.Show(app.TopLevelControl??app,"确认在本次捕捉中使用大师球吗？",
-           "确认使用大师球",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2);
-        }finally{confirmingBall=false;}
-        if(answer!=DialogResult.Yes||!current()){
-         InvalidateCatch();if(!IsDisposed)Invalidate();return;
-        }
-       }
        InvalidateCatch();app.StartCatch();
       },active,"button");
   }
@@ -733,7 +713,6 @@ partial class Window {
 #endif
    Add(m.Items,"调节时间",app.AdjustClock);
    Add(m.Items,"键位对照",KeysGuide);Add(m.Items,"按键设置",app.KeySettings);
-   Add(m.Items,"选项",app.Options);
 #if !FOURTH
    if(!Live)Add(m.Items,"选择本地游戏文件…",()=>app.PickGame(null));
 #endif
@@ -757,7 +736,7 @@ partial class Window {
 #endif
    }
    Add(m.Items,"历史记录",app.History);
-   Add(m.Items,"运行日志",RunLog);Pop(m);
+   Pop(m);
   }
   void RunLog(){
    using(var d=new Form{Text="运行日志  ·  "+Version,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(630,410),MinimizeBox=false,ShowInTaskbar=false,BackColor=Color.White,Padding=new Padding(20)}){

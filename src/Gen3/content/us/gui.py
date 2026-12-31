@@ -392,7 +392,7 @@ def footer_bar(page, owner, app):
     owner.b_stop = flat_button(f, L("■  停止", "■  Stop"), owner.stop)
     owner.b_stop.pack(side="right", padx=10)
     owner.b_stop.config(state="disabled")
-    flat_button(f, L("⚙  选项", "⚙  Options"), app.options).pack(side="right")
+    # Unified Spec 2.2: Remove legacy '选项' button next to '刷选中目标'.
     from wait_progress import WaitProgress
     owner.wait_progress = WaitProgress(owner.status, L, FONT, BLUE, NAVY_DK, MUTED, BG, LINE)
 
@@ -565,11 +565,10 @@ def target_table(owner, right, cols, intro, display=None):
         owner.b_refresh = flat_button(p.head, L("刷新目标", "Refresh targets"), lambda: owner.start("capture"))
         owner.b_refresh.config(padx=14, pady=4, font=(FONT, 10, "bold"))
         owner.b_refresh.pack(side="right")
-    logbox = tk.Frame(p.body, bg=PANEL, highlightbackground=LINE, highlightthickness=1)
-    logbox.pack(side="bottom", fill="x", pady=(12, 0))
-    toggle = tk.Label(logbox, text=L("+  运行日志", "+  Run log"), bg=PANEL, fg=NAVY_DK, font=(FONT, 11, "bold"),
-                      cursor="hand2", anchor="w", padx=12, pady=8)
-    toggle.pack(fill="x")
+    logbox = tk.Frame(p.body, bg=PANEL, highlightbackground=LINE, highlightthickness=0)
+    # Unified Spec 2.3: Never display '运行日志' panel or toggle in UI (keep hidden Text sink for file logs).
+    toggle = tk.Label(logbox, text="", bg=PANEL, fg=NAVY_DK, font=(FONT, 11, "bold"),
+                      anchor="w", padx=0, pady=0)
     logf = tk.Frame(logbox, bg=PANEL, padx=8)
     from run_feedback import RunLog
     owner.out = RunLog(owner, log_text(logf, 9))

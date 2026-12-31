@@ -18,3 +18,8 @@ main
 *.log
 *.key
 .env
+
+/external/
+*.cst
+*.srm
+*.pyc

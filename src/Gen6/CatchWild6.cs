@@ -247,10 +247,10 @@ partial class Hunt {
     }
     return true;
  }
- string Receipt6(Save save,ThrowSite6 before,int ballId){
+ int ReceiptStatus6(Save save,ThrowSite6 before,int ballId,out string message){
     int lang=before.state.Player.Language;
     bool caught=false,returned=false;
-    for(int tick=0;tick<1560;tick+=24){
+    for(int tick=0;tick<1680;tick+=24){
        Run(24);
        if(tick<216)continue;
        if(Gotcha6(game.Frame,lang)){caught=true;break;}
@@ -262,14 +262,23 @@ partial class Hunt {
     var pocket=Pocket6(raw,State.RngOffset(raw)+BallOffset6(Version));
     Check();
     string name=WildBallName6(ballId);
-    foreach(int id in throwOrder6)if(pocket.qty[id]!=before.pocket.qty[id]-(id==ballId?1:0))
-       return "已暂停，未能核实"+name+"的消耗。请查看当前画面。";
+    foreach(int id in throwOrder6)if(pocket.qty[id]!=before.pocket.qty[id]-(id==ballId?1:0)){
+       message="已暂停，未能核实"+name+"的消耗。请查看当前画面。";
+       return -1;
+    }
     pocket.qty.CopyTo(cachedStock6,0);stockFrame6=game.Ticks;
     string ball=name+"剩余 "+pocket.qty[ballId]+" 个。";
     Monster foe=before.state.Foe;
-    if((caught&&SameRecord(state.Foe,foe))||state.Party.Any(m=>SameRecord(m,foe)))return "已捕获"+DB.Name(foe.Species)+"。"+ball;
-    if(returned&&SameRecord(state.Foe,foe))return "没有抓到"+DB.Name(foe.Species)+"，已回到战斗菜单。"+ball;
-    return "已投出"+name+"，请在游戏中确认结果。"+ball;
+    if((caught&&SameRecord(state.Foe,foe))||state.Party.Any(m=>SameRecord(m,foe))){
+       message="已捕获"+DB.Name(foe.Species)+"。"+ball;
+       return 1;
+    }
+    if(returned&&SameRecord(state.Foe,foe)){
+       message="没有抓到"+DB.Name(foe.Species)+"，已回到战斗菜单。"+ball;
+       return 0;
+    }
+    message="已投出"+name+"，请在游戏中确认结果。"+ball;
+    return -1;
  }
  internal string CatchWild6(int ballId,Save save){
     Check();
@@ -285,32 +294,63 @@ partial class Hunt {
     int slot=bag.order.IndexOf(ballId);
     if(slot<0)throw new Exception("背包里没有"+name+"，未投球。");
     WildCatchKey6=null;stockFrame6=-1;
-    tell("正在核对"+name+"和野生对手…");
-    Check();
-    if(!WildMenu6(game.Frame))throw new Exception("已离开野生战斗菜单，未投球。");
-    WildTouch6(77,456,92);
+    // Immutable pre-throw base savestate: every breakout restores THIS exact state
+    // and shifts +1, +2, +3... emulated frames from this same baseline.
+    byte[] baseSnap=game.Snapshot();
+    var baseFrame=game.Frame.Copy();
     bool xy=Version<2;
-    if(WaitThrowPanel6(f=>(xy?Pockets6(f):HoennPockets6(f))?1:-1)<0)throw new Exception("未识别战斗背包，已停在当前画面。");
-    WildTouch6(270,xy?296:306,78);
-    int page=WaitThrowPanel6(f=>Page6(f,bag.order.Count,xy));
-    int want=slot/6;
-    for(int turns=0;page>=0&&page!=want&&turns<3;turns++){
-       int dir=Math.Sign(want-page);
-       WildTouch6(dir>0?135:70,449,94);
-       int expected=page+dir;
-       page=WaitThrowPanel6(f=>Page6(f,bag.order.Count,xy)==expected?expected:-1);
+    long firstBreakSpan=-1;
+    int identicalBreaks=0;
+    for(int attempt=0;;attempt++){
+       Check();
+       if(attempt>0){
+          game.Restore(baseSnap);
+          RestoreImage(baseFrame);
+          var restored=ThrowRead6(save,start.state.Foe,true);
+          if(!restored.pocket.qty.SequenceEqual(start.pocket.qty)||!SameSlots(restored.state.Party,start.state.Party))
+             throw new Exception("回档后未能核实投球前状态一致，已暂停。");
+          tell("正在一键捕捉（"+name+"）…");
+          Run(attempt);
+          if(!WildMenu6(game.Frame))throw new Exception("变帧等待后未处于野生战斗菜单，已暂停。");
+       }else{
+          tell("正在一键捕捉（"+name+"）…");
+       }
+       WildTouch6(77,456,92);
+       if(WaitThrowPanel6(f=>(xy?Pockets6(f):HoennPockets6(f))?1:-1)<0)throw new Exception("未识别战斗背包，已停在当前画面。");
+       WildTouch6(270,xy?296:306,78);
+       int page=WaitThrowPanel6(f=>Page6(f,bag.order.Count,xy));
+       int want=slot/6;
+       for(int turns=0;page>=0&&page!=want&&turns<3;turns++){
+          int dir=Math.Sign(want-page);
+          WildTouch6(dir>0?135:70,449,94);
+          int expected=page+dir;
+          page=WaitThrowPanel6(f=>Page6(f,bag.order.Count,xy)==expected?expected:-1);
+       }
+       if(page!=want||Page6(game.Frame,bag.order.Count,xy)!=want)
+          throw new Exception("球袋页码或数量不符，已停在球袋。");
+       WildTouch6(slot%2==0?117:277,xy?268+60*((slot%6)/2):270+56*((slot%6)/2)+6*(slot%2),78);
+       if(WaitThrowPanel6(f=>DialogWildBall6(f,xy)==ballId?ballId:-1)!=ballId)throw new Exception("未能确认选中的是"+name+"，未点击使用。");
+       var checkedSite=ThrowRead6(save,start.state.Foe,false);
+       if(!checkedSite.pocket.order.SequenceEqual(bag.order)||!checkedSite.pocket.qty.SequenceEqual(bag.qty)||
+          !SameSlots(checkedSite.state.Party,start.state.Party)||DialogWildBall6(game.Frame,xy)!=ballId)
+          throw new Exception("背包、队伍或所选球有变化，未投球。");
+       long throwTick=game.Ticks;
+       WildTouch6(166,454,16);
+       string msg;
+       int status=ReceiptStatus6(save,start,ballId,out msg);
+       if(status==1)return "一键捕捉成功！"+msg;
+       if(status<0)return msg;
+       long span=game.Ticks-throwTick;
+       if(firstBreakSpan<0){firstBreakSpan=span;identicalBreaks=1;}
+       else if(Math.Abs(span-firstBreakSpan)<=20)identicalBreaks++;
+       else{firstBreakSpan=span;identicalBreaks=1;}
+       if(identicalBreaks>=6){
+          game.Restore(baseSnap);
+          RestoreImage(baseFrame);
+          throw new Exception("六代战斗菜单等待期间捕捉判定未发生变化，已安全恢复至投球前（未消耗球）。请换球、削血或手动捕捉。");
+       }
+       // status == 0: confirmed breakout -> loop restores baseSnap and waits +(attempt+1) frames!
+       tell("正在一键捕捉（"+name+"）…");
     }
-    if(page!=want||Page6(game.Frame,bag.order.Count,xy)!=want)
-       throw new Exception("球袋页码或数量不符，已停在球袋。");
-    tell("已找到"+name+"，正在核对使用画面…");
-    WildTouch6(slot%2==0?117:277,xy?268+60*((slot%6)/2):270+56*((slot%6)/2)+6*(slot%2),78);
-    if(WaitThrowPanel6(f=>DialogWildBall6(f,xy)==ballId?ballId:-1)!=ballId)throw new Exception("未能确认选中的是"+name+"，未点击使用。");
-    var checkedSite=ThrowRead6(save,start.state.Foe,false);
-    if(!checkedSite.pocket.order.SequenceEqual(bag.order)||!checkedSite.pocket.qty.SequenceEqual(bag.qty)||
-       !SameSlots(checkedSite.state.Party,start.state.Party)||DialogWildBall6(game.Frame,xy)!=ballId)
-       throw new Exception("背包、队伍或所选球有变化，未投球。");
-    tell("正在投出"+name+"…");
-    WildTouch6(166,454,16);
-    return Receipt6(save,start,ballId);
  }
 }

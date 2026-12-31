@@ -7,7 +7,8 @@ namespace ShinyPilot.Gen7 {
     internal sealed partial class Options7 {
         internal Options7 ForIdentity(){
             if(Task!=3||Game<2||Game>3)throw new InvalidOperationException("请先选择究极日月和表里 ID。");
-            var p=new Options7(Game){Task=3,Language=Language};
+            var p=new Options7(Game){Task=3,Language=Language,PreferredPlace=PreferredPlace,
+                Look=Look,PlannedGender=PlannedGender,PlannedName=PlannedName};
             foreach(string k in new[]{"range","showId","wantT","wantS","tsv"})p.input[k]=input[k];
             p.ClearReading();
             p.SaveName="新游戏 · 独立进度";
@@ -70,6 +71,8 @@ namespace ShinyPilot.Gen7 {
                 Change(actions,Button("read","读取现场",ready,checkId==null?"在起名确认页按 F8，暂停并读取当前随机状态。":"核对实际分配的 ID。"));
                 Change(actions,Button("run","刷选中 ID",valid,valid?"只执行所选 ID。":"请先读取起名确认页，查询并选中目标 ID。"));
                 Change(actions,Button("search","查询",IdReady,IdReady?"按当前读点计算 ID。":"在起名确认页读取后查询。"));
+                if(ready&&idPoint==null&&checkId==null)
+                    Change(actions,Button("autoId7","全自动开局刷号",true,"自动完成语言、形象、起名、目标 ID 刷取及首次游戏内保存。"));
                 return state;
             }
             void PublishActual(PendingId current,IdFlow7.Result result){
@@ -108,7 +111,8 @@ namespace ShinyPilot.Gen7 {
                     Page.ShowIdentity(found);
                     idPoint=found;
                     point=found.Source;
-                    Page.Status=Page.PointInfo+" 可填写目标 ID 后查询。";
+                    Page.Status=Page.PointInfo+" 正在计算目标 ID…";
+                    SearchIdentity();
                 });
             }
             void SearchIdentity(){
@@ -152,12 +156,23 @@ namespace ShinyPilot.Gen7 {
                 point=null;idPoint=null;
                 Page.ClearReading();
                 IdFlow7.Result result=null;
+                Save7 savedDisk=null;
                 Work(Operation.Hunting,"正在核对所选 ID 和起名画面…",e=>{
                     if(!IdFlow7.IsCurrent(e,found,token))throw new InvalidOperationException("起名画面已变化，请重新读取。");
                     result=IdFlow7.Run(e,found,current.Row,name,gender,found.Language,
                         ()=>stopCore||e.Exit||idStamp!=token||game!=e,
                         msg=>Progress(e,msg),confirm);
                     if(result==null)throw new InvalidOperationException("没有收到本次刷号结果。");
+                    if(result.Verified&&result.Player!=null&&confirm){
+                        try{
+                            savedDisk=IdFlow7.AdvanceToFirstSaveAndVerify(e,result.Player,
+                                ()=>stopCore||e.Exit||idStamp!=token||game!=e,
+                                msg=>Progress(e,msg));
+                        }catch(OperationCanceledException){throw;}
+                        catch(Exception saveEx){
+                            Progress(e,"ID 已核对通过，首次自动保存未完成："+saveEx.Message);
+                        }
+                    }
                 },ex=>{
                     if(!newTrainer||idStamp!=token)return;
                     if(ex!=null){
@@ -165,8 +180,76 @@ namespace ShinyPilot.Gen7 {
                         return;
                     }
                     PublishActual(current,result);
+                    if(savedDisk!=null){
+                        idProof+="\r\n已完成首个地图游戏内保存并重读核验（"+savedDisk.OT+" · 显示 ID "+savedDisk.DisplayId.ToString("D6")+"），未自动导出，请手动接手或导出。";
+                        Page.Status=idProof;
+                    }
                 });
                 return true;
+            }
+            // P0-4: Full-auto start right after booting an isolated new US/UM game.
+            void AutoStartIdentity(){
+                if(!newTrainer||!Ready||LiveBusy)return;
+                ClearPoint();
+                var token=idStamp=new object();
+                int lang=Array.IndexOf(Options7.Languages,Page.Language);
+                if(lang<=0)lang=9;
+                int gender=Page.PlannedGender;
+                int look=Page.Look;
+                string planName=Page.PlannedName??"";
+                IdFlow7.Point found=null;
+                IdFlow7.Result autoResult=null;
+                PendingId autoPending=null;
+                Save7 savedDisk=null;
+                Work(Operation.Hunting,"全自动开局 · 正在推进语言、形象与起名…",e=>{
+                    bool atConfirm=IdFlow7.AutoBootToConfirm(e,lang,gender,look,planName,
+                        ()=>stopCore||e.Exit||idStamp!=token||game!=e,
+                        msg=>Progress(e,msg));
+                    if(!atConfirm)throw new InvalidOperationException("未能自动到达起名确认页，已暂停保留当前画面。");
+                    found=IdFlow7.Read(e,token);
+                    if(found==null||found.Game!=e.Version||found.Source==null||!IdFlow7.IsCurrent(e,found,token))
+                        throw new InvalidOperationException("到达起名确认页但未能核对读点，已暂停。");
+                    // Search targets immediately using current user filter
+                    var q=Page.SearchIdentity(found.Source);
+                    bool hasTargetFilter=q.WantShow>=0||q.WantT>=0||q.WantS>=0||q.WantTSV>=0;
+                    if(!hasTargetFilter||string.IsNullOrWhiteSpace(planName))return;
+                    Progress(e,"正在按条件筛选目标 ID…");
+                    q.Run(()=>stopCore||e.Exit||idStamp!=token||game!=e);
+                    if(q.Hits.Count==0)return;
+                    var firstHit=q.Hits[0];
+                    autoPending=new PendingId{Point=found,Row=firstHit.Main,Name=planName,Gender=found.Gender};
+                    autoResult=IdFlow7.Run(e,found,firstHit.Main,planName,found.Gender,found.Language,
+                        ()=>stopCore||e.Exit||idStamp!=token||game!=e,
+                        msg=>Progress(e,msg),true);
+                    if(autoResult!=null&&autoResult.Verified&&autoResult.Player!=null){
+                        try{
+                            savedDisk=IdFlow7.AdvanceToFirstSaveAndVerify(e,autoResult.Player,
+                                ()=>stopCore||e.Exit||idStamp!=token||game!=e,
+                                msg=>Progress(e,msg));
+                        }catch(OperationCanceledException){throw;}
+                        catch(Exception saveEx){
+                            Progress(e,"ID 已核对通过，首次自动保存未完成："+saveEx.Message);
+                        }
+                    }
+                },ex=>{
+                    if(!newTrainer||idStamp!=token)return;
+                    if(ex!=null)return;
+                    if(autoResult!=null&&autoPending!=null){
+                        PublishActual(autoPending,autoResult);
+                        if(savedDisk!=null){
+                            idProof+="\r\n已完成首个地图游戏内保存并重读核验（"+savedDisk.OT+" · 显示 ID "+savedDisk.DisplayId.ToString("D6")+"），未自动导出，请手动接手或导出。";
+                            Page.Status=idProof;
+                        }
+                        return;
+                    }
+                    if(found!=null){
+                        checkId=null;idProof=null;
+                        Page.ShowIdentity(found);
+                        idPoint=found;point=found.Source;
+                        Page.Status="已自动到达起名确认页（"+Page.PointInfo+"），正在计算目标 ID…";
+                        SearchIdentity();
+                    }
+                });
             }
         }
     }

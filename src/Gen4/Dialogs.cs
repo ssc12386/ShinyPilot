@@ -141,52 +141,32 @@ partial class Window {
   }
  }
  Action ClockPanel(Form d,int y){
+   // Unified Spec 3: Gen 4/5 date settings strictly have 2 options: Follow System Time vs Manual Date & Time.
    var clock=Frame(d);clock.SetBounds(12,y,520,76);
-   var custom=new CheckBox{Text="自定时钟",Name="frameTime",Font=Skin.Font(10,true),Checked=p.RtcStart.HasValue,ForeColor=Skin.Ink};
-   custom.SetBounds(16,7,123,30);clock.Controls.Add(custom);
-   var weekdays=new[]{"周日","周一","周二","周三","周四","周五","周六"};
+   var rbSys=new RadioButton{Text="跟随系统时间",Name="clockSys",Font=Skin.Font(10),Checked=!p.RtcStart.HasValue,ForeColor=Skin.Ink,AutoSize=true,Location=new Point(16,10)};
+   var rbManual=new RadioButton{Text="手动指定日期和时间",Name="frameTime",Font=Skin.Font(10,true),Checked=p.RtcStart.HasValue,ForeColor=Skin.Ink,AutoSize=true,Location=new Point(142,10)};
+   clock.Controls.AddRange(new Control[]{rbSys,rbManual});
    var start=p.RtcStart??lastClockChoice??DateTime.Now;
-   bool usedCustom=custom.Checked;
    var date=new DateTimePicker{Name="startDate",AccessibleName="自选日期",Format=DateTimePickerFormat.Custom,
     CustomFormat="yyyy-MM-dd",MinDate=new DateTime(2000,1,1),MaxDate=new DateTime(Pilot.ClockYearLimit,12,31,23,59,59),
-    ShowUpDown=false,Font=Skin.Font(11),Value=start.Date};
-   date.SetBounds(143,8,163,32);clock.Controls.Add(date);
-   var weekday=Caption(clock,weekdays[(int)start.DayOfWeek],306,6,56,32);
-   weekday.Name="selectedWeekday";weekday.TextAlign=ContentAlignment.MiddleCenter;
-   date.ValueChanged+=(sender,e)=>weekday.Text=weekdays[(int)date.Value.DayOfWeek];
+    ShowUpDown=false,Font=Skin.Font(10),Value=start.Date};
+   date.SetBounds(16,40,140,28);clock.Controls.Add(date);
    var time=new DateTimePicker{Name="startTime",AccessibleName="启动时间",Format=DateTimePickerFormat.Custom,
-    CustomFormat="HH:mm:ss",ShowUpDown=true,Font=Skin.Font(11),Value=start};
-   time.SetBounds(362,8,137,32);clock.Controls.Add(time);
-   var day=List(clock,10);day.Items.Add("系统日期");
-   foreach(var label in weekdays)day.Items.Add("本周"+label);
-   int customDate=day.Items.Add("自选日期…");
-   day.Name="weekday";day.SelectedIndex=p.RtcDay+1;day.SetBounds(143,7,163,30);
-   var hour=List(clock,10);hour.Items.Add("系统小时");
-   for(int i=0;i<24;i++)hour.Items.Add(i.ToString("D2")+" 时");
-   hour.Name="clockHour";hour.SelectedIndex=p.RtcHour+1;hour.SetBounds(324,7,175,30);
-   var note=Caption(clock,"",16,41,495,28);
-   Action mode=()=>{
-    date.Visible=weekday.Visible=time.Visible=custom.Checked;day.Visible=hour.Visible=!custom.Checked;
-    note.Text=custom.Checked?"点箭头选日期。下次打开游戏生效，重启工具也会保留。":"勾选「自定时钟」可自选日期和时间。只影响游戏时钟。";
-   };
-   custom.CheckedChanged+=(sender,e)=>{usedCustom|=custom.Checked;mode();};mode();
-   if(!usedCustom&&!lastClockChoice.HasValue&&hour.SelectedIndex>0)time.Value=start.AddHours(hour.SelectedIndex-1-start.Hour);
-   hour.SelectedIndexChanged+=(sender,e)=>{
-    if(!usedCustom&&!lastClockChoice.HasValue&&hour.SelectedIndex>0)time.Value=time.Value.AddHours(hour.SelectedIndex-1-time.Value.Hour);
-   };
-   int previousDay=day.SelectedIndex;
-   day.SelectedIndexChanged+=(sender,e)=>{
-    if(day.SelectedIndex!=customDate){previousDay=day.SelectedIndex;return;}
-    day.SelectedIndex=previousDay;
-    custom.Checked=true;
-    date.Focus();
-   };
+    CustomFormat="HH:mm:ss",ShowUpDown=true,Font=Skin.Font(10),Value=start};
+   time.SetBounds(166,40,120,28);clock.Controls.Add(time);
+   var note=Caption(clock,"仅影响模拟器游戏时钟，绝不修改电脑系统时间。",296,40,218,28);note.ForeColor=Skin.Muted;
+   Action mode=()=>{date.Enabled=time.Enabled=rbManual.Checked;};
+   rbSys.CheckedChanged+=(s,e)=>mode();rbManual.CheckedChanged+=(s,e)=>mode();mode();
    return ()=>{
-   var t=time.Value;
-   if(usedCustom)lastClockChoice=date.Value.Date.Add(new TimeSpan(t.Hour,t.Minute,t.Second));
-   p.RtcStart=custom.Checked?lastClockChoice:null;
-   p.RtcDay=day.SelectedIndex-1;p.RtcHour=hour.SelectedIndex-1;
-   SaveClockSettings();
+    var t=time.Value;
+    var dt=date.Value.Date.Add(new TimeSpan(t.Hour,t.Minute,t.Second));
+    if(rbManual.Checked)lastClockChoice=dt;
+    p.RtcStart=rbManual.Checked?(DateTime?)dt:null;
+    p.RtcDay=-1;p.RtcHour=-1;
+    UnifiedSettings.Current.DateMode45=rbManual.Checked?1:0;
+    UnifiedSettings.Current.ManualDate45=dt.ToString("yyyy-MM-dd HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture);
+    UnifiedSettings.Current.Save();
+    SaveClockSettings();
    };
  }
  void Guide(){

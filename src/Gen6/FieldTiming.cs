@@ -29,7 +29,7 @@ partial class Hunt {
  sealed class OrdinaryWalkHorde:Exception {}
  bool FreshWalkGroup(Monster[] group){
     if(group.Length!=5||Start.MapId<0||ScentMap.Place(Start.MapId)==null||
-       group.Any(m=>m==null||m.Owner!=Start.Player.Id||m.Shiny||Start.Opponents.Any(a=>SameRecord(a,m))))return false;
+       group.Any(m=>m==null||m.Owner!=Start.Player.Id||Start.Opponents.Any(a=>SameRecord(a,m))))return false;
     var catalog=WildPlaces.Local(Route.Horde(Version),Start.MapId);
     if(catalog.Length==0||group.Any(m=>!catalog.Contains(m.Species)))return false;
     var sequence=new MT(Start).Take(moveMt+6100);
@@ -445,10 +445,10 @@ partial class Hunt {
     var usedMenu=new HashSet<long>();
     var shadows=trial.Kind=="落影突袭"?new ShadowRetries():null;
     bool victory=VictoryShadow(trial.Kind,Start.MapId,Start.Zone);
-    for(int i=0;i<14;i++){
+    for(int i=0;i<50;i++){
        Check();
        bool atMenu=measured&&(measuredAttempts<9||closeMeasured||trial.Smash||victory||field!=null&&bank!=null);
-       tell("核对 "+DB.Name(Species)+" +"+t.Advance+"  ·  第 "+(i+1)+" 次");
+       tell("核对 "+DB.Name(Species)+" +"+t.Advance+"  ·  第 "+(i+1)+" / 50 次");
        if(field==null){
           bank=null;
           if(i>0)RestoreTrial(point,image,near);
@@ -670,16 +670,12 @@ partial class Hunt {
           return "已命中并核对 +"+t.Advance+"  "+mon.Detail;
        }
        int actual=Array.IndexOf(seq,mon.EC);
-       if(mon.Shiny){
-          if(actual>=moveMt&&actual-moveMt<=5600&&mon.Species==t.P.Species&&spread.Matches(seq,actual,mon)&&actual!=t.Advance)
-             return "已保留闪光。实际 +"+actual+"，所选 +"+t.Advance+"，相差 "+(actual-t.Advance).ToString("+0;-0;0")+"。"+mon.Detail;
-          return KeepShiny(t.P,mon);
-       }
        var check=mon.Species==Species?spread:TrialSpread(trial,Start,mon,seq,actual,charm);
        if(mon.Owner!=Start.Player.Id||actual<moveMt||actual-moveMt>(trial.Walking?5600:2700)||check==null||!check.Matches(seq,actual,mon))
           return "未核实本次遭遇，已保留现场。"+mon.Detail;
+       if(mon.Shiny)tell("遇到确认非目标闪光（+"+actual+"），已回档继续核对原目标 +"+t.Advance+"。");
        RodNote(DB.Name(mon.Species)+" +"+actual+"（"+(actual-t.Advance).ToString("+0;-0;0")+"）");
-       tell("实测 "+DB.Name(mon.Species)+" +"+actual+"，继续核对原目标 +"+t.Advance+"。");
+       if(!mon.Shiny)tell("实测 "+DB.Name(mon.Species)+" +"+actual+"，继续核对原目标 +"+t.Advance+"。");
        if(trial.Smash){
           int? delta=RockRetryShift(rockShift,t.Advance,actual,mon.Species==Species);
           rockShift=delta??0;

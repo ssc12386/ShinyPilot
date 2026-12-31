@@ -23,6 +23,17 @@ namespace ShinyPilot.Gen7 {
         internal readonly int Game;
         internal int Task;
         internal string Language = "ZH-CN";
+        internal int Look = 0; // 0..3 protagonist appearance variant for Gen 7 New Game
+        internal string PlannedName = "";
+        internal int PlannedGender = 0;
+        internal ConsolePlace PreferredPlace;
+        internal ConsolePlace SelectedPlace {
+            get {
+                int langId = Array.IndexOf(Languages, Language);
+                if (langId <= 0) langId = 1;
+                return PreferredPlace ?? ConsolePlace.Default(langId);
+            }
+        }
         internal Save7 Save;
         internal string SaveName = "";
         internal string Status;
@@ -311,6 +322,62 @@ namespace ShinyPilot.Gen7 {
             else speciesReset=true;
             Result.Clear();
         }
+        internal string Method { get { return input["method"]; } }
+        internal double WildRate = -1;
+        internal string WildTrialNote;
+        internal bool SetDayNight(bool night) {
+            string val = night ? "night" : "day";
+            if (input["day"] == val) return false;
+            input["day"] = val;
+            UpdateAreas();
+            return true;
+        }
+        internal bool MatchAreaByTrial(int speciesId, int level, out string detail) {
+            detail = null;
+            if (Task != 0 || Game < 2 || Game > 3 || speciesId <= 0) return true;
+            // Check if current area already contains the trial species.
+            if (areas.Length > 0 && placeLabel == "当前位置") {
+                var cur = areas[int.Parse(input["place"])];
+                if (cur.Map.Any(x => (x & 2047) == speciesId) && level >= cur.Min && level <= cur.Max)
+                    return true;
+                // Check opposite day/night at the same place name.
+                bool oppNight = input["day"] != "night";
+                var opp = DB.Areas.FirstOrDefault(a => a.Version == Game && a.Night == oppNight && a.Place == cur.Place &&
+                    a.Map.Any(x => (x & 2047) == speciesId) && level >= a.Min && level <= a.Max);
+                if (opp != null) {
+                    SetDayNight(oppNight);
+                    detail = "已根据实机试遇自动切换为" + (oppNight ? "夜晚" : "白天") + "遭遇表（" + opp.Place + "）。";
+                    return true;
+                }
+            }
+            // If subarea was ambiguous or not yet locked, try matching by position.Code + trial species/level.
+            if (position != null) {
+                var boxNames = new HashSet<string>(regionIndex.Where(b => b.Code == position.Code && !b.Rod).Select(b => b.Name));
+                if (boxNames.Count > 0) {
+                    bool curNight = input["day"] == "night";
+                    foreach (bool tryNight in new[] { curNight, !curNight }) {
+                        var matches = DB.Areas.Where(a => a.Version == Game && a.Night == tryNight &&
+                            boxNames.Contains(a.Place) && a.Map.Any(x => (x & 2047) == speciesId) &&
+                            level >= a.Min && level <= a.Max).ToArray();
+                        if (matches.Length == 1) {
+                            if (tryNight != curNight) SetDayNight(tryNight);
+                            int idx = Array.FindIndex(areas, a => a.Place == matches[0].Place);
+                            if (idx >= 0) {
+                                input["place"] = idx.ToString();
+                                placeLabel = "当前位置";
+                                UpdateSpecies();
+                                detail = "已根据实机试遇锁定分区：" + matches[0].Place + "（" + (tryNight ? "夜晚" : "白天") + "）。";
+                                return true;
+                            }
+                        } else if (matches.Length > 1) {
+                            detail = "当前地图有多个包含" + DB.Name(speciesId) + "的分区，存在歧义，请在左侧手动确认分区后再执行。";
+                            return false;
+                        }
+                    }
+                }
+            }
+            return placeLabel == "当前位置";
+        }
         internal string LocationSummary {
             get {
                 if(Task!=0||Sos||areas.Length==0)return "";
@@ -336,30 +403,35 @@ namespace ShinyPilot.Gen7 {
             species=areas.Length==0 ? new[]{0} : new[]{0}.Concat(areas[int.Parse(input["place"])].Map.Distinct()).ToArray();
             input["species"]="0";
         }
-        internal const string Unsupported="《太阳》和《月亮》暂不支持启动。可查看存档资料。";
-        internal const string EggNotice="可查看寄放屋与蛋种子资料，暂不支持现场领蛋。";
+        internal const string Unsupported="《太阳》和《月亮》支持原生启动与存档查看，自动化乱数暂未开放。";
+        internal const string EggNotice="请导入已寄放两只亲本的存档，并在寄放屋领蛋人前按 F8 读取。";
         internal string BeforePlay {
             get{
                 if(Game<2)return Unsupported;
-                if(Task==3)return "开始新游戏，在起名确认页选中「是」，先别确认，按 F8 读取。";
-                if(Task==2)return Save==null?"导入存档后可查看寄放屋资料。":EggNotice;
+                if(Task==3)return "设定语言、地区、性别、形象与目标 ID，点「开始新游戏」即可全自动开局刷号。";
+                if(Task==2)return Save==null?"导入已寄放双亲的存档后打开游戏，在寄放屋领蛋人前按 F8 读取。":(nursery==null?EggError:"在寄放屋领蛋人前按 F8 读取，选中目标蛋后点「刷选中目标」。");
                 return Save==null?"请先导入游戏内保存的 main，再打开游戏。":"打开游戏，在目标位置按 F8 读取。";
             }
         }
         internal string LiveReason {
             get {return Game<2?Unsupported:"请先打开游戏并按 F8 读取当前位置。";}
         }
+        internal bool OnlyShiny {
+            get { return input["shiny"]=="1" && !(Task==1 && Source.Locked); }
+        }
         internal string Block {
             get {
                 if(Game<2)return Unsupported;
                 if(Sos)return "首次闯入需要战斗现场校准，暂不支持。";
                 if(Task==1) {
-                    if(Source.Locked)return Source.ToString()+"，此事件锁闪，已禁用。";
                     int t,s;
-                    if(Source.Partner && input["shiny"]=="1" && int.TryParse(input["tid"],out t) && int.TryParse(input["sid"],out s)
+                    if(Source.Partner && OnlyShiny && int.TryParse(input["tid"],out t) && int.TryParse(input["sid"],out s)
                         && ((t^s)>>4)==1009)return "训练家 TSV 与小智相同（1009），搭档帽皮卡丘无法出闪。";
                 }
-                if(Task==2)return EggNotice;
+                if(Task==2){
+                    if(Save==null)return "请先导入已寄放两只亲本的存档。";
+                    if(nursery==null)return EggError??"存档中未识别到可繁殖的双亲。";
+                }
                 return null;
             }
         }
@@ -368,7 +440,8 @@ namespace ShinyPilot.Gen7 {
                 if(Game>=2&&Task==2){
                     if(nursery==null)return EggError;
                     return DB.Name(nursery.Male.Species)+" × "+DB.Name(nursery.Female.Species)+
-                        (nursery.Masuda?" · 国际孵化":" · 同语言")+(Save.EggReady?" · 已有待领蛋":"")+" · 暂不支持现场领蛋。";
+                        (nursery.Masuda?" · 国际孵化":" · 同语言")+(Save.EggReady?" · 已有待领蛋":" · 待生蛋")+
+                        " · 在寄放屋领蛋人前按 F8 读取。";
                 }
                 if(Block!=null)return Block;
                 string source=BeforePlay;
@@ -405,7 +478,9 @@ namespace ShinyPilot.Gen7 {
                 yield return Field("tsv","TSV","number",ready,4);
                 yield break;
             }
-            yield return Field("shiny","仅闪光","check",ready);
+            bool lockedStatic = Task==1 && Source.Locked;
+            if(lockedStatic) input["shiny"]="0";
+            yield return Field("shiny","仅闪光","check",ready && !lockedStatic);
             yield return Field("charm","闪耀护符","check",ready && (Task!=1 || !Source.Gift));
             yield return Field("nature","性格","choice",ready,0,new[]{"不限"}.Concat(DB.Natures).ToArray(),NatureKeys);
             yield return Field("gender","性别","choice",ready,0,new[]{"不限","雄性","雌性","无性别"},new[]{"-1","0","1","2"});
@@ -429,14 +504,52 @@ namespace ShinyPilot.Gen7 {
             }else if(key=="language"){
                 if(value==""||!Languages.Contains(value)||value==Language)return false;
                 Language=value;
+            }else if(key=="look"){
+                int lk;
+                if(!int.TryParse(value,out lk)||lk<0||lk>3)return false;
+                Look=lk;
+                return true;
+            }else if(key=="planGender"){
+                int g;
+                if(!int.TryParse(value,out g)||(g!=0&&g!=1))return false;
+                PlannedGender=g;
+                return true;
+            }else if(key=="planName"){
+                PlannedName=value??"";
+                return true;
+            }else if(key=="consolePlace"){
+                var parts=value.Split(',');
+                int country,reg;
+                if(parts.Length!=2||!int.TryParse(parts[0],out country)||!int.TryParse(parts[1],out reg))return false;
+                var found=ConsolePlace.Find(country,reg);
+                if(found==null)return false;
+                PreferredPlace=found;
+                Status="新游戏 · "+Language+" · "+found.ConsoleName+" · "+found.Title+" · 彩粉蝶"+found.Form;
+                return true;
             }else{
                 var desc=Fields(true).FirstOrDefault(d=>(string)d["key"]==key);
                 if(desc==null || !(bool)desc["enabled"] || (string)desc["value"]==value)return false;
-                if(desc.ContainsKey("max") && value.Length>(int)desc["max"])return false;
-                if(desc.ContainsKey("values") && !((string[])desc["values"]).Contains(value))return false;
-                if((string)desc["kind"]=="check" && value!="0" && value!="1")return false;
-                if(Task==1 && key=="species")siteKey=value;
-                else input[Key(key)]=value;
+                if(key=="nature"){
+                    if(value!="-1"){
+                        var parts=value.Split(new[]{','},StringSplitOptions.RemoveEmptyEntries);
+                        if(parts.Length==0)value="-1";
+                        else{
+                            foreach(var p in parts){
+                                int nv;
+                                if(!int.TryParse(p,out nv)||nv<0||nv>=25)return false;
+                            }
+                        }
+                    }
+                    input["nature"]=value;
+                }else{
+                    if(desc.ContainsKey("max") && value.Length>(int)desc["max"])return false;
+                    if(desc.ContainsKey("values") && !((string[])desc["values"]).Contains(value))return false;
+                    if((string)desc["kind"]=="check" && value!="0" && value!="1")return false;
+                    if(Task==1 && key=="species"){
+                        siteKey=value;
+                        if(Source.Locked)input["shiny"]="0";
+                    }else input[Key(key)]=value;
+                }
                 if(key=="method" || key=="day")UpdateAreas();
                 if(key=="place"){if(input["species"]!="0")speciesReset=true;UpdateSpecies();placeLabel="已手选";}
                 if(key=="species"&&Task==0)speciesReset=false;
@@ -447,7 +560,15 @@ namespace ShinyPilot.Gen7 {
         }
         int Number(string key,string label,int max,int empty=-1) { return DB.Number(input[key],label,max,empty); }
         Criteria Filter() {
-            var filter=new Criteria {Nature=int.Parse(input["nature"]),Gender=int.Parse(input["gender"]),Ability=int.Parse(input["ability"]),MinV=Number("minv","最少满值",6,0)};
+            var filter=new Criteria {Gender=int.Parse(input["gender"]),Ability=int.Parse(input["ability"]),MinV=Number("minv","最少满值",6,0)};
+            string natRaw = input["nature"] ?? "-1";
+            if (natRaw.IndexOf(',') >= 0) {
+                filter.Natures = natRaw.Split(new[]{','}, StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).Distinct().ToArray();
+                filter.Nature = -1;
+            } else {
+                filter.Nature = int.Parse(natRaw);
+                filter.Natures = null;
+            }
             var stats=input["ivs"].Split(new[]{' ','\t',',','，','/','、'},StringSplitOptions.RemoveEmptyEntries);
             if(stats.Length==0)return filter;
             if(stats.Length!=6)throw new FormatException("个体值按 HP、攻、防、特攻、特防、速填六项，如 31 * 0-15 31 31 0。");
@@ -472,7 +593,12 @@ namespace ShinyPilot.Gen7 {
             if(q.High<q.Low)throw new FormatException("推进起点不能大于上限。");
             if(Task==3){
                 q.Plan=new MainPlan {Kind=MainKind.Id};
-                q.WantShow=Number("showId","显示 ID",999999);
+                string rawShow=(input["showId"]??"").Trim();
+                if(rawShow.Length>0){
+                    if(rawShow.Length!=6||rawShow.Any(c=>c<'0'||c>'9'))
+                        throw new FormatException("六位显示 ID 必须输入完整 6 位数字（可保留前导 0，不支持通配符）。");
+                    q.WantShow=int.Parse(rawShow,CultureInfo.InvariantCulture);
+                }
                 q.WantT=Number("wantT","表 ID",65535);
                 q.WantS=Number("wantS","里 ID",65535);
                 q.WantTSV=Number("tsv","TSV",4095);
@@ -482,9 +608,17 @@ namespace ShinyPilot.Gen7 {
                 }
                 return q;
             }
+            if(Task==2){
+                var liveEgg=nursery??(Save!=null?Egg7.FromSave(Save):null);
+                if(liveEgg==null)throw new InvalidOperationException(EggError??"请先在寄放屋寄放两只可生蛋的亲本。");
+                q.Eggs=liveEgg;
+                q.Filter=Filter();
+                q.Only=OnlyShiny;
+                return q;
+            }
             int t=Number("tid","表 ID",65535,-2),s=Number("sid","里 ID",65535,-2);
             q.Filter=Filter();
-            q.Only=input["shiny"]=="1";
+            q.Only=OnlyShiny;
             var plan=q.Plan=new MainPlan {TID=t,SID=s,Charm=input["charm"]=="1",Extra=Number("extra","附加消耗",10000,0),SyncNature=int.Parse(input["sync"])};
             if(Task==1){
                 q.Site=Source;

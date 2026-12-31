@@ -63,7 +63,7 @@ namespace ShinyPilot.Gen7 {
                 state["oneClickCatch"]=MayThrow;
                 var foe=menu.Foe;
                 state["catchHint"]=(foe.Shiny?"闪光":"")+DB.Name(foe.Species|(foe.Form<<11))+" · Lv."+foe.MetLevel+
-                    (MayThrow?"。只投一颗"+BallList[ballIndex].Name+"，不保证捕获。":"。请选择背包中要使用的球。");
+                    (MayThrow?"。使用"+BallList[ballIndex].Name+"一键捕捉（挣脱自动回档变帧，仅耗 1 球）。":"。请选择背包中要使用的球。");
             }
             bool SelectBall(string id){
                 if(!MayChoose)return false;
@@ -147,44 +147,125 @@ namespace ShinyPilot.Gen7 {
                 var ticket=menu;
                 int selected=ballIndex;
                 string name=BallList[selected].Name;
-                bool pressed=false,spent=false;
-                // Consume the ticket before posting the work. A delayed repeat
-                // cannot reuse the previous battle or the previous selection.
+                int attempts=0;
+                bool caught=false;
+                // Consume the ticket before posting the work.
                 ForgetCatch();point=null;Page.ClearReading();Page.Result.Clear();
-                Work(Operation.Catching,"正在复核野生对手和"+name+"…",e=>{
+                Work(Operation.Catching,"正在核对目标并建立投球前基准快照（"+name+"）…",e=>{
                     var current=Recheck(e,false);
                     if(ticket.Ticks!=current.Ticks||!ticket.SameTarget(current.Foe)||
                         !ticket.Counts.SequenceEqual(current.Counts))
                         throw new InvalidOperationException("战斗或背包已变化，未投球。请重新读取。");
-                    BallFrames(e,8,2);BallFrames(e,106,0);
-                    var seen=new bool[BallList.Length];
-                    while(true){
-                        int i=Highlight(e.Core.Frame);
-                        if(i<0||seen[i]||ticket.Counts[i]<=0)
-                            throw new InvalidOperationException("未能核实球种，未投球。请检查游戏画面。");
-                        if(i==selected)break;
-                        seen[i]=true;
-                        BallFrames(e,6,128);BallFrames(e,28,0);
-                    }
-                    // Never infer the selection from an index or a button count.
-                    var check=Recheck(e,true);
-                    if(!ticket.SameTarget(check.Foe)||!ticket.Counts.SequenceEqual(check.Counts)||
-                        Highlight(e.Core.Frame)!=selected)
-                        throw new InvalidOperationException("所选球或对手已变化，未投球。");
-                    if(stopCore||e.Exit)throw new OperationCanceledException();
-                    BallFrames(e,1,256);
-                    pressed=true;
-                    BallFrames(e,5,256);BallFrames(e,202,0);
-                    MainRng next;byte[] raw;
-                    ReadPlayer(e,out next,out raw);
-                    var after=Inventory(raw,next);
                     int[] expected=(int[])ticket.Counts.Clone();
                     expected[selected]--;
-                    spent=after!=null&&after.SequenceEqual(expected);
+                    MainRng initRng;byte[] initRaw;
+                    var initPlayer=ReadPlayer(e,out initRng,out initRaw);
+                    int beforePartyCount=initPlayer.Count;
+                    // Immutable pre-throw base savestate: every breakout restores THIS exact state
+                    // and shifts +1, +2, +3... emulated frames from this same baseline.
+                    byte[] baseState=e.Core.Snapshot();
+                    int firstBreakW=-1,identicalBreaks=0;
+                    for(int attempt=0;;attempt++){
+                        if(stopCore||e.Exit)throw new OperationCanceledException();
+                        attempts=attempt+1;
+                        if(attempt>0){
+                            e.Core.Restore(baseState);
+                            e.Core.Step(0,true);
+                            var restored=Recheck(e,false);
+                            if(!ticket.SameTarget(restored.Foe)||!ticket.Counts.SequenceEqual(restored.Counts))
+                                throw new InvalidOperationException("回档后未能确认投球前状态一致，已暂停。");
+                            Progress(e,"正在一键捕捉（"+name+"）…");
+                            BallFrames(e,attempt,0);
+                            if(!CanUseBag(e.Core.Frame))
+                                throw new InvalidOperationException("变帧等待后未处于可投球菜单，已暂停。");
+                        }else{
+                            Progress(e,"正在一键捕捉（"+name+"）…");
+                        }
+                        // Open Ball shortcut (Y) and pick exact ball by icon fingerprint.
+                        BallFrames(e,8,2);BallFrames(e,106,0);
+                        var seen=new bool[BallList.Length];
+                        while(true){
+                            int i=Highlight(e.Core.Frame);
+                            if(i<0||seen[i]||ticket.Counts[i]<=0)
+                                throw new InvalidOperationException("未能核实球种，未投球。请检查游戏画面。");
+                            if(i==selected)break;
+                            seen[i]=true;
+                            BallFrames(e,6,128);BallFrames(e,28,0);
+                        }
+                        var check=Recheck(e,true);
+                        if(!ticket.SameTarget(check.Foe)||!ticket.Counts.SequenceEqual(check.Counts)||
+                            Highlight(e.Core.Frame)!=selected)
+                            throw new InvalidOperationException("所选球或对手已变化，未投球。");
+                        if(stopCore||e.Exit)throw new OperationCanceledException();
+                        BallFrames(e,6,256); // A button to throw
+                        // Poll animation: detect confirmed capture vs confirmed breakout (return to CanUseBag).
+                        bool brokeOut=false;
+                        int breakW=-1;
+                        int postThrowNonMenu=0;
+                        for(int w=0;w<1800;w+=20){
+                            BallFrames(e,20,0);
+                            // Confirmed breakout: command menu with Y-bag shortcut returned and same foe still active.
+                            if(w>=160&&CanUseBag(e.Core.Frame)){
+                                MainRng brRng;byte[] brRaw;
+                                ReadPlayer(e,out brRng,out brRaw);
+                                Mon7 brFoe=Field7.BattleRecord(brRaw,brRng,e.Version);
+                                if(ticket.SameTarget(brFoe)){
+                                    brokeOut=true;
+                                    breakW=w;
+                                    break;
+                                }
+                            }
+                            if(w>=240&&w%60==0){
+                                MainRng nextRng;byte[] nextRaw;
+                                var livePlayer=ReadPlayer(e,out nextRng,out nextRaw);
+                                var after=Inventory(nextRaw,nextRng);
+                                bool spentOne=after!=null&&after.SequenceEqual(expected);
+                                if(spentOne){
+                                    // Case 1: Captured into party (party size increased and new slot matches foe).
+                                    if(beforePartyCount<6&&livePlayer.Count==beforePartyCount+1&&
+                                        ticket.SameTarget(livePlayer.Party[beforePartyCount])){
+                                        caught=true;
+                                        break;
+                                    }
+                                    // Case 2: Party was full (6) or post-capture dialogue/nickname/Dex screen / overworld reached.
+                                    bool onMap=FieldHunt7.OnMap(e.Core.Frame);
+                                    bool atBattle=FieldHunt7.AtBattle(e.Core.Frame);
+                                    if(!atBattle&&(onMap||++postThrowNonMenu>=4)){
+                                        caught=true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if(caught)break;
+                        if(brokeOut){
+                            if(firstBreakW<0){firstBreakW=breakW;identicalBreaks=1;}
+                            else if(Math.Abs(breakW-firstBreakW)<=20)identicalBreaks++;
+                            else{firstBreakW=breakW;identicalBreaks=1;}
+                            if(identicalBreaks>=6){
+                                e.Core.Restore(baseState);
+                                e.Core.Step(0,true);
+                                throw new InvalidOperationException("七代战斗菜单等待期间捕捉判定未发生变化，已安全恢复至投球前（未消耗球）。请换球、削血或手动捕捉。");
+                            }
+                        }
+                        if(!brokeOut){
+                            // Fallback check if animation took slightly longer before returning to menu.
+                            MainRng chkRng;byte[] chkRaw;
+                            var chkPlayer=ReadPlayer(e,out chkRng,out chkRaw);
+                            var chkInv=Inventory(chkRaw,chkRng);
+                            if(chkInv!=null&&chkInv.SequenceEqual(expected)&&
+                                (beforePartyCount<6&&chkPlayer.Count==beforePartyCount+1&&ticket.SameTarget(chkPlayer.Party[beforePartyCount]))){
+                                caught=true;
+                                break;
+                            }
+                            // Otherwise treat as missed/unconfirmed turn and retry from base savestate.
+                        }
+                    }
                 },error=>{
-                    if(error==null)Page.Status=spent?"已使用一颗"+name+"，游戏已暂停。请点手动操作查看捕获结果。":
-                        "已按下"+name+"的使用键，尚未核实扣球。请手动确认，不会重投。";
-                    else if(pressed)Page.Status+=" 已发送投球操作，请手动核对结果，不会重投。";
+                    if(error==null&&caught)
+                        Page.Status="一键捕捉成功！净消耗 1 颗"+name+"，游戏已暂停。请核对并保存进度。";
+                    else if(error is OperationCanceledException)
+                        Page.Status="已停止一键捕捉，保留当前实时画面。";
                 });
                 return true;
             }
@@ -204,9 +285,15 @@ namespace ShinyPilot.Gen7 {
                     try{
                         e.Clear();
                         if((stopCore||e.Exit)&&mode!=Operation.Exporting)throw new OperationCanceledException();
+                        if(e.Core!=null&&e.Core.PilotWindow!=null)e.Core.PilotWindow.Lock(true);
                         work(e);
                     }catch(Exception ex){error=ex;}
-                    finally{e.Clear();e.Pause=true;e.Paint(e.Core.Frame);}
+                    finally{
+                        e.Clear();e.Pause=true;
+                        try{if(e.Core!=null&&e.Core.PilotWindow!=null)e.Core.PilotWindow.Lock(false);}
+                        catch(Exception unlock){if(error==null)error=unlock;}
+                        e.Paint(e.Core.Frame);
+                    }
                     if(!PostCore(e,()=>{
                         if(closingGame)return;
                         operation=Operation.Idle;
@@ -256,35 +343,150 @@ namespace ShinyPilot.Gen7 {
                 Save7 player=null;
                 string seed=null;
                 int advances=-1;
+                double measuredRate=-1;
+                int trialSpecies=0,trialLevel=0;
+                string trialNote=null;
+                string method=Page.Method;
                 Work(Operation.Reading,"正在读取游戏现场…",e=>{
+                    e.Core.Step(0,true);
                     byte[] raw;
                     player=ReadPlayer(e,out origin,out raw);
                     field=Options7.FieldPosition.Current(origin,raw);
                     if(wild)readyMenu=InspectBattle(e,origin,raw,false,out why);
-                    if(receipt)receiptId=Options7.ReadReceipt(e.Core.Frame,player.Language);
+                    if(receipt){
+                        receiptId=Options7.ReadReceipt(e.Core.Frame,player.Language);
+                        // P1-8: Auto-advance NPC gift dialogue from normal pre-dialogue position to the exact black receipt box!
+                        if(receiptId==0&&Field7.PendingGift(raw,origin,player,Page.GiftId)==null){
+                            Progress(e,"正在自动推进 "+DB.Name(Page.GiftId)+" 对话至领取黑框…");
+                            for(int step=0;step<28&&receiptId==0;step++){
+                                if(stopCore||e.Exit)throw new OperationCanceledException();
+                                for(int k=0;k<8;k++)e.Tick(256,k==7); // A button
+                                for(int k=0;k<48;k++)e.Tick(0,k==47);
+                                receiptId=Options7.ReadReceipt(e.Core.Frame,player.Language);
+                                if(receiptId!=0)break;
+                                // Safety guard: never overshoot into PendingGift!
+                                byte[] chkRaw=MainRng.Unpack(e.Core.Snapshot());
+                                var chkRng=MainRng.FromImage(chkRaw);
+                                var chkP=Field7.Player(chkRaw,chkRng,e.Version);
+                                if(Field7.PendingGift(chkRaw,chkRng,chkP,Page.GiftId)!=null)break;
+                            }
+                            player=ReadPlayer(e,out origin,out raw);
+                            field=Options7.FieldPosition.Current(origin,raw);
+                        }
+                    }
                     if(site29!=null)point29=new Options7.Point29(site29,player,origin,raw,e.Core.Frame);
                     if(starterId!=0){
+                        // P1-8: Auto-advance Route 1 starter intro from pre-dialogue / grass entry to chosen starter receipt box!
+                        if(Options7.IntroName29(e.Core.Frame,player.Version,player.Language)==0&&
+                           Field7.PendingStarter(raw,origin,e.Version)==null){
+                            Progress(e,"正在自动推进初始伙伴 "+DB.Name(starterId)+" 剧情至领取黑框…");
+                            bool movedGrass=false;
+                            for(int step=0;step<65;step++){
+                                if(stopCore||e.Exit)throw new OperationCanceledException();
+                                int curIntro=Options7.IntroName29(e.Core.Frame,player.Version,player.Language);
+                                if(curIntro==starterId)break;
+                                if(curIntro>0&&curIntro!=starterId){
+                                    // Wrong starter highlighted: press B to back out, move right to next starter, press A!
+                                    for(int k=0;k<8;k++)e.Tick(1,k==7); // B
+                                    for(int k=0;k<48;k++)e.Tick(0,k==47);
+                                    for(int k=0;k<8;k++)e.Tick(128,k==7); // Right
+                                    for(int k=0;k<32;k++)e.Tick(0,k==31);
+                                    for(int k=0;k<8;k++)e.Tick(256,k==7); // A
+                                    for(int k=0;k<60;k++)e.Tick(0,k==59);
+                                    continue;
+                                }
+                                if(!movedGrass&&FieldHunt7.OnMap(e.Core.Frame)){
+                                    // Step forward (north = -Y in Azahar circle pad) into Route 1 grass cutscene trigger
+                                    e.Core.StickY=-32000;
+                                    try{for(int k=0;k<42;k++)e.Tick(0,k==41);}finally{e.Core.StickY=0;}
+                                    movedGrass=true;
+                                }else{
+                                    for(int k=0;k<8;k++)e.Tick(256,k==7); // A
+                                    for(int k=0;k<48;k++)e.Tick(0,k==47);
+                                }
+                                byte[] chkRaw=MainRng.Unpack(e.Core.Snapshot());
+                                var chkRng=MainRng.FromImage(chkRaw);
+                                if(Field7.PendingStarter(chkRaw,chkRng,e.Version)!=null)break;
+                            }
+                            player=ReadPlayer(e,out origin,out raw);
+                        }
                         Options7.CheckStarter(starterId,player,e.Core.Frame);
                         if(Field7.PendingStarter(raw,origin,e.Version)!=null)throw new InvalidOperationException("已生成初始伙伴，请手动完成入队。");
                         var pilot=new Pilot7(e,()=>stopCore||e.Exit,e.Progress);
                         model=pilot.Measure(origin,e.Core.Snapshot());
                         if(model==null)throw new InvalidOperationException("没有测到稳定的领取时机。等红箭头停稳再读取，未按 A。");
                     }else if(player.Count<1)throw new InvalidOperationException("请进入已有队伍的进度再读取。");
+                    // P0-2: Real wild trial walk + calibration + restore on F8 when standing on map.
+                    if(wild&&readyMenu==null&&(method=="walk"||method=="ride")){
+                        string ramWhy;
+                        if(!FieldHunt7.CanWalkInRam(raw,origin,e.Version,out ramWhy))
+                            throw new InvalidOperationException("请先关闭菜单，站在可遇敌区域中央后再按 F8 读取。（"+ramWhy+"）");
+                        if(!FieldHunt7.OnMap(e.Core.Frame))
+                            throw new InvalidOperationException("请先关闭菜单或对话，站在可遇敌区域中央后再按 F8 读取。（"+FieldHunt7.DescribeMapCheck(e.Core.Frame)+"）");
+                        byte[] f8Snap=e.Core.Snapshot();
+                        try{
+                            Progress(e,"正在实机试遇校准并测量推进率…");
+                            for(int k=0;k<90;k++){
+                                if(stopCore||e.Exit)throw new OperationCanceledException();
+                                e.Tick(0,k==89);
+                            }
+                            var r90=MainRng.FromImage(MainRng.Unpack(e.Core.Snapshot()));
+                            int d90=origin.DistanceTo(r90,5000);
+                            if(d90>0)measuredRate=d90/90.0;
+                            e.Core.Restore(f8Snap);
+                            e.Core.Step(0,true);
+                            // Quick horizontal left-right trial walk with wall-bump check
+                            var fh=new FieldHunt7(e,()=>stopCore||e.Exit,msg=>Progress(e,msg),null){
+                                Stride=method=="ride"?66:34,MoveBudget=480,Vertical=false,Reverse=false
+                            };
+                            fh.Begin(f8Snap);
+                            FieldHunt7.Walk(fh);
+                            if(!FieldHunt7.OnMap(e.Core.Frame)||FieldHunt7.Dark(e.Core.Frame)){
+                                for(int w=0;w<360;w+=30){
+                                    if(stopCore||e.Exit)throw new OperationCanceledException();
+                                    for(int k=0;k<30;k++)e.Tick(0,k==29);
+                                    var trRaw=MainRng.Unpack(e.Core.Snapshot());
+                                    var trRng=MainRng.FromImage(trRaw);
+                                    var trP=Field7.Player(trRaw,trRng,e.Version);
+                                    var trMon=Field7.Entering(trRaw,trRng,trP)??Field7.BattleRecord(trRaw,trRng,e.Version);
+                                    if(trMon!=null){
+                                        trialSpecies=trMon.Species;trialLevel=trMon.MetLevel;
+                                        trialNote="已完成实机试遇（"+DB.Name(trMon.Species)+" Lv."+trMon.MetLevel+
+                                            (measuredRate>0?"，推进率 "+measuredRate.ToString("F2")+"/帧":"")+"），已还原读点。";
+                                        break;
+                                    }
+                                }
+                            }
+                            if(trialNote==null)
+                                trialNote="已核验可自由移动"+(measuredRate>0?"（推进率 "+measuredRate.ToString("F2")+"/帧）":"")+"，已还原读点。";
+                        }finally{
+                            e.Core.StickX=0;e.Core.StickY=0;
+                            try{
+                                e.Core.Restore(f8Snap);
+                            }catch(Exception){}
+                        }
+                    }
                     uint first;
                     if(origin.ReadInitial(()=>stopCore||e.Exit,out first,out advances))seed=first.ToString("X8");
                 },error=>{
                     if(error!=null)return;
                     Page.ReadPointInfo(player,seed,advances);point=origin;
+                    Page.WildRate=measuredRate;Page.WildTrialNote=trialNote;
                     Page.RefreshLocation(field,true);
+                    string areaMsg=null;
+                    if(trialSpecies>0)Page.MatchAreaByTrial(trialSpecies,trialLevel,out areaMsg);
                     if(receipt)Page.ReadGiftPoint(player,receiptId);
                     Page.SpecialPoint29=point29;
                     Page.StarterPoint=starterId;Page.StarterModel=model;
                     menu=readyMenu;catchReason=why;
                     Page.Status="已暂停 · "+player.OT+" · ID "+player.DisplayId.ToString("D6")+
-                        " · TSV "+player.TSV.ToString("D4")+" · "+(player.Charm?"有":"无")+"闪耀护符 · 已读取当前位置"+Page.LocationSummary;
-                    if(model!=null)Page.Status="已读取并校准"+DB.Name(starterId)+"。可查询选行或按范围刷取，领取后请手动完成入队并保存。";
+                        " · TSV "+player.TSV.ToString("D4")+" · "+(player.Charm?"有":"无")+"闪耀护符 · 已读取当前位置"+Page.LocationSummary+
+                        (string.IsNullOrEmpty(trialNote)?"":" · "+trialNote)+
+                        (string.IsNullOrEmpty(areaMsg)?"":" "+areaMsg);
+                    if(model!=null)Page.Status="已读取并校准"+DB.Name(starterId)+"，正在生成预测列表…";
                     if(point29!=null)Page.Status=point29.Message(site29);
-                    if(receipt)Page.Status=Page.GiftBlock()??("已读取领取黑框。请核对"+DB.Name(Page.GiftId)+"，可查询选行或直接按范围刷取。");
+                    if(receipt)Page.Status=Page.GiftBlock()??("已读取领取黑框，正在生成预测列表…");
+                    if(point!=null&&Page.QueryBlock==null)GameSearch();
                 });
             }
             void GameSearch(){
@@ -309,6 +511,29 @@ namespace ShinyPilot.Gen7 {
                 }
                 return "";
             }
+            // Official target hit backup + shiny record archiving.
+            // Confirmed non-target shinies are rolled back during hunting and NEVER backed up or logged.
+            static void WithEncounterBackup7(Encounter7 request,Action run,Func<uint,string> save,Action<string> remember,Action<Mon7,string> recordShiny){
+                Exception interrupted=null;
+                try{run();}
+                catch(Exception ex){interrupted=ex;throw;}
+                finally{
+                    var actual=request.Actual;
+                    var mon=actual==null?null:actual.Monster;
+                    if(interrupted==null&&request.Verified&&request.Accepted&&mon!=null){
+                        try{
+                            string path=save(mon.PID);
+                            if(string.IsNullOrEmpty(path))throw new IOException("未收到备份路径。");
+                            remember("  命中目标，已生成独立备份："+path);
+                            if(mon.Shiny&&recordShiny!=null){
+                                try{recordShiny(mon,path);}catch(Exception){}
+                            }
+                        }catch(Exception ex){
+                            throw new IOException("输入已释放，独立即时备份失败。请检查原版窗口，在文件菜单另存即时存档。"+ex.Message,ex);
+                        }
+                    }
+                }
+            }
             void Hunt(){
                 if(!Ready||LiveBusy||point==null||!game.Pause)return;
                 var origin=point;
@@ -317,9 +542,14 @@ namespace ShinyPilot.Gen7 {
                 var starter=Page.StarterId==0?null:Page.FromPoint(origin);
                 var point29=Page.SpecialPoint29;
                 request.SelectedOrigin=chosen!=null;
-                ClearPoint();
+                // Keep point and query results until frames actually advance, so pre-check
+                // rejections (e.g. menu open or unreachable candidate) preserve the table
+                // and display the exact diagnostic reason.
+                ForgetIdentity();ForgetCatch();
                 var list=history=new LiveRows7();
                 var current=game;
+                long startTicks=current.Core==null?0:current.Core.Ticks;
+                bool moved=false;
                 int bestAttempt=0,bestDelta=0;
                 bool selectedGift=request.Gift&&request.ReturnGiftMiss&&chosen!=null&&chosen.Main!=null&&
                     request.Low==request.High&&request.Low==chosen.Frame;
@@ -329,7 +559,9 @@ namespace ShinyPilot.Gen7 {
                 bool wild=Page.Task==0;
                 ThrowMenu readyMenu=null;
                 string why=null;
+                string nativeBackup=null;
                 request.Inspect=t=>{
+                    moved=true;
                     if(t.Monster==null||!t.Fresh)return;
                     if((request.SingleStation||selectedGift)&&t.Matched&&t.Target>=0&&t.PID>=0&&
                        chosen.Main!=null&&t.Monster.Species==(chosen.Id&2047)){
@@ -354,10 +586,47 @@ namespace ShinyPilot.Gen7 {
                         throw new InvalidOperationException("领取提示或队伍已变化。未发送按键，请留一格并重新读取黑框红箭头。");
                     if(origin.DistanceTo(check,0)!=0)throw new InvalidOperationException("当前位置已变化，请重新读取后查询。");
                     if(stopCore||e.Exit)throw new OperationCanceledException();
-                    if(starter!=null){
-                        Options7.CheckStarter(request.Site.Id,now,e.Core.Frame);
-                        request.RunStarter(e,()=>stopCore||e.Exit,e.Progress,starter,chosen);
-                    }else request.Run(e,()=>stopCore||e.Exit,e.Progress,e.Save);
+                    var window=e.Core.PilotWindow;
+                    int version=e.Version;
+                    try{
+                        WithEncounterBackup7(request,()=>{
+                            if(starter!=null){
+                                Options7.CheckStarter(request.Site.Id,now,e.Core.Frame);
+                                request.RunStarter(e,()=>stopCore||e.Exit,e.Progress,starter,chosen);
+                            }else request.Run(e,()=>stopCore||e.Exit,e.Progress,e.Save);
+                        },pid=>{
+                            e.Pause=true;e.Clear();
+                            if(e!=current||e!=game||e.Exit||e.Version!=version||window==null||
+                                e.Core.PilotWindow!=window||window.ConfirmedClose||window.Ended)
+                                throw new IOException("游戏会话已变更，未向其他窗口发送请求。");
+                            return window.Backup((uint)DB.TitlesId[version],pid);
+                        },note=>nativeBackup=note,(mon,backupPath)=>{
+                            System.Drawing.Bitmap shot=null;
+                            try{
+                                var vf=e.Core==null?null:e.Core.Frame;
+                                if(vf!=null&&vf.Width>0&&vf.Height>0&&vf.Bytes!=null){
+                                    shot=new System.Drawing.Bitmap(vf.Width,vf.Height,System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+                                    var rect=new System.Drawing.Rectangle(0,0,vf.Width,vf.Height);
+                                    var bd=shot.LockBits(rect,System.Drawing.Imaging.ImageLockMode.WriteOnly,System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+                                    try{
+                                        int stride=vf.Width*4;
+                                        for(int row=0;row<vf.Height;row++){
+                                            // VideoFrame.Bytes is bottom-up BGRA; flip to top-down for Bitmap.
+                                            int srcRow=vf.Height-1-row;
+                                            System.Runtime.InteropServices.Marshal.Copy(vf.Bytes,srcRow*stride,IntPtr.Add(bd.Scan0,row*bd.Stride),stride);
+                                        }
+                                    }finally{shot.UnlockBits(bd);}
+                                }
+                            }catch(Exception){}
+                            using(shot){
+                                ShinyArchive.RecordShinyHit(7,DB.Games[version],DB.Titles[version],
+                                    mon.Species,DB.Name(mon.Species|(mon.Form<<11)),DB.Natures[mon.Nature],
+                                    mon.IvText,mon.PID,mon.EC,"闪光",shot,backupPath);
+                            }
+                        });
+                    }finally{
+                        if(e.Core!=null&&e.Core.Ticks!=startTicks)moved=true;
+                    }
                     if(wild&&request.Verified&&!request.SOS&&request.Actual!=null&&
                         request.Actual.Monster!=null&&!stopCore&&!e.Exit&&CanUseBag(e.Core.Frame)){
                         try{
@@ -367,14 +636,46 @@ namespace ShinyPilot.Gen7 {
                         catch(InvalidDataException){why="未能复核投球现场，请手动确认。";}
                     }
                 },error=>{
-                    if(error!=null)return;
+                    if(error!=null){
+                        if(nativeBackup!=null)Page.Status+=nativeBackup;
+                        if(list.Count==0){
+                            history=null;
+                            if(moved){point=null;Page.ClearReading();Page.Result.Clear();}
+                            else point=origin;
+                        }else{
+                            point=null;Page.ClearReading();Page.Result.Clear();
+                        }
+                        return;
+                    }
+                    point=null;Page.ClearReading();Page.Result.Clear();
                     Page.Status=LiveRows7.Reading.Outcome(request,chosen)+
                         LiveRows7.Reading.Details(request,chosen,bestAttempt,bestDelta);
                     if(request.Verified&&!request.Accepted&&localJump.Length!=0&&request.Actual!=null&&
                        request.Actual.EC!=ecGoal)Page.Status+=localJump;
+                    if(nativeBackup!=null)Page.Status+=nativeBackup;
                     if(request.Player!=null)Page.UsePlayer(request.Player);
                     menu=readyMenu;catchReason=why;
                     if(menu!=null)Page.Status=Page.Status.Replace("请手动捕获。","可选球后点一键捕捉，或手动捕获。");
+                    // Unified Spec 5.6 (P0-3): Ask immediately ONLY after formally receiving & verifying a target egg.
+                    if(Page.Task==2&&request.Verified&&request.Accepted&&request.Actual!=null&&
+                        request.Actual.Monster!=null&&request.Actual.Monster.IsEgg&&Ready&&host!=null&&!host.Owner.IsDisposed){
+                        var eggMon=request.Actual.Monster;
+                        int eggSlot=(request.Player!=null&&request.Player.Count>0)?request.Player.Count-1:-1;
+                        if(eggSlot>=0&&System.Windows.Forms.MessageBox.Show(host.Owner,
+                            "已正式领到并核实目标蛋！\r\n是否立即一键孵化？","一键孵化",
+                            System.Windows.Forms.MessageBoxButtons.YesNo,System.Windows.Forms.MessageBoxIcon.Question,
+                            System.Windows.Forms.MessageBoxDefaultButton.Button2)==System.Windows.Forms.DialogResult.Yes){
+                            Mon7 hatchedMon=null;
+                            Work(Operation.Hunting,"正在一键孵化目标蛋…",e=>{
+                                hatchedMon=FieldHunt7.HatchEgg7(e,eggSlot,eggMon,()=>stopCore||e.Exit,msg=>Progress(e,msg),e.Save);
+                            },hex=>{
+                                if(hex==null&&hatchedMon!=null)
+                                    Page.Status="已完成目标蛋孵化并回读核验："+(hatchedMon.Shiny?"★ ":"")+
+                                        DB.Name(hatchedMon.Species)+" · "+DB.Natures[hatchedMon.Nature]+
+                                        " · "+hatchedMon.IvText+" · PID "+hatchedMon.PID.ToString("X8")+"。游戏已暂停，请手动保存进度。";
+                            });
+                        }
+                    }
                 });
             }
             void Export(){

@@ -431,6 +431,25 @@ partial class Window {
  }
  void CompletedTarget(Target got){
    Log("命中  "+route.Name+"  "+got.Details());p.ExportSpecies=got.P==null?0:got.P.Species;
+   if(got.P!=null&&got.Shiny>=0&&got.Shiny<8){
+    try{
+     string backupPath="";
+     // P1-6: Capture real emulator savestate (.ds2 via QUICK), never plain .sav battery!
+     string snapFile=p.PathIn(@"StateSlots\game.ds2");
+     if(p.Live){
+      try{p.Call("QUICK");}catch(Exception){}
+     }
+     if(!File.Exists(snapFile)&&File.Exists(p.PathIn(@"StateSlots\game.ds5")))snapFile=p.PathIn(@"StateSlots\game.ds5");
+     if(File.Exists(snapFile))
+      backupPath=ShinyArchive.SaveOfficialBackup("G5_"+Code,Path.GetExtension(snapFile),File.ReadAllBytes(snapFile),got.P.Pid.ToString("X8"));
+     Bitmap shot=null;
+     try{if(ds!=null&&ds.Width>0&&ds.Height>0){shot=new Bitmap(ds.Width,ds.Height);ds.DrawToBitmap(shot,new Rectangle(0,0,ds.Width,ds.Height));}}catch(Exception){}
+     using(shot){
+      ShinyArchive.RecordShinyHit(5,"G5_"+Code,Pilot.VersionName(Code),got.P.Species,Gen5.Name(got.P.Species),
+       Gen5.Natures[got.P.Nature],string.Join("/",got.P.IV),got.P.Pid,0,got.Flash,shot,backupPath);
+     }
+    }catch(Exception){}
+   }
 #if GEN345
    nearPage=null;moreWild=false;ready=false;expanded=false;actuals.Clear();
 #else

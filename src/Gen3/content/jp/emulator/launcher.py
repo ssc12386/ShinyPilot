@@ -276,6 +276,8 @@ class VbaProcess:
         while time.time() - t0 < timeout:
             self.main = _main_window(self.proc.pid)
             if self.main:
+                if not self.background:
+                    _place_mgba_window(self.main)
                 return self
             if self.proc.poll() is not None:
                 break
@@ -307,6 +309,37 @@ class VbaProcess:
     def kill(self):
         if self.alive():
             self.proc.kill()
+
+
+def _place_mgba_window(hwnd):
+    """Restore saved Gen3 mGBA bounds or default to the LEFT of Shiny Pilot."""
+    try:
+        root = os.environ.get("SHINYPILOT_QA_ROOT") or os.environ.get("LOCALAPPDATA") or ""
+        cfg = os.path.join(root, "ShinyPilotCombined", "Suite", "unified-settings-v1.ini")
+        rect = W.RECT()
+        if not u.GetWindowRect(hwnd, ctypes.byref(rect)):
+            return
+        w = max(320, rect.right - rect.left)
+        h = max(240, rect.bottom - rect.top)
+        saved = None
+        if os.path.isfile(cfg):
+            with open(cfg, "r", encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    if line.startswith("Win.Gen3="):
+                        parts = [int(p) for p in line.split("=", 1)[1].strip().split(",")]
+                        if len(parts) == 4 and parts[2] >= 240 and parts[3] >= 180:
+                            saved = parts
+                            break
+        if saved:
+            x, y, w, h = saved
+        else:
+            wa = W.RECT()
+            u.SystemParametersInfoW(0x0030, 0, ctypes.byref(wa), 0)  # SPI_GETWORKAREA
+            x = wa.left + 12
+            y = wa.top + max(0, (wa.bottom - wa.top - h) // 2)
+        u.SetWindowPos(hwnd, 0, x, y, w, h, 0x0004 | 0x0010)  # SWP_NOZORDER | SWP_NOACTIVATE
+    except Exception:
+        pass
 
 
 def return_to_game(pid, hwnd):

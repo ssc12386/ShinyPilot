@@ -21,7 +21,7 @@ local catchCommand=(function()
    if i%12==1 then cancelled() end
    joypad.set({})
    stylus.set({touch=x~=nil and i<=4,x=x or 0,y=y or 0})
-   if i==n-3 then emu.speedmode("nothrottle") end
+   if i>=n-3 then emu.speedmode("nothrottle") end
    emu.frameadvance()
   end
   emu.speedmode("maximum")
@@ -270,20 +270,36 @@ local catchCommand=(function()
   return found
  end
  local function key(l,h) return hex(h)..hex(l) end
+ local function listBalls()
+  if fourth and (job or opening) then return "LIST 0 " end
+  local key=foeKey()
+  if not key then return "LIST 0 " end
+  local order=fourth and (g.hg and {4,3,2,15,13,14,6,7,8,9,10,11,12,492,493,494,495,496,497,498,1}
+   or {4,3,2,15,13,14,6,7,8,9,10,11,12,1})
+   or {4,3,2,15,13,14,6,7,8,9,10,11,12,1}
+  local out={}
+  for _,id in ipairs(order) do
+   local n=countBall(id)
+   if n>0 and n<=999 then out[#out+1]=id..":"..n end
+  end
+  return "LIST 1 "..table.concat(out,",")
+ end
  local function calibrate(c)
   if not c.stream then error("UNKNOWN_ROLL",0) end
   local r=c.stream
-  -- Same command, same foe, same ball. Never spend a ball to probe
-  -- timings. Animation frames are not evidence of a changed roll.
-  for _,wait in ipairs({0,1,2,4,8,16,32,64,128}) do
+  local l,h=word(r.addr),fourth and 0 or word(r.addr+4)
+  if not c.seen[key(l,h)] and distance(r.low,r.high,l,h,4096) then
+   r.low,r.high=l,h
+   return
+  end
+  -- Check progressive emulated-frame timing in bag; never bypass freeze protection.
+  for stepIdx=1,240 do
    cancelled()
-   if wait>0 then
-    local img=step(wait)
-    if ball(img,36,232)~=c.ball then error("SELECT",0) end
-   end
+   local img=step(1)
+   if ball(img,36,232)~=c.ball then error("SELECT",0) end
    if foeKey()~=c.key then error("CHANGED",0) end
-   local l,h=word(r.addr),fourth and 0 or word(r.addr+4)
-   if not c.seen[key(l,h)] and distance(r.low,r.high,l,h,1024) then
+   l,h=word(r.addr),fourth and 0 or word(r.addr+4)
+   if not c.seen[key(l,h)] and distance(r.low,r.high,l,h,4096) then
     r.low,r.high=l,h
     return
    end
@@ -291,6 +307,7 @@ local catchCommand=(function()
   error("SAME_ROLL",0)
  end
  local function attempt(arg)
+  if arg=="LIST" then return listBalls() end
   if arg=="RESET" then error("CANCEL",0) end
   local which,policy=arg:match("^(%d+) (%d)$")
   local id=tonumber(which)
@@ -315,19 +332,27 @@ local catchCommand=(function()
   end
   if arg~="THROW" or not current then error("BATTLE",0) end
   local c=current
-  if c.turn then savestate.load(c.turn)
-  elseif c.clock then savestate.load(c.clock)
-  else savestate.load(c.state) end
+  -- Unified Spec 6.2: Always restore the SAME immutable base savestate (c.state),
+  -- then wait progressive +0, +1, +2, +3... emulated frames from this same baseline.
+  savestate.load(c.state)
   if foeKey()~=c.key then error("CHANGED",0) end
-  local delay=c.misses and c.misses>0 and 6+6*c.misses or 6
+  local offset=c.n
   c.n=c.n+1
-  local screen=step(delay)
+  local screen=step(1+offset)
   if not menu(screen) or foeKey()~=c.key then error("CHANGED",0) end
-  -- Reuse time spent on the real battle menu. The rollback slot is
-  -- immutable even when retries advance their own timing checkpoint.
-  if not c.turn then
-   if not c.clock then c.clock=savestate.create() end
-   savestate.save(c.clock)
+  if c.seen and c.stream then
+   local r=c.stream
+   local l,h=word(r.addr),fourth and 0 or word(r.addr+4)
+   if c.seen[key(l,h)] or not distance(r.low,r.high,l,h,4096) then
+    for extra=1,240 do
+     cancelled()
+     screen=step(1)
+     c.n=c.n+1
+     if not menu(screen) or foeKey()~=c.key then error("CHANGED",0) end
+     l,h=word(r.addr),fourth and 0 or word(r.addr+4)
+     if not c.seen[key(l,h)] and distance(r.low,r.high,l,h,4096) then break end
+    end
+   end
   end
   pocket(c.ball)
   if foeKey()~=c.key then error("CHANGED",0) end
@@ -377,6 +402,10 @@ local catchCommand=(function()
   return "RETRY "..c.key
  end
  return function(arg)
+  if arg=="LIST" then
+   local ok,res=pcall(listBalls)
+   return ok and res or "LIST 0 "
+  end
   if fourth then setSpeed("maximum") else speed(true) end
   local ok,result=pcall(attempt,arg)
   -- A missed stylus press is safe to repeat only after rolling back.
@@ -390,9 +419,14 @@ local catchCommand=(function()
   end
   if not ok then
    if current then
-    local restored=pcall(savestate.load,current.state)
-    current=nil
-    if not restored then result="RESTORE" end
+    if tostring(result)=="CANCEL" then
+     -- Unified Spec 6.4: Manual Stop keeps live screen without rolling back!
+     current=nil
+    else
+     local restored=pcall(savestate.load,current.state)
+     current=nil
+     if not restored then result="RESTORE" end
+    end
    end
    result="FAIL "..tostring(result)
   end

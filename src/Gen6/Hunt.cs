@@ -142,12 +142,10 @@ partial class Hunt {
       Ready=true;return;
     }
     if(Start.Starter!=null||Start.Foe!=null||Start.Player.Id==0)throw new Exception("该现场已有宝可梦或缺少训练家信息，无法确认初次领取。");
-    tell("试按确认，测量生成偏移。发现闪光会留在现场…");
-    var result=Trigger(0);string warning=Caution(result);
-    if(warning!=null){
-       if(result.Foe!=null&&result.Foe.Shiny||result.Starter!=null&&result.Starter.Shiny)throw new TrialShinyException(warning);
-       throw new Exception(warning);
-    }
+    tell("试按确认，测量生成偏移…");
+    var result=Trigger(0);
+    if(result.Starter==null||result.Starter.Species!=id)throw new Exception("实际种类不符，已暂停。"+(result.Starter==null?"":result.Starter.Detail));
+    if(result.Starter.Shiny||result.Foe!=null&&result.Foe.Shiny)tell("校准试领期间遇到偶发闪光，已正常回档继续校准…");
     var values=new MT(Start).Take(550);
     int n=Array.IndexOf(values,result.Starter.EC);
     if(n<90||n>(Version<2?430:300)||!Search.Equal(result.Starter,Search.Starter(values,n,id,Start.Player.Id)))
@@ -192,9 +190,8 @@ partial class Hunt {
    if(ScentPlace!=null)return RunScentRow(target);
    if(Species==0)return Version<2?ExecuteKalosId(target,source):ExecuteId(target);
    int wait=target.Wait;
-   int attempts=Version<2?14:3;
-   // Keep a second, nearby checkpoint on long Kalos waits. Never retry after an
-   // unexpected encounter, shiny or unverified party read.
+   int attempts=50;
+   // Keep a second, nearby checkpoint on long Kalos waits.
    int prefix=Version<2?Math.Max(0,wait-140):0;
    byte[] retry=Point;
    var picture=source;
@@ -206,11 +203,12 @@ partial class Hunt {
    var tried=new HashSet<int>();
    var values=new MT(Start).Take(target.Advance+90);
    for(int trial=0;trial<attempts;trial++){
-     tell("第 "+(trial+1)+" 次 · 正在等待原目标 "+target.Advance);
+     tell("第 "+(trial+1)+" / 50 次 · 正在等待原目标 "+target.Advance);
      tried.Add(wait);
      var s=Trigger(wait);
      if(Search.Equal(s.Starter,target.P))return "已命中并核对  "+s.Starter.Detail+(s.Foe!=null&&s.Foe.Shiny?"  对手也为闪光！":"");
-     string flag=Caution(s);if(flag!=null)return flag;
+     if(s.Starter.Species!=Species)return "实际种类不符，已暂停。"+s.Starter.Detail;
+     if(s.Starter.Shiny||s.Foe!=null&&s.Foe.Shiny)tell("遇到确认非目标闪光，已回档继续刷取原目标…");
 
      int got=Array.IndexOf(values,s.Starter.EC),delta=target.Advance-got;
      Console.WriteLine("wait="+(wait+prefix)+" got="+got+" expected="+target.Advance);

@@ -242,110 +242,45 @@ partial class Window {
  }
  void MoreFilters(){
   bool eggRun=page==2&&position!=null&&position.Mode==Kind.Generate;
-  bool keepSelection=false;
-  int speciesHeight=page==0&&species.Items.Count>1?38:0,extra=speciesHeight+36;
-  using(var d=Popup("筛选条件",676,545+extra)){
-   var head=Frame(d);head.SetBounds(12,12,652,122+extra);
-   Caption(head,"最小帧数",14,11,93,34,true);var start=Limit(head,110,14,176,minFrame,int.MaxValue-1);
-   Caption(head,"最大帧数",338,11,91,34,true);int top;
-   if(!int.TryParse(range.Text,out top)||top<0||top==int.MaxValue)top=300000;
-   var end=Limit(head,437,14,183,top,int.MaxValue-1);
-   Caption(head,"种类",14,53,85,27);var sp=List(head,10);sp.SetBounds(110,51,176,31);
-   foreach(var k in species.Items)sp.Items.Add(k);
-   sp.SelectedIndex=species.SelectedIndex;sp.Enabled=page==0&&sp.Items.Count>1;
-   Caption(head,"性别",338,53,85,27);var sex=List(head,10);sex.SetBounds(437,51,183,31);
-   foreach(var k in gender.Items)sex.Items.Add(k);sex.SelectedIndex=gender.SelectedIndex;
-   Caption(head,"特性",14,87,85,27);var ab=List(head,10);ab.SetBounds(110,85,176,30);
-   Caption(head,"形态",338,87,85,27);var form=List(head,10);form.SetBounds(437,85,183,30);
-   Func<int> originalIndex=()=>sp.SelectedIndex;
-   TextBox query=null;
-   if(speciesHeight>0){
-    foreach(Control control in head.Controls)if(control.Top>45)control.Top+=speciesHeight;
-    Caption(head,"查找种类",14,50,92,32);
-    query=Entry(head,"");query.Name="speciesSearch";query.Font=Skin.Font(10);query.SetBounds(110,52,176,29);
-    var hint=Caption(head,"输入名称、拼音、首字母或图鉴编号",338,50,290,32);
-    hint.ForeColor=Skin.Muted;
-    originalIndex=BindSpeciesSearch(query,sp,speciesKeys,hint);
-   }
-   int shineY=121+speciesHeight;
-   Caption(head,"闪光类型",14,shineY,90,30);
-   var shine=List(head,10);shine.Name="shineMode";shine.SetBounds(110,shineY,176,30);
-   Fill(shine,new[]{"全部（含普通）","仅闪光","■ 仅方闪  ·  XOR 0","★ 仅星闪  ·  XOR 1–7"},(int)ActiveShine);
-   Caption(head,"四代闪光动画相同",338,shineY,282,30).ForeColor=Skin.Muted;
-   var variants=new[]{"任意","通常 / 别种","起源（骑拉帝纳）"};
-   if(!p.Game.Johto)variants=variants.Concat(new[]{"西海（海兔）","东海（海兔）"}).ToArray();
-   string letters=position!=null&&position.Area!=null&&position.Area.Letters!=null?position.Area.Letters:StarterTarget.Alphabet;
-   var keysForm=Enumerable.Range(0,variants.Length).Concat(letters.Select(letter=>5+StarterTarget.Alphabet.IndexOf(letter))).ToArray();
-   variants=variants.Concat(letters.Select(letter=>"未知图腾 · "+letter)).ToArray();
-   Fill(form,variants,Math.Max(0,Array.IndexOf(keysForm,wantedForm)));
-   var keys=new int[0];
-   Action reload=()=>{
-    int keep=ab.SelectedIndex<0?abilityId:keys[ab.SelectedIndex];
-    keys=page==0?new[]{0}.Concat(speciesKeys.Skip(1).Where(id=>originalIndex()<=0||speciesKeys[originalIndex()]==id).SelectMany(DisplayDex.Available).Distinct()).ToArray():abilityKeys;
-    Fill(ab,keys.Select(k=>k==0?"任意":DisplayDex.AbilityName(k,false)),Array.IndexOf(keys,keep));
-   };
-   sp.SelectedIndexChanged+=(s,e)=>reload();reload();
-   var iv=Frame(d);iv.SetBounds(12,144+extra,652,177);
-   Caption(iv,eggRun?"领蛋条件   ·   只调整本栏会保留已选目标":"个体值范围   ·   含上下限",14,6,610,30,true);
-   var lo=new NumericUpDown[6];var hi=new NumericUpDown[6];
-   for(int i=0;i<6;i++){
-    int x=14+(i%3)*213,y=48+i/3*39;
-    Caption(iv,statNames[i],x,y,55,27);
-    lo[i]=Limit(iv,x+55,y,58,low[i],31);Caption(iv,"–",x+118,y,16,27);
-    hi[i]=Limit(iv,x+136,y,58,high[i],31);
-    lo[i].Name="ivMin"+i;hi[i].Name="ivMax"+i;
-   }
-   Caption(iv,"觉醒力量",14,129,92,30,true);
-   var type=List(iv,10);type.Name="hiddenPowerType";type.SetBounds(110,128,176,30);
-   Fill(type,new[]{"不限属性"}.Concat(StarterTarget.PowerTypes),powerType+1);
-   Caption(iv,"威力范围",338,129,90,30);
-   var minPower=Limit(iv,437,129,75,powerMin,70);minPower.Name="hiddenPowerMin";minPower.Minimum=30;
-   Caption(iv,"–",522,129,17,28);
-   var maxPower=Limit(iv,545,129,75,powerMax,70);maxPower.Name="hiddenPowerMax";maxPower.Minimum=30;
-   extra+=41;
-   var natures=Frame(d);natures.SetBounds(12,290+extra,652,145);
-   Caption(natures,"性格可多选   ·   留空不限",14,4,308,30,true);
-   var check=new CheckBox[25];
-   for(int i=0;i<25;i++){
-    var cb=check[i]=new CheckBox{Text=Starter.Natures[i],Checked=allowedNature.Contains(i),Font=Skin.Font(10)};
-    natures.Controls.Add(cb);cb.SetBounds(14+(i%7)*91,34+(i/7)*26,90,26);
-   }
-   var reset=Btn(d,"",()=>{
-    foreach(var v in lo)v.Value=0;foreach(var v in hi)v.Value=31;foreach(var b in check)b.Checked=false;
-    if(query!=null)query.Clear();
-    type.SelectedIndex=0;minPower.Value=30;maxPower.Value=70;
-    shine.SelectedIndex=(int)ShineMode.All;
-    sp.SelectedIndex=sex.SelectedIndex=ab.SelectedIndex=form.SelectedIndex=0;start.Value=0;
-   });
-   reset.Text="清空条件";reset.SetBounds(14,448+extra,115,40);
-   var errorText=Caption(d,"",145,447+extra,350,42);errorText.ForeColor=Skin.Error;
-   EventHandler refreshPowerError=(s,e)=>{
-    if(errorText.Text.StartsWith("觉醒力量")&&minPower.Value<=maxPower.Value)errorText.Text="";
-   };
-   minPower.ValueChanged+=refreshPowerError;maxPower.ValueChanged+=refreshPowerError;
-   var ok=Btn(d,"",()=>{
-    if(query!=null&&originalIndex()<0){errorText.Text="请从匹配结果中选择种类，或清空查找框。";return;}
-    if((Mode==Kind.Delivery&&(position==null||!position.TimedLab)?start.Value>=end.Value:start.Value>end.Value)||Enumerable.Range(0,6).Any(i=>lo[i].Value>hi[i].Value)){errorText.Text="请检查帧数与个体值上下限。";return;}
-    if(minPower.Value>maxPower.Value){errorText.Text="觉醒力量的最低威力不能高于最高威力。";return;}
-    var selectedNatures=Enumerable.Range(0,25).Where(i=>check[i].Checked).ToArray();
-    // The pending list has no IVs. A different pickup range doesn't
-    // invalidate either the first egg or the later choices.
-    keepSelection=eggRun&&shine.SelectedIndex==(int)ActiveShine&&start.Value==minFrame&&end.Value==top&&
-     sex.SelectedIndex==gender.SelectedIndex&&keys[ab.SelectedIndex]==abilityId&&
-     keysForm[Math.Max(0,form.SelectedIndex)]==wantedForm&&allowedNature.SequenceEqual(selectedNatures);
-    powerType=type.SelectedIndex-1;powerMin=(int)minPower.Value;powerMax=(int)maxPower.Value;
-    minFrame=(int)start.Value;range.Text=end.Value.ToString();
-    SetShineMode((ShineMode)shine.SelectedIndex);
-    allowedNature=selectedNatures;
-    for(int i=0;i<6;i++){low[i]=(int)lo[i].Value;high[i]=(int)hi[i].Value;}
-    wantedForm=keysForm[Math.Max(0,form.SelectedIndex)];
-    species.SelectedIndex=originalIndex();gender.SelectedIndex=sex.SelectedIndex;
-    ability.SelectedIndex=Math.Max(0,Array.IndexOf(abilityKeys,keys[ab.SelectedIndex]));
-    d.DialogResult=DialogResult.OK;
-   },true);
-   d.Name="searchFilters";ok.Name="applyFilters";
-   ok.Text=position==null||eggRun?"应用":"应用并重新筛选";ok.SetBounds(497,448+extra,165,40);
-   if(d.ShowDialog(this)==DialogResult.OK&&position!=null){
+  int top;
+  if(!int.TryParse(range.Text,out top)||top<0||top==int.MaxValue)top=300000;
+  var spec=new UnifiedFilterForm.Spec{
+   OnlyShiny=ActiveShine!=ShineMode.All,
+   ShowShinyMode=true,
+   ShinyMode=(int)ActiveShine,
+   MinAdvance=minFrame,
+   MaxAdvance=top,
+   ShowGender=true,
+   GenderOptions=gender.Items.Cast<object>().Select(x=>x.ToString()).ToArray(),
+   GenderIndex=Math.Max(0,gender.SelectedIndex),
+   ShowAbility=ability.Items.Count>1,
+   AbilityOptions=ability.Items.Cast<object>().Select(x=>x.ToString()).ToArray(),
+   AbilityIndex=Math.Max(0,ability.SelectedIndex),
+   ShowSpecies=page==0&&species.Items.Count>1,
+   SpeciesOptions=species.Items.Cast<object>().Select(x=>x.ToString()).ToArray(),
+   SpeciesIndex=Math.Max(0,species.SelectedIndex),
+   ShowHiddenPower=true,
+   HiddenPowerOptions=new[]{"不限"}.Concat(StarterTarget.PowerTypes).ToArray(),
+   HiddenPowerIndex=Math.Max(0,powerType+1)
+  };
+  for(int i=0;i<6;i++){spec.IvMin[i]=low[i];spec.IvMax[i]=high[i];}
+  foreach(int n in allowedNature)if(n>=0&&n<25)spec.Natures[n]=true;
+  using(var d=new UnifiedFilterForm(spec,"筛选条件 · 第四世代")){
+   if(d.ShowDialog(this)!=DialogResult.OK)return;
+   var selectedNatures=Enumerable.Range(0,25).Where(i=>spec.Natures[i]).ToArray();
+   int chosenShine=spec.OnlyShiny?(spec.ShinyMode==0?1:spec.ShinyMode):(int)ShineMode.All;
+   bool keepSelection=eggRun&&chosenShine==(int)ActiveShine&&spec.MinAdvance==minFrame&&spec.MaxAdvance==top&&
+    spec.GenderIndex==gender.SelectedIndex&&allowedNature.SequenceEqual(selectedNatures);
+   powerType=spec.HiddenPowerIndex-1;
+   minFrame=spec.MinAdvance;range.Text=spec.MaxAdvance.ToString();
+   SetShineMode((ShineMode)chosenShine);
+   allowedNature=selectedNatures;
+   for(int i=0;i<6;i++){low[i]=spec.IvMin[i];high[i]=spec.IvMax[i];}
+   if(page==0&&species.Items.Count>1&&spec.SpeciesIndex>=0&&spec.SpeciesIndex<species.Items.Count)
+    species.SelectedIndex=spec.SpeciesIndex;
+   if(spec.GenderIndex>=0&&spec.GenderIndex<gender.Items.Count)gender.SelectedIndex=spec.GenderIndex;
+   if(spec.AbilityIndex>=0&&spec.AbilityIndex<ability.Items.Count)ability.SelectedIndex=spec.AbilityIndex;
+   if(position!=null){
     if(keepSelection){Sync();Note("已应用领蛋条件，保留当前生蛋目标。");}
     else Search(false);
    }

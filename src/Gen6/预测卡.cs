@@ -28,6 +28,7 @@ partial class Pilot {
      TextAt("表格设置",setup,228,92,33,13,Ink,false,1);
      string context="";
      if(app.busy)context=app.runCaption;
+     else if(app.staleRows)context="已失效，请重新读取";
      else if(Page==3&&app.IdConfirmed)context=app.idOutput==null?"已核对编号 · 等待游戏内保存":"已导出 · 已核对存档";
      else if(app.dirty&&app.ready)context="条件已更改，请重新筛选";
      else if(Page==3&&app.idPages.Visible)context=app.idPages.Text;
@@ -47,9 +48,9 @@ partial class Pilot {
            Box(435,line+36,Math.Max(3,Math.Min(span,(int)(span*(double)app.runFill.Width/app.runTrack.Width))),4,Gold,2);
      }
      Box(435,h-112,right-435,1,Edge);
-     bool chosen=app.Current!=null&&app.rows.Count>0;
+     bool chosen=!app.staleRows&&app.Current!=null&&app.rows.Count>0;
      string info=chosen?Clean(DeskText(app.detail.Text)):"";
-     int available=right-647;
+     int available=right-570;
      bool inspect=Hit("查看目标详情",435,h-106,available,45,app.Details,chosen);
      if(app.busy){
         if(app.useMeasured.Visible&&app.useMeasured.Enabled)
@@ -71,8 +72,6 @@ partial class Pilot {
      }else if(Page==3&&app.IdConfirmed&&Player!=null){
         TextAt(Player.ToString(),435,h-106,available,42,13,Ink,true);
      }
-     bool opts=Hit("选项",right-204,h-106,66,42,app.CompactMenu);
-     Art("SlidersHorizontalmuted",right-201,h-93,16,16);TextAt("选项",right-179,h-106,37,42,13,opts?Ink:Dim);
      bool finished=app.opened&&app.paused&&!app.ready;
      if(finished)ActionBox(app.IdConfirmed?"继续游戏":"恢复手动",right-132,h-106,132,39,Dark,app.Toggle);
      else ActionBox(Page==3?"刷选中 ID":"刷选中目标",right-132,h-106,132,39,Dark,app.start.PerformClick,

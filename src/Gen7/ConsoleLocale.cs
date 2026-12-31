@@ -52,7 +52,11 @@ sealed class ConsolePlace {
     CountryEn=reference==null?"":reference.CountryEn;CityEn=reference==null?"":reference.CityEn;
  }
  internal static ConsolePlace Default(int language){
-   return language==1?Find(1,2):language==8?Find(136,2)??All.First(p=>p.Country==136):Find(49,2);
+   if(language==1)return Find(1,2);
+   if(language==8)return Find(136,2)??All.First(p=>p.Country==136);
+   if(language==9)return All.FirstOrDefault(p=>p.ConsoleId==4)??Find(1,2);
+   if(language==10)return All.FirstOrDefault(p=>p.ConsoleId==6)??Find(1,2);
+   return Find(49,2);
  }
 }
 static class ConsoleLocale {

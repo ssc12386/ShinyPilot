@@ -314,8 +314,8 @@ internal sealed partial class ResidentHost {
        core.GetMethod("Initialize",BindingFlags.Public|BindingFlags.Static).Invoke(null,null);
        string path=(string)core.GetField("DirectoryPath",BindingFlags.Public|BindingFlags.Static).GetValue(null);
        if(ConsoleLease.Owner!=7||String.IsNullOrEmpty(path)||!Path.IsPathRooted(path)||
-          !File.Exists(Path.Combine(path,"azahar_libretro.dll"))||!File.Exists(Path.Combine(path,"libzstd.dll")))
-          throw new InvalidDataException("共用模拟器未完成校验。");
+          !File.Exists(Path.Combine(path,"libzstd.dll")))
+          throw new InvalidDataException("共用运行库未完成校验（缺少 libzstd.dll）。");
        return path;
     }
     int page,selected=-1,count,over=-1,w,h;
@@ -403,8 +403,8 @@ internal sealed partial class ResidentHost {
        if(reason.Length==0)reason=!CanPlay?"本版本暂不支持启动。":!live?"打开游戏后，在单只野生战斗中投球。":"在野生战斗菜单按 F8 读取。每次投一球。";
        Button("ballKind",label,0,0,100,33,0xffffff,CanPlay&&live&&p.choose,"dropdown");
        drawing.buttons.Last()["tip"]=p.index>=0&&p.choose?current:reason;
-       Button("oneClickCatch","一键捕捉 · 1 球",0,0,137,33,0xffcf42,CanPlay&&live&&p.ready);
-       drawing.buttons.Last()["tip"]=p.ready?"按当前球种投一次，结果由游戏判定。":reason;
+       Button("oneClickCatch","一键捕捉",0,0,137,33,0xffcf42,CanPlay&&live&&p.ready);
+       drawing.buttons.Last()["tip"]=p.ready?"回档变帧自动捕捉，直至成功或点击停止（净耗 1 球）。":reason;
     }
     bool CheckPocket(Pocket before,bool pick){
        if(IsDisposed||Disposing||!Visible||!host.Enabled||host.ExitRequested||host.Active!=module||host.moving||
@@ -439,13 +439,6 @@ internal sealed partial class ResidentHost {
           try{menu.Show(this,new Point(box.Left,box.Top-2),ToolStripDropDownDirection.AboveRight);}
           finally{if(ballMenu==menu&&!menu.Visible){ballMenu=null;menu.Dispose();}}
           return true;
-       }
-       if(shown.id=="1"){
-          asking=true;
-          try{
-             if(MessageBox.Show(host,"要对眼前的野生宝可梦使用一颗大师球吗？","确认使用大师球",
-                   MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return false;
-          }finally{asking=false;}
        }
        if(!CheckPocket(shown,false))return false;
        return adapter("action","oneClickCatch");
@@ -545,7 +538,14 @@ internal sealed partial class ResidentHost {
           if(command=="lookup7")return StationLookup();
           if(command=="guide7")return ShowStation();
           if(command=="note7"){ShowNote("停手要求",note);return true;}
-          if(command=="log7"){RunLog();return true;}
+          if(command=="log7")return false;
+       if(command=="idModeShow7"){idMode7=0;Edit("tid","");Edit("sid","");Edit("tsv","");Changed();return true;}
+       if(command=="idModePair7"){idMode7=1;Edit("showId","");Changed();return true;}
+       if(command=="lockTid7"){lockTid7=!lockTid7;Changed();return true;}
+       if(command=="lockSid7"){lockSid7=!lockSid7;Changed();return true;}
+       if(command=="solveTsv7"){SolveTsv16();return true;}
+       if(command=="placeRegion7"){OpenPlacePicker7(false);return true;}
+       if(command=="placePattern7"){OpenPlacePicker7(true);return true;}
           if(command=="selectLocalGame7"){
              if(!CanPlay||live||busy||exitPending||host.moving)return false;
              if(host.SelectLocalGame7(game)){Changed();return true;}
@@ -631,22 +631,22 @@ internal sealed partial class ResidentHost {
     }
     void Guide(){
        if(!CanPlay){
-          MessageBox.Show(host,"《太阳》和《月亮》暂不支持启动。可登记游戏文件，导入 main 后可查看存档读数。\r\n\r\n如需读取现场或刷闪，请选择《究极之日》或《究极之月》。","七代版本说明",MessageBoxButtons.OK,MessageBoxIcon.Information);
+          MessageBox.Show(host,"《太阳》和《月亮》支持原生 Azahar 窗口启动与存档读数查看；自动化刷闪目前仅对《究极之日》《究极之月》完整开放，避免套用不兼容地址。\r\n\r\n如需完整自动化刷闪，请选择《究极之日》或《究极之月》。","七代版本说明",MessageBoxButtons.OK,MessageBoxIcon.Information);
           return;
        }
        if(page==3){
-          MessageBox.Show(host,"导入 main 后可点「存档读数」查看现有 ID。刷号会单独开始新游戏，保留原存档。"+ 
-             "在究极之日或究极之月选择简体中文、日文或英文，选好主角并输入姓名，在确认页选中「是」，先别确认，按 F8 读取。\r\n\r\n"+
-             "填写范围并查询，选中一行，点「刷选中 ID」。显示 ID 为六位，表 ID 和里 ID 各为 0 到 65535。留空表示不限。\r\n\r\n"+
-             "「主角起名」按游戏版本和语言分别保留计划。开始新游戏前可选语言，进入游戏后按实际语言核对。姓名、性别与画面一致并经你同意才会自动确认。也可手动确认后按 F8 核对。游戏内保存后另存进度。","七代表里 ID",MessageBoxButtons.OK,MessageBoxIcon.Information);
+          MessageBox.Show(host,"开局刷表里 ID 会独立开启新游戏，不改动已有存档。\r\n\r\n"+
+             "先选好语言、主机地区、性别、形象与主角名，设定目标显示 ID 或表里 ID / TSV，点击「打开游戏」或自动刷号即可开始。\r\n\r\n"+
+             "命中目标 ID 并核对无误后，工具会自动推进至首个可保存地图并执行游戏内保存、重读核验后暂停，由你接手或手动导出。","七代表里 ID",MessageBoxButtons.OK,MessageBoxIcon.Information);
           return;
        }
-          MessageBox.Show(host,"究极之日 / 究极之月\r\n\r\n"+
-             "导入自己在游戏内保存的 main，点「打开游戏」并选择对应版本的游戏文件。六、七代共用模拟器，换代开游戏前请先保存进度并关闭之前的游戏。\r\n\r\n"+
-             "先核对触发方式、起步方向。在「筛选条件 / 筛选设置」中可调整单程帧数和最多尝试次数。训练家 ID 与闪耀护符随存档和现场自动读取。到达站位后点「读取当前位置」并查询。支持指定行的方式会锁定选中目标，点「取消选中」可切回按范围刷闪。遇到其他闪光也会暂停，请核对实际种类、PID 和 EC。\r\n\r\n「野生刷闪」页右下可选球并投一颗。手动遇敌时，等单只野生对手的战斗指令菜单出现，按 F8 读取。捕获结果以游戏画面为准。\r\n\r\n"+
-             "水花钓鱼目前只开放潺潺之丘的丑丑鱼。面向水花等黄色 A 标志，先别抛竿。读取后查询，取消选中行，再点「按范围刷闪」。\r\n\r\n"+
-             "F6 暂停或继续，F7 单帧，F8 读取。切到其他世代会暂停。返回后点「恢复手动」或「游戏窗口」继续游戏。请先在游戏内保存，再点「一键导出」另存为新文件。\r\n\r\n"+
-             "导入 main 后可点「存档读数」查身份与蛋种子，按 F8 后可点「现场读数」查看主种子与累计推进。野生页会自动匹配地点，无法确认分区时请从列表选择。寄放屋资料和蛋种子可从存档查看，现场领蛋暂不支持。","七代操作说明",MessageBoxButtons.OK,MessageBoxIcon.Information);
+          MessageBox.Show(host,"究极之日 / 究极之月（1.0.15.5）\r\n\r\n"+
+             "导入游戏内保存的 main 存档后会自动打开原生 Azahar 窗口并进入地图；六、七代共用原生模拟器，换代前请先保存进度并关闭当前游戏。\r\n\r\n"+
+             "到达草丛、水面、钓点、寄放屋或定点站位后，按 F8 读取当前位置并自动生成预测列表，选中目标行后点击「刷选中目标」即可执行。遇到其他未选中的闪光会自动按未命中回档继续，仅在命中已选目标后停手并自动生成正式备份与闪光记录。\r\n\r\n"+
+             "「野生刷闪」页右下提供一键捕捉：进入单只野生战斗指令菜单后按 F8 读取，选好背包已有球种即可自动回档变帧捕捉（净消耗 1 球）。\r\n\r\n"+
+             "钓鱼已开放全阿罗拉普通钓点与水花钓点：面向钓点等黄色 A 标志出现后按 F8 读取并选中目标行执行。\r\n\r\n"+
+             "孵蛋页支持根据寄放屋蛋种子规划领拒路线、自动领蛋核验，正式领到目标蛋后将弹窗询问是否立即一键孵化。\r\n\r\n"+
+             "默认热键：F6 暂停/继续、F7 单帧、F8 读取、F9 开始、F10 停止、F11 模拟器全屏（均可在设置中自定义）。","七代操作说明",MessageBoxButtons.OK,MessageBoxIcon.Information);
     }
     void Edit(string key,string value){if(!editing&&!busy)adapter("edit",new[]{key,value});}
     Data Find(string name){return fields.FirstOrDefault(f=>(string)f["key"]==name);}
@@ -688,7 +688,6 @@ internal sealed partial class ResidentHost {
        }
        if(live&&CanPlay){
           if(held){
-             if(page!=2){Button("search","查询",53,top-45,316,38,0xffcf42,ok("search"));copyTip("search");}
              Button("read","读取当前位置",53,top,153,43,0x24262b,ok("read"));copyTip("read");
              Button("manual","恢复手动",216,top,153,43,0xffffff,ok("manual"));copyTip("manual");
           }else{
@@ -697,8 +696,7 @@ internal sealed partial class ResidentHost {
           return;
        }
        if(CanPlay&&page==3){
-          Button("import","导入存档",53,top-45,316,37,0xffffff,ok("import"),"outline");copyTip("import");
-          Button("open","开始新游戏",53,top,316,43,0xffcf42,ok("open"));copyTip("open");
+          Button("open","打开新游戏",53,top,316,43,0xffcf42,ok("open"));copyTip("open");
           return;
        }
        if(CanPlay&&save.Length>0&&page!=3){
@@ -737,11 +735,11 @@ internal sealed partial class ResidentHost {
        unit=Math.Max(.4f,Math.Min(1f,Math.Min(ClientSize.Width/1108f,ClientSize.Height/766f)));
        w=(int)Math.Round(ClientSize.Width/unit);h=(int)Math.Round(ClientSize.Height/unit);
        d["unit"]=unit;d["commonHeader"]=true;d["headerHeight"]=X(65);d["genBox"]=R(27,87,138,40);
-       d["grid"]=R(435,269,w-486,h-429);d["statusBox"]=R(525,h-155,w-576,38);d["statusLink"]=true;
+       d["grid"]=R(435,269,w-486,h-429);d["statusBox"]=R(435,h-155,w-486,38);d["statusLink"]=false;
        d["statusColor"]=warnIdentity||status.Contains("未能")||status.Contains("失败")||status.Contains("锁闪")?0xb23329:0x657082;
        drawing=new DataStateBuilder();frames.Clear();labels.Clear();editing=true;SuspendLayout();
        try{
-          Choice("language",languages,langKeys,region,!busy&&!live,w-156,90,126,34,false);
+          if(page!=3)Choice("language",languages,langKeys,region,!busy&&!live,w-156,90,126,34,false);
           for(int i=0;i<4;i++)gamesBox[i]=R(196+i*131,71,121,72);
           SetStationPhoto(page==1?SiteText(d,"stationPhoto7"):"");
           eggBanner="";
@@ -761,12 +759,8 @@ internal sealed partial class ResidentHost {
              Button("filters",live?"筛选设置":"筛选条件",271,403,98,34,0xffffff,!busy,"link");
              Row(Find("species"),53,445,316,36);
              Row(Find("place"),53,487,316,36);
-             var day=Find("day");var dir=Find("direction");
-             if(day!=null&&dir!=null){
-                Row(day,53,529,152,36,44);
-                Row(dir,217,529,152,36,44);
-             }else if(day!=null)Row(day,53,529,316,36);
-             else if(dir!=null)Row(dir,53,529,316,36);
+             var day=Find("day");
+             if(day!=null)Row(day,53,529,316,36);
              if(HasReadInfo(d)&&live)Button("readInfo7",ReadTitle(d),53,569,112,29,0xffffff,!busy,"plain");
           }else{
              editingId="";
@@ -801,19 +795,26 @@ internal sealed partial class ResidentHost {
              if(HasReadInfo(d))Button("readInfo7",ReadTitle(d),right-98,190,98,35,0xffffff,!busy,"outline");
           }
           Button("columns","表格设置",right-185,229,92,33,0xffffff,!busy,"outline");
-          Button("log7","›  运行日志",435,h-155,88,38,0xffffff,true,"plain");
-          if(CanClearRow)Button("clearRow7","取消选中",right-246,h-106,98,39,0xffffff,true,"outline");
           if(live&&CanPlay){
-             Button("run",page==3?"刷选中 ID":selected>=0&&!observed?"刷选中目标":"按范围刷闪",right-138,h-106,138,39,0x24262b,ok("run")&&!busy);
+             bool canRunSelected=selected>=0&&!observed&&ok("run")&&!busy;
+             Button("run",page==3?"刷选中 ID":"刷选中目标",right-138,h-106,138,39,0x24262b,canRunSelected);
              copyTip("run");
+             if(selected>=0&&!observed&&!busy&&!canRunSelected){
+                var runAct=act("run");
+                string runTip=runAct!=null&&runAct.ContainsKey("tip")?(string)runAct["tip"]:null;
+                if(!string.IsNullOrEmpty(runTip)){
+                   d["status"]=runTip;
+                   d["statusColor"]=0xb23329;
+                }
+             }
           }else{
              Button("run",page==3?"刷选中 ID":"刷选中目标",right-138,h-106,138,39,0x24262b,false);
           }
           if(page==0)CatchButtons(d);else shownPocket=null;
-          keysBox=R(w-119,h-47,100,38);
-          emuBox=R(195,h-47,114,38);
-          saveBox=HasReadInfo(d)?R(320,h-47,160,38):Rectangle.Empty;
-          summaryBox=selected>=0&&selected<count?R(435,h-109,right-(CanClearRow?256:148)-435,46):Rectangle.Empty;
+          keysBox=Rectangle.Empty;
+          emuBox=R(195,h-47,160,38);
+          saveBox=HasReadInfo(d)?R(364,h-47,160,38):Rectangle.Empty;
+          summaryBox=selected>=0&&selected<count?R(435,h-109,right-148-435,46):Rectangle.Empty;
           d["buttons"]=drawing.buttons.ToArray();d["inputs"]=drawing.inputs.ToArray();
        }finally{drawing=null;editing=false;ResumeLayout(false);}
        tips.SetToolTip(this,note);
@@ -831,6 +832,166 @@ internal sealed partial class ResidentHost {
     // Each edition owns a separate search. A blank predicate means "any".
     // Do not disable the editor while the user is replacing its contents.
     string editingId="";
+    int idMode7=1; // 1=表里 ID（默认，与第六世代布局对齐）, 0=六位显示 ID
+    bool lockTid7,lockSid7;
+    int idGender7=0; // 0=男主角, 1=女主角
+    int idLook7=0;   // 0..3 主角形象（4种肤色/发色）
+    void SolveTsv16(){
+       if(busy)return;
+       var fTid=Find("tid");var fSid=Find("sid");var fTsv=Find("tsv");
+       string tidStr=fTid!=null?(string)fTid["value"]??"":"";
+       string sidStr=fSid!=null?(string)fSid["value"]??"":"";
+       string tsvStr=fTsv!=null?(string)fTsv["value"]??"":"";
+       int tVal,sVal;
+       bool hasT=int.TryParse(tidStr.Trim(),out tVal)&&tVal>=0&&tVal<=65535;
+       bool hasS=int.TryParse(sidStr.Trim(),out sVal)&&sVal>=0&&sVal<=65535;
+       bool bothLocked=lockTid7&&lockSid7;
+       if(hasT&&hasS&&bothLocked)tsvStr=((tVal^sVal)>>4).ToString("D4");
+       using(var dlg=new Form{
+          Text="筛选 TSV 与 16 组反算候选",
+          FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,
+          MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.None,ClientSize=new Size(440,468),Font=Face(13),BackColor=Color.White
+       }){
+          var topPanel=new Panel{Dock=DockStyle.Top,Height=76,Padding=new Padding(14,10,14,6),BackColor=Color.White};
+          var lbl=new Label{Text="目标 TSV (0–4095)：",Left=14,Top=14,Width=150,Height=26,TextAlign=ContentAlignment.MiddleLeft};
+          var box=new TextBox{Left=168,Top=13,Width=96,Height=26,MaxLength=4,Text=tsvStr,Enabled=!bothLocked};
+          var applyTsv=new Button{Text="仅设 TSV",Left=276,Top=11,Width=72,Height=30,FlatStyle=FlatStyle.Flat,BackColor=Skin.C(0xffcf42),Enabled=!bothLocked};
+          var clearTsv=new Button{Text="不限",Left=354,Top=11,Width=66,Height=30,FlatStyle=FlatStyle.Flat,BackColor=Skin.C(0xf6f6f5),Enabled=!bothLocked};
+          var tip=new Label{Left=14,Top=46,Width=408,Height=24,ForeColor=Skin.C(0x657082),Font=Face(12)};
+          topPanel.Controls.AddRange(new Control[]{lbl,box,applyTsv,clearTsv,tip});
+
+          var lv=new ListView{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,GridLines=true,MultiSelect=false,Font=Face(13)};
+          lv.Columns.Add("k",36);lv.Columns.Add("表 ID (TID)",106);lv.Columns.Add("里 ID (SID)",106);lv.Columns.Add("六位显示 ID",130);
+          var pickBtn=new Button{Text="选用所选候选（填入表/里 ID）",Dock=DockStyle.Bottom,Height=38,FlatStyle=FlatStyle.Flat,BackColor=Skin.C(0xffcf42),Font=Face(14,true),Enabled=false};
+
+          Action refresh=()=>{
+             lv.Items.Clear();pickBtn.Enabled=false;
+             if(bothLocked){
+                tip.Text="表 ID 与里 ID 均已固定，TSV 为只读："+(hasT&&hasS?((tVal^sVal)>>4).ToString("D4"):"—");
+                return;
+             }
+             if(!lockTid7&&!lockSid7){
+                tip.Text="可直接设 TSV 筛选；若需反算 16 组候选，请先勾选固定表 ID 或里 ID 其一。";
+                return;
+             }
+             bool fixedIsTid=lockTid7;
+             int fixedVal=fixedIsTid?tVal:sVal;
+             bool fixedValid=fixedIsTid?hasT:hasS;
+             int tv;
+             if(!fixedValid){
+                tip.Text="请先在已固定的 "+(fixedIsTid?"表 ID":"里 ID")+" 中填入 0–65535 的整数。";
+                return;
+             }
+             if(!int.TryParse(box.Text.Trim(),out tv)||tv<0||tv>4095){
+                tip.Text="已固定 "+(fixedIsTid?"表 ID "+fixedVal.ToString("D5"):"里 ID "+fixedVal.ToString("D5"))+"，输入 TSV (0–4095) 列出全部 16 组候选：";
+                return;
+             }
+             tip.Text="已按 "+(fixedIsTid?"表 ID "+fixedVal.ToString("D5"):"里 ID "+fixedVal.ToString("D5"))+" + TSV "+tv.ToString("D4")+" 反算出全部 16 组候选：";
+             for(int k=0;k<16;k++){
+                int other=fixedVal^((tv<<4)|k);
+                int tid=fixedIsTid?fixedVal:other;
+                int sid=fixedIsTid?other:fixedVal;
+                uint show=((uint)sid*65536u+(uint)tid)%1000000u;
+                lv.Items.Add(new ListViewItem(new[]{k.ToString(),tid.ToString("D5"),sid.ToString("D5"),show.ToString("D6")}){Tag=other});
+             }
+             if(lv.Items.Count>0){lv.Items[0].Selected=true;pickBtn.Enabled=true;}
+          };
+          box.TextChanged+=(s,e)=>refresh();
+          applyTsv.Click+=(s,e)=>{
+             string t=box.Text.Trim();
+             int tv;
+             if(t.Length>0&&(!int.TryParse(t,out tv)||tv<0||tv>4095)){
+                UnifiedSettings.ShowFriendlyError(dlg,"TSV 格式提示","TSV 请输入 0–4095 的整数，或留空表示不限。",false);return;
+             }
+             Edit("tsv",t);dlg.DialogResult=DialogResult.OK;dlg.Close();
+          };
+          clearTsv.Click+=(s,e)=>{Edit("tsv","");dlg.DialogResult=DialogResult.OK;dlg.Close();};
+          Action pick=()=>{
+             if(lv.SelectedItems.Count==0)return;
+             int chosen=(int)lv.SelectedItems[0].Tag;
+             Edit("tsv",box.Text.Trim());
+             Edit(lockTid7?"sid":"tid",chosen.ToString());
+             dlg.DialogResult=DialogResult.OK;dlg.Close();
+          };
+          pickBtn.Click+=(s,e)=>pick();
+          lv.ItemActivate+=(s,e)=>pick();
+          dlg.Controls.Add(lv);dlg.Controls.Add(topPanel);dlg.Controls.Add(pickBtn);
+          refresh();
+          dlg.ShowDialog(host);
+       }
+    }
+    void OpenPlacePicker7(bool patterns){
+       if(busy)return;
+       var d=DataState();
+       string area=d.ContainsKey("consoleArea")?(string)d["consoleArea"]:"未设置";
+       string pat=d.ContainsKey("consolePattern")?(string)d["consolePattern"]:"未读取";
+       string title=d.ContainsKey("consoleTitle")?(string)d["consoleTitle"]:"未设置";
+       string currentKey=d.ContainsKey("consoleKey")?(string)d["consoleKey"]:"";
+       if(live){
+          ShowNote("主机地区与彩粉蝶",area+" · "+title+"\r\n彩粉蝶 · "+pat+"\r\n\r\n新游戏启动后主机地区与花纹已固定。关闭游戏另开新游戏可重新选择。");
+          return;
+       }
+       var raw=adapter("places",null) as string[][];
+       if(raw==null||raw.Length==0){
+          UnifiedSettings.ShowFriendlyError(host,"主机地区","未能读取 3DS 主机地区列表。",false);return;
+       }
+       // raw[i]: 0=ConsoleId, 1=Country, 2=Region, 3=Pattern, 4=ConsoleName, 5=Nation, 6=City, 7=Form, 8=CountryEn, 9=CityEn, 10=Aliases
+       var ordered=raw.OrderBy(r=>patterns?int.Parse(r[3]):int.Parse(r[0]))
+          .ThenBy(r=>int.Parse(r[1])).ThenBy(r=>int.Parse(r[2])).ToArray();
+       using(var dlg=new Form{
+          Text=patterns?"选择彩粉蝶花纹":"选择主机地区",
+          FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,
+          MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.None,
+          ClientSize=new Size(480,500),Font=Face(13),BackColor=Color.White
+       }){
+          var top=new Panel{Dock=DockStyle.Top,Height=48,Padding=new Padding(10,8,10,6),BackColor=Color.White};
+          var group=new ComboBox{Left=10,Top=10,Width=120,DropDownStyle=ComboBoxStyle.DropDownList};
+          group.Items.Add("全部主机");
+          foreach(var z in raw.Select(r=>r[4]).Distinct())group.Items.Add(z);
+          group.SelectedIndex=0;
+          var search=new TextBox{Left=138,Top=10,Width=330};
+          top.Controls.AddRange(new Control[]{group,search});
+
+          var lb=new ListBox{Dock=DockStyle.Fill,BorderStyle=BorderStyle.FixedSingle,IntegralHeight=false,ItemHeight=26,Font=Face(13)};
+          var okBtn=new Button{Text="确定选择",Dock=DockStyle.Bottom,Height=38,FlatStyle=FlatStyle.Flat,BackColor=Skin.C(0xffcf42),Font=Face(14,true)};
+          var shown=new List<string[]>();
+
+          Action fill=()=>{
+             string g=group.SelectedIndex<=0?"":group.SelectedItem.ToString();
+             string q=search.Text.Trim();
+             lb.BeginUpdate();lb.Items.Clear();shown.Clear();
+             int selIdx=-1;
+             foreach(var r in ordered){
+                if(g.Length>0&&r[4]!=g)continue;
+                string loc=r[5]+(r[6].Length>0?" / "+r[6]:"");
+                string display=patterns?(r[7]+" · "+loc+" · "+r[4]):(loc+" · "+r[4]+" · "+r[7]);
+                if(q.Length>0){
+                   string hay=display+" "+r[8]+" "+r[9]+" "+r[10];
+                   if(hay.IndexOf(q,StringComparison.OrdinalIgnoreCase)<0)continue;
+                }
+                if((r[1]+","+r[2])==currentKey)selIdx=shown.Count;
+                shown.Add(r);
+                lb.Items.Add(display);
+             }
+             lb.EndUpdate();
+             if(selIdx>=0)lb.SelectedIndex=selIdx;
+             else if(lb.Items.Count>0)lb.SelectedIndex=0;
+          };
+          group.SelectedIndexChanged+=(s,e)=>fill();
+          search.TextChanged+=(s,e)=>fill();
+          Action commit=()=>{
+             if(lb.SelectedIndex<0||lb.SelectedIndex>=shown.Count)return;
+             var chosen=shown[lb.SelectedIndex];
+             Edit("consolePlace",chosen[1]+","+chosen[2]);
+             dlg.DialogResult=DialogResult.OK;dlg.Close();
+          };
+          okBtn.Click+=(s,e)=>commit();
+          lb.DoubleClick+=(s,e)=>commit();
+          dlg.Controls.Add(lb);dlg.Controls.Add(top);dlg.Controls.Add(okBtn);
+          fill();
+          dlg.ShowDialog(host);
+       }
+    }
     readonly Dictionary<string,string> previousIds=new Dictionary<string,string>();
     readonly Dictionary<string,string[]> plans=new Dictionary<string,string[]>();
     void ToggleNumber(string id){
@@ -874,6 +1035,8 @@ internal sealed partial class ResidentHost {
           }
           string key=title+":"+picked[0];
           if(picked[3].Length==0)plans.Remove(key);else plans[key]=picked;
+          Edit("planGender",picked[2]);
+          Edit("planName",picked[3]);
           Changed();
        }finally{asking=false;}
     }
@@ -893,19 +1056,71 @@ internal sealed partial class ResidentHost {
     }
     void IdPanel(Data d){
        Button("help","刷取说明",268,190,101,35,0xffffff,!busy,"help");
-       NumberBox("tid","目标表 ID",246);
-       NumberBox("sid","目标里 ID",303);
-       Button("nameOptions","主角起名",53,351,151,38,0xffcf42,CanPlay&&!busy);
+       // Mode switcher aligned to Gen 6 left-card geometry (表里 ID default matches Gen 6)
+       Button("idModePair7","表里 ID",53,228,154,28,idMode7==1?0xffcf42:0xffffff,!busy,idMode7==1?"button":"outline");
+       Button("idModeShow7","六位显示 ID",215,228,154,28,idMode7==0?0xffcf42:0xffffff,!busy,idMode7==0?"button":"outline");
+
+       var fTsv=Find("tsv");
+       string tsvStr=fTsv!=null?(string)fTsv["value"]??"":"";
+       if(idMode7==0){
+          // Mode 1: exact 6-digit Display ID (leading zeros preserved, no wildcards)
+          Row(Find("showId"),53,276,316,38,96);
+          note=CanPlay?"「六位显示 ID」模式：只接受完整 6 位数字（含前导零），不支持通配符。\n打开新游戏，在起名确认页停在「是」按 F8。":"《太阳》和《月亮》暂不支持启动。";
+       }else{
+          // Mode 2: Gen 6-identical TID / SID rows + lock checkbox + live TSV / 16-candidate link
+          var fTid=Find("tid");var fSid=Find("sid");
+          string tidStr=fTid!=null?(string)fTid["value"]??"":"";
+          string sidStr=fSid!=null?(string)fSid["value"]??"":"";
+          bool tidOk=fTid!=null&&(bool)fTid["enabled"]&&!busy;
+          bool sidOk=fSid!=null&&(bool)fSid["enabled"]&&!busy;
+
+          labels.Add(new KeyValuePair<string,Rectangle>("表 ID",R(53,262,92,36)));
+          Button("lockTid7","固定",148,264,68,32,0xffffff,tidOk,"check");drawing.buttons.Last()["on"]=lockTid7;
+          var rT=R(221,262,148,36);int tall=Math.Min(rT.Height-4,Face(15).Height+1);
+          drawing.inputs.Add(new Data{{"key","tid"},{"box",new Rectangle(rT.X+X(9),rT.Y+(rT.Height-tall)/2,rT.Width-X(18),tall)},{"outline",rT},{"text",tidStr},{"enabled",tidOk},{"max",5}});
+
+          labels.Add(new KeyValuePair<string,Rectangle>("里 ID",R(53,302,92,36)));
+          Button("lockSid7","固定",148,304,68,32,0xffffff,sidOk,"check");drawing.buttons.Last()["on"]=lockSid7;
+          var rS=R(221,302,148,36);
+          drawing.inputs.Add(new Data{{"key","sid"},{"box",new Rectangle(rS.X+X(9),rS.Y+(rS.Height-tall)/2,rS.Width-X(18),tall)},{"outline",rS},{"text",sidStr},{"enabled",sidOk},{"max",5}});
+
+          int tVal,sVal;
+          if(int.TryParse(tidStr.Trim(),out tVal)&&tVal>=0&&tVal<=65535&&int.TryParse(sidStr.Trim(),out sVal)&&sVal>=0&&sVal<=65535){
+             string liveTsv=((tVal^sVal)>>4).ToString("D4");
+             if(lockTid7&&lockSid7&&tsvStr!=liveTsv){Edit("tsv",liveTsv);tsvStr=liveTsv;}
+             else if(tsvStr.Length==0)tsvStr=liveTsv;
+          }
+          note=CanPlay?(live?"在起名确认页停在「是」按 F8 读取，再选目标刷号。\n修改条件后自动重筛。":"设置主角名、语言、性别与主机地区。\n点击「打开新游戏」，在起名确认页按 F8。"):"《太阳》和《月亮》暂不支持启动。";
+       }
+
+       // Row at y=348: exact Gen 6 主角起名 gold button + TSV link
+       Button("nameOptions","主角起名",53,348,151,38,0xffcf42,CanPlay&&!busy);
        drawing.buttons.Last()["tip"]="开局前选择语言、性别和姓名。各语言分别保留计划，姓名留空则手动确认。";
-       string[] plan;
-       string caption=plans.TryGetValue(game+":"+region,out plan)?(plan[2]=="1"?"女 · ":"男 · ")+plan[3]:"手动确认";
-       labels.Add(new KeyValuePair<string,Rectangle>(caption,R(218,351,151,38)));
+       if(idMode7==1){
+          string tsvCaption=tsvStr.Length>0?("TSV "+tsvStr.PadLeft(4,'0')+(lockTid7^lockSid7?" · 16候选":"")):((lockTid7^lockSid7)?"反算 16 候选":"筛选 TSV");
+          Button("solveTsv7",tsvCaption,215,348,154,38,0xffffff,!busy,"link");
+       }
+
+       // Shared lower card geometry: 100% aligned to Gen 6 任务卡.cs (IdAdvice=395, IdRange=468, NameY=518, Lang/Gender=568, PlaceRow=613)
        noteBox=R(53,395,316,59);
-       if(!live)note=CanPlay?"新游戏支持简中、英文和日文。\n表里 ID、显示 ID 或 TSV 留空表示不限。":"《太阳》和《月亮》暂不支持启动。\n导入 main 后可查看存档资料。";
        RangeRow(468);
-       Row(Find("showId"),53,520,179,34);
-       Row(Find("tsv"),241,520,128,34);
-       if(HasReadInfo(d)&&live)Button("readInfo7",ReadTitle(d),53,562,112,30,0xffffff,!busy,"plain");
+
+       string[] plan;
+       bool hasPlan=plans.TryGetValue(game+":"+region,out plan)&&plan!=null&&plan.Length>=4&&plan[3].Length>0;
+       if(hasPlan)idGender7=plan[2]=="1"?1:0;
+       labels.Add(new KeyValuePair<string,Rectangle>("主角",R(53,518,54,40)));
+       labels.Add(new KeyValuePair<string,Rectangle>(hasPlan?plan[3]:"未设置",R(106,518,132,40)));
+       Choice("idLook7",new[]{"形象 1","形象 2","形象 3","形象 4"},new[]{"0","1","2","3"},idLook7.ToString(),!busy&&!live,242,520,127,34,false);
+
+       // Language & Gender row (y=568, exact Gen 6 positions)
+       Choice("idLanguage7",languages,langKeys,region,!busy&&!live,53,568,151,38,false);
+       Choice("idGender7",new[]{"男主角","女主角"},new[]{"0","1"},idGender7==1?"1":"0",!busy&&!live,215,568,154,38,false);
+
+       // Console Region & Vivillon Pattern row (y=613, exact Gen 6 PlaceRow positions!)
+       string area=d.ContainsKey("consoleArea")?(string)d["consoleArea"]:"未设置";
+       string pat=d.ContainsKey("consolePattern")?((string)d["consolePattern"]).Replace("花纹",""):"未读取";
+       Button("placeRegion7","主机地区 · "+area+(live?"":" ▾"),53,613,151,31,0xf6f6f5,!busy,"outline");
+       Button("placePattern7","彩粉蝶 · "+pat+(live?"":" ▾"),215,613,154,31,0xf6f6f5,!busy,"outline");
     }
     void Row(Data f,int x,int y,int span,int height=36,int titleWidth=-1){
        if(f==null)return;
@@ -951,15 +1166,28 @@ internal sealed partial class ResidentHost {
           var item=new ChoiceBox7{Name=id};
           item.SelectionChangeCommitted+=(s,e)=>{
              string[] keys;
-             if(item.SelectedIndex>=0&&choiceValues.TryGetValue(id,out keys)&&item.SelectedIndex<keys.Length)Edit(id,keys[item.SelectedIndex]);
+             if(item.SelectedIndex>=0&&choiceValues.TryGetValue(id,out keys)&&item.SelectedIndex<keys.Length){
+                string val=keys[item.SelectedIndex];
+                if(id=="idLanguage7")Edit("language",val);
+                else if(id=="idLook7"){
+                   int lk;if(int.TryParse(val,out lk)&&lk>=0&&lk<=3){idLook7=lk;Edit("look",val);}
+                   Changed();
+                }else if(id=="idGender7"){
+                   idGender7=val=="1"?1:0;
+                   string[] p;
+                   if(plans.TryGetValue(game+":"+region,out p)&&p!=null&&p.Length>=4)p[2]=val;
+                   Edit("planGender",val);
+                   Changed();
+                }else Edit(id,val);
+             }
           };
           control=options[id]=item;Controls.Add(item);
        }
        var picker=(ChoiceBox7)control;
        picker.Highlight=highlight;
        picker.Font=Face(14,highlight);
-       var desc=id=="language"?null:Find(id);
-       picker.AccessibleName=id=="language"?"游戏语言":desc!=null?(string)desc["label"]:id;
+       var desc=id=="language"||id=="idLanguage7"||id=="idGender7"||id=="idLook7"?null:Find(id);
+       picker.AccessibleName=id=="language"||id=="idLanguage7"?"游戏语言":id=="idGender7"?"主角性别":id=="idLook7"?"主角形象":desc!=null?(string)desc["label"]:id;
        drawing.visible.Add(id);choiceValues[id]=values;
        if(!picker.Items.Cast<string>().SequenceEqual(labelsIn)){
           picker.BeginUpdate();
@@ -979,59 +1207,63 @@ internal sealed partial class ResidentHost {
     }
     void MoreOptions(){
        if(busy)return;
-       string[] order={"nature","gender","ability","minv","sync","charm","tid","sid","ivs","stride","attempts","extra"};
-       var extra=order.Where(k=>!(live||save.Length>0)||(k!="tid"&&k!="sid"&&k!="charm")).Select(Find).Where(f=>f!=null).ToArray();
-       if(extra.Length==0){Guide();return;}
-       var wideKeys=new HashSet<string>{"ivs"};
-       using(var popup=new Form{Text=live?"筛选与行动设置":"筛选条件",Name="seventhFilters",FormBorderStyle=FormBorderStyle.FixedDialog,
-          StartPosition=FormStartPosition.CenterParent,ShowInTaskbar=false,Font=Face(14),BackColor=Color.White,ForeColor=Skin.C(0x20252e),
-          MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.None}){
-          var readers=new List<KeyValuePair<string,Func<string>>>();
-          int y=18,col=0;
-          foreach(var f in extra){
-             string key=(string)f["key"],label=(string)f["label"],value=(string)f["value"]??"",kind=(string)f["kind"];
-             bool enabled=(bool)f["enabled"];
-             bool full=wideKeys.Contains(key);
-             if(full&&col==1){y+=44;col=0;}
-             int x=col==0?22:256,wField=full?350:124;
-             Control editor;
-             if(kind=="check"){
-                var chk=new CheckBox{Name=key,AccessibleName=label,Text=label,Checked=value=="1",Enabled=enabled,
-                   Bounds=new Rectangle(x,y+2,208,30),ForeColor=Skin.C(0x20252e),UseMnemonic=false};
-                editor=chk;readers.Add(new KeyValuePair<string,Func<string>>(key,()=>chk.Checked?"1":"0"));
-             }else{
-                popup.Controls.Add(new Label{Bounds=new Rectangle(x,y,88,30),Text=label,TextAlign=ContentAlignment.MiddleLeft,ForeColor=Skin.C(0x657082),UseMnemonic=false});
-                if(kind=="choice"){
-                   var choices=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};
-                   string[] optionsIn=(string[])f["options"],tokens=(string[])f["values"];
-                   choices.Items.AddRange(optionsIn);choices.SelectedIndex=Array.IndexOf(tokens,value);
-                   editor=choices;readers.Add(new KeyValuePair<string,Func<string>>(key,()=>choices.SelectedIndex<0?value:tokens[choices.SelectedIndex]));
-                }else{
-                   var input=new TextBox{Text=value,MaxLength=f.ContainsKey("max")?(int)f["max"]:32};
-                   editor=input;readers.Add(new KeyValuePair<string,Func<string>>(key,()=>input.Text.Trim()));
-                }
-                editor.Name=key;editor.AccessibleName=label;editor.Enabled=enabled;
-                editor.Bounds=new Rectangle(x+90,y+2,wField,28);
-             }
-             popup.Controls.Add(editor);
-             if(full){y+=44;col=0;}
-             else if(col==0)col=1;
-             else{y+=44;col=0;}
+       var fShiny=Find("shiny");var fNature=Find("nature");var fGender=Find("gender");
+       var fAbility=Find("ability");var fIvs=Find("ivs");var fRange=Find("range");
+       var fSpecies=Find("species");
+       var spec=new UnifiedFilterForm.Spec{
+          OnlyShiny=fShiny==null||((string)fShiny["value"]??"1")=="1",
+          ShinyLocked=fShiny!=null&&!(bool)fShiny["enabled"]&&((string)fShiny["value"]??"")=="0",
+          ShowSpecies=fSpecies!=null,
+          SpeciesOptions=fSpecies!=null?(string[])fSpecies["options"]:new[]{"不限"},
+          SpeciesIndex=fSpecies!=null?Math.Max(0,Array.IndexOf((string[])fSpecies["values"],(string)fSpecies["value"]??"")):0,
+          ShowGender=fGender!=null,
+          GenderOptions=fGender!=null?(string[])fGender["options"]:new[]{"不限"},
+          GenderIndex=fGender!=null?Math.Max(0,Array.IndexOf((string[])fGender["values"],(string)fGender["value"]??"")):0,
+          ShowAbility=fAbility!=null,
+          AbilityOptions=fAbility!=null?(string[])fAbility["options"]:new[]{"不限"},
+          AbilityIndex=fAbility!=null?Math.Max(0,Array.IndexOf((string[])fAbility["values"],(string)fAbility["value"]??"")):0,
+          ShowRange=fRange!=null,
+          ShowHiddenPower=false
+       };
+       if(fRange!=null){
+          string rv=((string)fRange["value"]??"").Trim();
+          var rp=rv.Split('-');
+          int lo=0,hi=100000;
+          if(rp.Length==2){int.TryParse(rp[0].Trim(),out lo);int.TryParse(rp[1].Trim(),out hi);}
+          else if(int.TryParse(rv,out hi))lo=0;
+          spec.MinAdvance=lo;spec.MaxAdvance=hi;
+       }
+       if(fNature!=null){
+          string nv=(string)fNature["value"]??"";
+          foreach(var tok in nv.Split(new[]{',',' '},StringSplitOptions.RemoveEmptyEntries)){
+             int idx;if(int.TryParse(tok,out idx)&&idx>=0&&idx<25)spec.Natures[idx]=true;
           }
-          if(col==1)y+=44;
-          var help=new Label{Text=live&&Find("attempts")!=null?"个体值按 HP/攻/防/特攻/特防/速填写（可用 * 或区间）。\r\n"+(Find("stride")==null?"":"单程 8–150 帧，")+"最多尝试 1–500 次；表里 ID 与护符自动读取。":"个体值按 HP/攻/防/特攻/特防/速填写（空格分隔，留空不限）。\r\n导入 main 存档后表里 ID 与闪耀护符会自动同步。",
-             Bounds=new Rectangle(22,y+4,444,50),ForeColor=Skin.C(0x657082),Font=Face(13)};
-          var ok=new Button{Name="apply",Text="应用筛选",BackColor=Skin.C(0xffcf42),ForeColor=Skin.C(0x20252e),Font=Face(14,true),
-             DialogResult=DialogResult.OK,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand,Bounds=new Rectangle(352,y+62,114,38)};
-          ok.FlatAppearance.BorderSize=0;
-          var cancel=new Button{Text="取消",BackColor=Color.White,ForeColor=Skin.C(0x20252e),Font=Face(14),
-             FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand,Bounds=new Rectangle(236,y+62,104,38),DialogResult=DialogResult.Cancel};
-          cancel.FlatAppearance.BorderColor=Skin.C(0xdddeda);
-          popup.ClientSize=new Size(488,y+116);
-          popup.Controls.AddRange(new Control[]{help,ok,cancel});popup.CancelButton=cancel;popup.AcceptButton=ok;
-          if(popup.ShowDialog(host)==DialogResult.OK){
-             foreach(var pair in readers)Edit(pair.Key,pair.Value());
+       }
+       if(fIvs!=null){
+          var parts=((string)fIvs["value"]??"").Split(new[]{' ','/','\t'},StringSplitOptions.RemoveEmptyEntries);
+          for(int i=0;i<Math.Min(6,parts.Length);i++){
+             string t=parts[i];if(t=="*")continue;
+             var ab=t.Split('-');int a,b;
+             if(ab.Length==2&&int.TryParse(ab[0],out a)&&int.TryParse(ab[1],out b)){spec.IvMin[i]=a;spec.IvMax[i]=b;}
+             else if(int.TryParse(t,out a)){spec.IvMin[i]=a;spec.IvMax[i]=a;}
           }
+       }
+       using(var dlg=new UnifiedFilterForm(spec,"筛选条件")){
+          dlg.ShowDialog(host);
+          if(fShiny!=null&&!spec.ShinyLocked)Edit("shiny",spec.OnlyShiny?"1":"0");
+          if(fSpecies!=null){var vals=(string[])fSpecies["values"];if(spec.SpeciesIndex>=0&&spec.SpeciesIndex<vals.Length)Edit("species",vals[spec.SpeciesIndex]);}
+          if(fGender!=null){var vals=(string[])fGender["values"];if(spec.GenderIndex>=0&&spec.GenderIndex<vals.Length)Edit("gender",vals[spec.GenderIndex]);}
+          if(fAbility!=null){var vals=(string[])fAbility["values"];if(spec.AbilityIndex>=0&&spec.AbilityIndex<vals.Length)Edit("ability",vals[spec.AbilityIndex]);}
+          if(fNature!=null){
+             var picked=Enumerable.Range(0,25).Where(i=>spec.Natures[i]).Select(i=>i.ToString()).ToArray();
+             Edit("nature",picked.Length==0?"":string.Join(",",picked));
+          }
+          if(fIvs!=null){
+             var ivStr=Enumerable.Range(0,6).Select(i=>spec.IvMin[i]==0&&spec.IvMax[i]==31?"*":spec.IvMin[i]==spec.IvMax[i]?spec.IvMin[i].ToString():spec.IvMin[i]+"-"+spec.IvMax[i]);
+             Edit("ivs",string.Join(" ",ivStr));
+          }
+          if(fRange!=null)Edit("range",spec.MinAdvance+"-"+spec.MaxAdvance);
+          if(live&&held)Command("enterRange",null);
        }
     }
     void TextOn(Graphics g,string text,Rectangle rect,int px=14,int color=0x20252e,bool bold=false,bool wrap=false,TextFormatFlags align=TextFormatFlags.Left){
@@ -1141,16 +1373,18 @@ internal sealed partial class ResidentHost {
        string verLabel=(gi>=0?titles[gi]:game)+" · "+langLabel;
        TextOn(g,verLabel,R(47,cy-18,136,36),13,0x657082);
        TextOn(g,"/",R(183,cy-18,12,36),13,0xb6b9be);
-       TextOn(g,"3DS  Azahar ▾",R(199,cy-18,108,36),13,emuHover?0x20252e:0x657082);
+       string apiTag="Azahar · "+GraphicsProbe.ApiLabel(host.GetGraphicsApi(7));
+       var emuLive=ResidentHost.ActiveEmulatorInfo();
+       if(emuLive!=null&&emuLive.ContainsKey("generation")&&emuLive["generation"] is int&&(int)emuLive["generation"]==7&&emuLive.ContainsKey("actualApiName")){
+          apiTag="Azahar · "+(emuLive["actualApiName"] as string??"");
+       }
+       TextOn(g,apiTag+" ▾",R(199,cy-18,136,36),13,emuHover?0x20252e:0x657082);
        string boundFooter=CanPlay?ResidentHost.LocalGamePath7(game):"";
        if(save.Length>0||boundFooter.Length>0){
-          TextOn(g,"|",R(310,cy-18,12,36),13,0xb6b9be);
+          TextOn(g,"|",R(338,cy-18,12,36),13,0xb6b9be);
           string rightNote=save.Length>0?save:Path.GetFileName(boundFooter);
-          TextOn(g,rightNote,R(324,cy-18,165,36),13,saveHover?0x20252e:0x657082);
+          TextOn(g,rightNote,R(352,cy-18,155,36),13,saveHover?0x20252e:0x657082);
        }
-       var kb=Icon("Keyboardmuted");
-       if(kb!=null)g.DrawImage(kb,R(w-112,cy-9,17,17));
-       TextOn(g,"键位对照",R(w-89,cy-18,77,36),13,keysHover?0x20252e:0x657082);
     }
     void Cover(Graphics g,Rectangle box,int index){
        if(covers[index]==null){

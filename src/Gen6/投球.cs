@@ -63,8 +63,8 @@ partial class Pilot {
        string name=ball6>0?Hunt.WildBallName6(ball6):"选择球种";
        SharedCommand("ballKind",name,new Rectangle(left,y,pick,33),White,()=>BallRequest6(true,stamp,choice),can&&(menu||choices6.Length!=0),"dropdown");
        commonButtons.Last()["tip"]=menu?"暂停并核对当前战斗中的背包。":"可按存档预选，投球前会重新核对背包。";
-       SharedCommand("oneClickCatch","一键捕捉 · 1 球",new Rectangle(right-width,y,width,33),Gold,()=>BallRequest6(false,stamp,choice),menu&&ball6>0,"button");
-       commonButtons.Last()["tip"]=menu?"按当前球种投一次，结果由游戏判定。":"请在单只野生宝可梦的战斗菜单投球。";
+       SharedCommand("oneClickCatch","一键捕捉",new Rectangle(right-width,y,width,33),Gold,()=>BallRequest6(false,stamp,choice),menu&&ball6>0,"button");
+       commonButtons.Last()["tip"]=menu?"挣脱后自动回档变帧重试，仅消耗 1 颗所选球。":"请在单只野生宝可梦的战斗菜单投球。";
        return Math.Max(0,(int)Math.Floor((left-10)/unit));
     }
     bool Here6(Save owner,Retro engine){
@@ -133,15 +133,6 @@ partial class Pilot {
           app.Status("已暂停，已核对当前背包。");
           if(pick){PickBall6(owner,engine,work);return;}
           if(ball6!=number||!verified.Contains(number)||work.WildBallCount6(number)<1){app.Status("当前背包没有所选球，请重新选择。未投球。");return;}
-          if(number==1){
-             confirming6=true;
-             try{
-                if(MessageBox.Show(TopLevelControl,"要对眼前的野生宝可梦使用一颗大师球吗？","确认使用大师球",
-                    MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){
-                   app.Status("已取消使用大师球，游戏保持暂停。");return;
-                }
-             }finally{confirming6=false;}
-          }
           if(request!=ballEpoch6||!Here6(owner,engine)||!app.opened||!app.paused||number!=ball6||
              engine.Ticks!=tick||!Hunt.WildMenu6(engine.Frame))return;
           string battle=work.WildCatchKey6;

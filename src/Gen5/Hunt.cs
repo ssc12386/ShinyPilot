@@ -746,14 +746,6 @@ sealed partial class Hunt {
      else if(n==below)phaseHigh=Math.Min(phaseHigh,phase);
      n=initial;continue;
     }
-#if GEN345
-    if(ShadowSite5&&actual.P!=null&&actual.Shiny>=0&&actual.Shiny<8){
-     success=true;
-     try{Check();}catch(OperationCanceledException){throw new WildKept("停止时已在鸟影遇到闪光，已保留战斗，请手动操作。");}
-     if(!goal.Matches(actual)||goal.WildPlan&&!SameShadowDraw5(goal,actual))
-      throw new WildKept("已在鸟影遇到闪光"+Gen5.Name(actual.P.Species)+"（PID "+actual.P.Pid.ToString("X8")+"），已保留战斗，请手动接管。未登记命中。");
-    }else
-#endif
     Check();
     if(goal.Side==1&&actual.Other!=null)actual=actual.Reverse();
     if(goal.Matches(actual)

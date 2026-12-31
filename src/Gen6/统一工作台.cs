@@ -45,16 +45,12 @@ partial class Pilot {
  }
  void SyncScreen(bool focus){
    if(focus)screenHidden=false;
-   if(screenHidden||suiteAway||!opened||IsDisposed||Disposing||!Visible||workspace==null)return;
+   if(suiteAway||!opened||IsDisposed||Disposing||!Visible||workspace==null)return;
+   if(game==null||game.PilotWindow==null)return;
    var owner=TopLevelControl as Form;
    if(owner==null||owner==this||!owner.Visible)return;
-   if(screenPane==null||screenPane.IsDisposed)screenPane=new DeskScreen(this);
-   if(!screenPane.Visible){screenPane.Place(owner);screenPane.Show(owner);}
-   screenPane.RefreshMode();
-   if(focus){
-      if(screenPane.WindowState==FormWindowState.Minimized)screenPane.WindowState=FormWindowState.Normal;
-      screenPane.BringToFront();screenPane.Activate();FocusGame();
-   }
+   if(focus)docking.Show(owner,game.PilotWindow,6);
+   else docking.Follow(owner,game.PilotWindow,6);
  }
  sealed partial class PilotWorkspace:Control {
    const int Gen=6;
@@ -198,7 +194,7 @@ partial class Pilot {
       app.heading.Visible=true;app.grid.Visible=!SharedDesk;
       int n=app.SingleIdHit?1:app.rows.Count;
       if(app.table.VirtualListSize!=n)app.table.VirtualListSize=n;
-      app.table.Fit();app.table.PickingLocked=app.busy;
+      app.table.Fit();app.table.PickingLocked=app.busy||app.staleRows;
       bool empty=n==0||app.busy&&!app.ReadingScent;
       // An empty native list can cover the text that explains a pause.
       // Keep its column heading but give the body to the guidance label.
@@ -280,21 +276,15 @@ partial class Pilot {
      if(Player!=null||app.opened)Add(m.Items,"查看存档信息",app.Info);
      m.Items.Add(new ToolStripSeparator());
      Add(m.Items,"历史记录",()=>app.Tools(1));
-     Add(m.Items,"运行日志",RunLog);
      Pop(m);
    }
    void SettingsMenu(){
      var m=Menu();
      Add(m.Items,"键位对照",KeysGuide);
      if(!Live){
-       Add(m.Items,"高清双屏（2 倍渲染）",()=>{
-         app.highResolution=!app.highResolution;
-         app.Status(app.highResolution?"下次启动使用 2 倍分辨率。":"下次启动使用原生分辨率。");
-       },app.highResolution);
        Add(m.Items,"选择本地游戏文件…",app.PickRom);
      }
      Add(m.Items,"全部站位与宝可梦",()=>app.Tools(0));
-     Add(m.Items,"选项",app.CompactMenu);
      Pop(m);
    }
    void KeysGuide(){app.Tools(2);}

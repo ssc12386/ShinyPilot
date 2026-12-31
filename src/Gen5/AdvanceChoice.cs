@@ -66,9 +66,9 @@ partial class Window {
 #endif
  }}
  string AdvanceCaption{get{
-  if(!UsesAdvanceChoice)return FixedAdvanceLabel;
+  if(!UsesAdvanceChoice)return "";
   int n=ExplicitAdvance;
-  return n==2?YesBird:n==1?NoBird:n>2?"电话 · 第 "+(n-2)+" 行":"选择推进方式";
+  return n==2?"聒噪鸟":"独立式推进";
  }}
  void SetExplicitAdvance(int n){
   if(busy||n<1||n==ExplicitAdvance)return;
@@ -97,6 +97,7 @@ partial class Window {
     int i=rows.IndexOf(saved);
     if(i>=0&&!Object.ReferenceEquals(Selected(),saved))SelectRow(i);
     Note("已切换到聒噪鸟。继续刷选中目标即可。");
+    Sync();
    });
    return;
   }
@@ -108,28 +109,16 @@ partial class Window {
   string message=n==2?"聒噪鸟推进 · 将检查位置和录音。":n==1?"读内存推进 · 自动读乱数、控制等待和按键。":"电话推进 · 第 "+(n-2)+" 行。";
   Note(had?message+"请重新读取当前位置。":message);
   Sync();
+  RefreshWorkspace();
  }
  bool EnsureAdvanceChoice(){
 #if FOURTH
   RestoreRouteAdvance();
 #endif
-  if(!UsesAdvanceChoice||ExplicitAdvance!=0)return true;
-  using(var d=new Form{Text="选择推进方式",BackColor=Color.White,FormBorderStyle=FormBorderStyle.FixedDialog,
-    ClientSize=new Size(522,224),StartPosition=FormStartPosition.CenterParent,ShowInTaskbar=false,MaximizeBox=false,MinimizeBox=false}){
-   var title=new Label{Text="这次用哪种方式推进？",Font=Skin.Font(13,true),ForeColor=Skin.Ink,AutoSize=false};
-   title.SetBounds(22,20,480,32);d.Controls.Add(title);
-   var help=new Label{Text="聒噪鸟推进　带一只录过音的聒噪鸟和任意另一只，位置不限。\r\n读内存推进　自动读乱数、等候和按键，不用聒噪鸟，不改内存。",
-    Font=Skin.Font(10),ForeColor=Skin.Muted,AutoSize=false};
-   help.SetBounds(23,65,481,63);d.Controls.Add(help);
-   int choice=0;
-   var a=new PaceOption(YesBird,()=>{choice=2;d.DialogResult=DialogResult.OK;});
-   var b=new PaceOption(NoBird,()=>{choice=1;d.DialogResult=DialogResult.OK;});
-   a.SetBounds(23,143,230,51);b.SetBounds(269,143,230,51);
-   d.Controls.Add(a);d.Controls.Add(b);
-   if(d.ShowDialog(this)!=DialogResult.OK||choice==0)return false;
-   SetExplicitAdvance(choice);
-   return true;
-  }
+  if(!UsesAdvanceChoice)return true;
+  // Unified Spec 5.4: Unchecked defaults directly to non-Chatot (independent) advance; never auto-checks Chatot.
+  if(ExplicitAdvance==0)SetExplicitAdvance(1);
+  return true;
  }
  sealed class PaceOption:Button {
   bool marked,over;
@@ -160,16 +149,25 @@ partial class Window {
  }
  sealed partial class PilotWorkspace {
   Panel advanceBand;
-  Label paceHeading;
-  PaceOption withBird,withoutBird;
+  CheckBox chatotCheck;
+  bool syncingChatot;
   void CreateAdvanceBand(){
-   advanceBand=new Panel{BackColor=Color.White,Name="advanceChoices",AccessibleName="推进方式"};
-   paceHeading=new Label{ForeColor=C(Ink),Font=FontAt(14,false),TextAlign=ContentAlignment.MiddleLeft};
-   withBird=new PaceOption(YesBird,()=>SafeRun(()=>app.SetExplicitAdvance(2)));
-   withoutBird=new PaceOption(NoBird,()=>SafeRun(()=>app.SetExplicitAdvance(1)));
-   advanceBand.Controls.AddRange(new Control[]{paceHeading,withBird,withoutBird});
-   app.tips.SetToolTip(withBird,"只需一只录过音的聒噪鸟和任意另一只，位置不限。工具会切换能力页并核对实际乱数。");
-   app.tips.SetToolTip(withoutBird,"自动读取实际乱数，根据场景等候或按键。不用聒噪鸟，不改写内存。静止场景可能无法推进。");
+   advanceBand=new Panel{BackColor=Color.White,Name="advanceChoices",AccessibleName="聒噪鸟"};
+   chatotCheck=new CheckBox{
+    Name="useChatot",Text="聒噪鸟",AutoSize=false,
+    Font=FontAt(14,false),ForeColor=C(Ink),BackColor=Color.White,
+    Cursor=Cursors.Hand,CheckAlign=ContentAlignment.MiddleLeft
+   };
+   chatotCheck.CheckedChanged+=(s,e)=>{
+    if(syncingChatot)return;
+    bool want=chatotCheck.Checked;
+    SafeRun(()=>app.SetExplicitAdvance(want?2:1));
+    syncingChatot=true;
+    chatotCheck.Checked=app.ExplicitAdvance==2;
+    syncingChatot=false;
+   };
+   advanceBand.Controls.Add(chatotCheck);
+   app.tips.SetToolTip(chatotCheck,"手动勾选以使用录过音的聒噪鸟推进（默认不勾选，按独立式推进）。缺失聒噪鸟或录音时报错。");
   }
   void PlaceAdvanceBand(int cw,int ch,bool hidden){
    if(advanceBand==null)CreateAdvanceBand();
@@ -177,42 +175,25 @@ partial class Window {
    app.RestoreRouteAdvance();
    app.advanceLabel.Visible=app.advancePicker.Visible=false;
 #endif
-   if(hidden||Page==3){advanceBand.Visible=false;return;}
+   bool choose=app.UsesAdvanceChoice;
+   if(hidden||Page==3||!choose){advanceBand.Visible=false;return;}
    advanceBand.Enabled=!app.busy;
-   bool header=Live&&!desk,choose=app.UsesAdvanceChoice;
+   bool header=Live&&!desk;
    Rectangle bounds;
    Control owner;
    if(header){
-    int right=app.continueBalls.Visible?app.continueBalls.Left-12:cw-151;
-    bool mini=app.compact;
-    if(mini&&app.expandResults.Visible)right=Math.Min(right,app.expandResults.Left-8);
-    int left=mini?8:231;
-    int width=Math.Min(308,right-left);
-    if(width<184){advanceBand.Visible=false;return;}
-    int x=mini?left:right-width;
-    if(mini&&app.trainerInfo.Visible){
-     app.trainerInfo.Left=x+width+8;
-     app.trainerInfo.Width=Math.Max(0,right-app.trainerInfo.Left);
-    }else if(app.trainerInfo.Right>x-8)app.trainerInfo.Width=Math.Max(0,x-8-app.trainerInfo.Left);
-    if(app.trainerInfo.Width<75)app.trainerInfo.Visible=false;
-    owner=app.header;bounds=new Rectangle(x,mini?2:12,width,mini?35:38);
+    int right=cw-151;
+    int width=116;
+    owner=app.header;bounds=new Rectangle(Math.Max(8,right-width),app.compact?2:12,width,app.compact?35:38);
    }else{
-    owner=this;bounds=R(53,desk?492:h-119,316,40);
+    owner=this;bounds=R(53,desk?492:h-119,140,36);
    }
    if(advanceBand.Parent!=owner){advanceBand.Visible=false;advanceBand.Parent=owner;advanceBand.BringToFront();}
    if(advanceBand.Bounds!=bounds)advanceBand.Bounds=bounds;
-   int n=app.ExplicitAdvance;
-   int label=choose?(bounds.Width>=286?70:bounds.Width>=260?52:0):bounds.Width;
-   int half=(bounds.Width-label-6)/2;
-   paceHeading.Text=!choose?app.FixedAdvanceLabel:n>2?"电话 "+(n-2):label>=70?"推进方式":"推进";
-   paceHeading.SetBounds(0,0,label,bounds.Height);
-   paceHeading.ForeColor=C(choose?Ink:Dim);
-   withBird.Visible=withoutBird.Visible=choose;
-   if(choose){
-    withBird.Marked=n==2;withoutBird.Marked=n==1||n>2;
-    withBird.SetBounds(label,1,half,bounds.Height-2);
-    withoutBird.SetBounds(label+half+6,1,bounds.Width-label-half-6,bounds.Height-2);
-   }
+   chatotCheck.SetBounds(0,0,bounds.Width,bounds.Height);
+   syncingChatot=true;
+   chatotCheck.Checked=app.ExplicitAdvance==2;
+   syncingChatot=false;
    advanceBand.Visible=true;
   }
  }

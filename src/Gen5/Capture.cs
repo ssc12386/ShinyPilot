@@ -22,7 +22,7 @@ static class BallCapture {
    case "FAIL CANCEL":return "已停止捕捉，已交还操作。";
    case "FAIL BATTLE":case "FAIL MENU":return "请在单只野生宝可梦的战斗中，停在能点「背包」的指令画面。";
    case "FAIL CHANGED":return "对手或战斗画面发生变化，已停止投球。";
-   case "FAIL SAME_ROLL":return "已试过不同出手时机，捕捉判定仍相同，已回到投球前。可换球或勾选「挣脱后续投」。";
+   case "FAIL SAME_ROLL":return "已尝试多种合法出手时机，捕捉判定仍相同，已安全回到投球前（未消耗球）。请换球、削血或手动操作。";
    case "FAIL UNKNOWN_ROLL":return "无法确认新的捕捉判定，已回到投球前。请换球或手动操作。";
    case "FAIL EXHAUST":return "本轮所选球已用完，未确认捕捉成功，已回到投球前。";
    case "FAIL MASTER":return "未确认大师球捕捉结果，已回到投球前。";
@@ -81,11 +81,11 @@ static class BallCapture {
     string mode="";
     while(true){
      token.ThrowIfCancellationRequested();
-     progress(label+"  ·  "+(restores>0&&used==0?"正在校准下一球时机":"第 "+(attempts+1).ToString("N0")+" 次投球")+mode);
+     progress("正在一键捕捉（"+label+"）…");
      status=p.Call("CATCH THROW");
      if(status=="CAUGHT "+pid){
       checkpoint=false;
-      return "捕捉成功！使用"+label+"，共尝试 "+(attempts+1).ToString("N0")+" 次，消耗 "+(used+1)+" 颗。请接手完成后续对话。";
+      return "捕捉成功！使用"+label+"，净消耗 1 颗。请接手完成后续对话。";
      }
      if(status=="NEXT "+pid){attempts++;used++;mode="  ·  继续投球";continue;}
      if(status=="RETRY "+pid){attempts++;restores++;used=0;mode="  ·  已读回同一只";continue;}
@@ -99,7 +99,10 @@ static class BallCapture {
      return Reason(status);
     }
    }finally{
-    try{if(checkpoint&&p.Live)p.Call("CATCH RESET");}
+    try{
+     // Unified Spec 6.4: Manual Stop keeps live screen without rolling back.
+     if(checkpoint&&!token.IsCancellationRequested&&p.Live)p.Call("CATCH RESET");
+    }
     finally{try{File.Delete(flag);}catch(IOException){}}
    }
   }
@@ -120,25 +123,62 @@ partial class Window {
   ballChoice=List(header,10,32);ballChoice.Name="captureBall";
   ballChoice.AccessibleName="捕捉球种";ballChoice.MaxDropDownItems=12;
   catchNow=Btn(header,"",StartCatch,true);catchNow.Text="一键捕捉";catchNow.Name="oneClickCatch";
-  tips.SetToolTip(ballChoice,"选择要使用的球。只会投出背包中已有的指定球种。");
-  tips.SetToolTip(catchNow,"在单只野生宝可梦的战斗指令画面使用。点停止可回到投球前。默认失败后读回并校准，判定不变就停止。勾选「挣脱后续投」会在下一回合继续用球。");
+  tips.SetToolTip(ballChoice,"选择要使用的球。仅显示当前背包库存大于 0 的球种与数量。");
+  tips.SetToolTip(catchNow,"在单只野生宝可梦的战斗指令画面使用。挣脱后自动回到投球前并变化时机，净消耗 1 颗球。点停止保留当前实时画面。");
   FormClosed+=(s,e)=>ballChoice.Dispose();
+ }
+ internal bool catchInBattle;
+ string lastBallListKey;
+ long lastBallPollTick;
+ internal void RefreshLiveBalls(bool force=false){
+  if(!p.Live||busy||p.Held||ballChoice==null||ballChoice.IsDisposed){
+   catchInBattle=false;
+   return;
+  }
+  long now=Environment.TickCount;
+  if(!force&&Math.Abs(now-lastBallPollTick)<450)return;
+  lastBallPollTick=now;
+  try{
+   string resp=p.Call("CATCH LIST");
+   if(string.IsNullOrEmpty(resp)||!resp.StartsWith("LIST ")){catchInBattle=false;return;}
+   if(resp==lastBallListKey)return;
+   lastBallListKey=resp;
+   string body=resp.Substring(5).Trim();
+   int sp=body.IndexOf(' ');
+   string flag=sp<0?body:body.Substring(0,sp);
+   string items=sp<0?"":body.Substring(sp+1).Trim();
+   catchInBattle=flag=="1";
+   int preserve=ballCodes!=null&&ballChoice.SelectedIndex>=0&&ballChoice.SelectedIndex<ballCodes.Length?ballCodes[ballChoice.SelectedIndex]:4;
+   var codes=new System.Collections.Generic.List<int>();
+   var labels=new System.Collections.Generic.List<string>();
+   if(catchInBattle&&items.Length>0){
+    foreach(string part in items.Split(',')){
+     int colon=part.IndexOf(':');
+     int id,qty;
+     if(colon>0&&int.TryParse(part.Substring(0,colon),out id)&&int.TryParse(part.Substring(colon+1),out qty)&&qty>0){
+      int idx=Array.IndexOf(BallCapture.Types,id);
+      if(idx>=0){codes.Add(id);labels.Add(BallCapture.Labels[idx]+" ×"+qty);}
+     }
+    }
+   }
+   ballCodes=codes.ToArray();
+   int sel=Array.IndexOf(ballCodes,preserve);
+   if(sel<0&&ballCodes.Length>0)sel=0;
+   Fill(ballChoice,labels,sel);
+   if(workspace!=null)workspace.InvalidateCatch();
+  }catch(Exception){catchInBattle=false;}
  }
  void LayoutCatch(bool on){
   bool show=on&&!busy&&!p.Held;
-  continueBalls.Visible=ballChoice.Visible=catchNow.Visible=show;
+  continueBalls.Visible=false;
+  ballChoice.Visible=catchNow.Visible=show;
   if(!show)return;
 #if FOURTH
-  bool apricorn=p.Game!=null&&p.Game.Johto;
   if(compact)exportNow.SetBounds(ClientSize.Width-121,3,113,33);
-#else
-  bool apricorn=false;
 #endif
-  if(ballCodes==null||(ballCodes.Length>14)!=apricorn){
-   int preserve=ballCodes!=null&&ballChoice.SelectedIndex>=0?ballCodes[ballChoice.SelectedIndex]:4;
-   ballCodes=BallCapture.Types.Where(v=>apricorn||v<492).ToArray();
-   Fill(ballChoice,ballCodes.Select(v=>BallCapture.Labels[Array.IndexOf(BallCapture.Types,v)]),Array.IndexOf(ballCodes,preserve));
-  }
+  RefreshLiveBalls();
+  bool canCatch=catchInBattle&&ballCodes!=null&&ballCodes.Length>0;
+  ballChoice.Enabled=catchNow.Enabled=canCatch;
   int x=exportNow.Left-(compact?212:242);
   continueBalls.SetBounds(x-109,exportNow.Top,106,exportNow.Height);
   ballChoice.SetBounds(x,compact?3:15,compact?98:114,32);
@@ -160,7 +200,7 @@ partial class Window {
  void StartCatch(){
   if(!p.Live||busy||p.Held||ballChoice.SelectedIndex<0||ballCodes==null||ballChoice.SelectedIndex>=ballCodes.Length)return;
   int type=ballCodes[ballChoice.SelectedIndex];
-  bool again=continueBalls.Checked;
+  bool again=false;
   const string label="正在捕捉";
 #if FOURTH
   cancel=new CancellationTokenSource();

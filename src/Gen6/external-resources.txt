@@ -122,7 +122,6 @@ kalos-native-ches.png
 kalos-native-fox.png
 kalos-native-froak.png
 mud.png
-native.azahar_libretro.dll
 native.digests
 native.libzstd.dll
 nursery-ask-ao-en.png

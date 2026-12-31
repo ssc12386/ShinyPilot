@@ -141,14 +141,43 @@ partial class Window {
   readonly Panel strip;
   readonly Label state;
   readonly Button keys,save,close;
-  bool placing;
+  readonly MenuStrip topMenu;
+  bool placing,fullscreen;
+  Rectangle normalBounds;
+  FormBorderStyle normalStyle;
   string mode;
+  int GenNumber { get {
+#if FOURTH
+   return 4;
+#else
+   return 5;
+#endif
+  }}
   public GamePane(Window w){
    app=w;
    Name="GameWindow";Text="游戏画面";Icon=w.Icon;Font=Skin.Font(10);
    StartPosition=FormStartPosition.Manual;AutoScaleMode=AutoScaleMode.None;
    MinimumSize=new Size(344,535);BackColor=Skin.C(0x131d2d);
    DoubleBuffered=true;KeyPreview=true;
+   topMenu=new MenuStrip{BackColor=Color.White,ForeColor=Skin.Ink,Font=Skin.Font(9),Dock=DockStyle.Top};
+   var optMenu=new ToolStripMenuItem("选项");
+   var spdMenu=new ToolStripMenuItem("加速");
+   foreach(int mul in new[]{1,2,4,8,0}){
+    int m=mul;
+    var item=new ToolStripMenuItem(m==0?"不限速":m+" 倍");
+    item.Click+=(s,e)=>{
+     foreach(ToolStripMenuItem mi in spdMenu.DropDownItems)mi.Checked=mi==item;
+     UnifiedSettings.Current.ManualSpeed=m;
+     UnifiedSettings.Current.Save();
+     if(w.p.Live)w.p.SyncSpeedSettings();
+    };
+    item.Checked=UnifiedSettings.Current.ManualSpeed==m;
+    spdMenu.DropDownItems.Add(item);
+   }
+   optMenu.DropDownItems.Add(spdMenu);
+   topMenu.Items.Add(optMenu);
+   Controls.Add(topMenu);
+   MainMenuStrip=topMenu;
    strip=new Panel{BackColor=Color.White};
    state=new Label{BackColor=Color.White,ForeColor=Skin.Ink,TextAlign=ContentAlignment.MiddleCenter};
    Controls.Add(strip);strip.Controls.Add(state);
@@ -171,10 +200,12 @@ partial class Window {
     if(w.busy||w.p.Held)w.StopOrResume();
     else w.CloseGameFromPane();
    });
+   ResizeEnd+=(s,e)=>{if(!fullscreen&&WindowState==FormWindowState.Normal)UnifiedSettings.SaveWindowRect("Gen"+GenNumber,Bounds);};
    SizeChanged+=(s,e)=>{if(WindowState==FormWindowState.Minimized)w.ReleaseGameKeys();else RefreshMode(true);};
    Activated+=(s,e)=>{if(w.p.Live&&!w.p.Held&&!w.busy&&w.ds.Enabled)w.ds.Focus();};
    Deactivate+=(s,e)=>{if(!w.IsDisposed&&!w.Disposing)w.ReleaseGameKeys();};
    FormClosing+=(s,e)=>{
+    if(!fullscreen&&WindowState==FormWindowState.Normal)UnifiedSettings.SaveWindowRect("Gen"+GenNumber,Bounds);
     if(e.CloseReason!=CloseReason.UserClosing||w.IsDisposed||w.Disposing)return;
 #if !FOURTH
     if(w.hostExitWork==w.workId||w.closing||w.confirmingClose){e.Cancel=true;return;}
@@ -201,21 +232,40 @@ partial class Window {
    b.FlatAppearance.BorderSize=0;b.Click+=(s,e)=>action();Controls.Add(b);return b;
   }
   public void Place(){
+   var saved=UnifiedSettings.LoadWindowRect("Gen"+GenNumber);
+   if(saved.HasValue){
+    Bounds=saved.Value;
+    return;
+   }
    var area=Screen.FromControl(app).WorkingArea;
    int width=Math.Min(470,Math.Max(352,Math.Min(area.Height/2,area.Width/3)));
    int height=Math.Min(area.Height,Math.Max(540,Math.Min(978,area.Height-24)));
    if(area.Height<MinimumSize.Height)MinimumSize=new Size(330,area.Height);
    var owner=(app.TopLevelControl as Form)??app;
    var parent=owner.Bounds;
-   int right=area.Right-parent.Right,left=parent.Left-area.Left;
-   int x=right>=width?parent.Right:left>=width?parent.Left-width:area.Right-width;
+   // Unified Spec 3: Default emulator window sits to the LEFT of Shiny Pilot.
+   int left=parent.Left-area.Left,right=area.Right-parent.Right;
+   int x=left>=width?parent.Left-width:right>=width?parent.Right:area.Left;
    if(Math.Max(left,right)<width&&owner.WindowState==FormWindowState.Normal&&area.Width-width>=Math.Max(920,owner.MinimumSize.Width)){
     int remain=area.Width-width;
-    owner.SetBounds(area.Left,Math.Max(area.Top,parent.Top),Math.Min(parent.Width,remain),Math.Min(area.Height,parent.Height));
-    x=owner.Right;
+    owner.SetBounds(area.Left+width,Math.Max(area.Top,parent.Top),Math.Min(parent.Width,remain),Math.Min(area.Height,parent.Height));
+    x=area.Left;
    }
    int y=Math.Max(area.Top,Math.Min(area.Bottom-height,app.Top+(app.Height-height)/2));
    Bounds=new Rectangle(Math.Max(area.Left,Math.Min(area.Right-width,x)),y,width,height);
+  }
+  void ToggleFullscreen(){
+   if(!fullscreen){
+    normalBounds=Bounds;normalStyle=FormBorderStyle;
+    FormBorderStyle=FormBorderStyle.None;
+    Bounds=Screen.FromControl(this).Bounds;
+    fullscreen=true;
+   }else{
+    FormBorderStyle=normalStyle;
+    Bounds=normalBounds;
+    fullscreen=false;
+   }
+   RefreshMode(true);
   }
   public void RefreshMode(bool reflow){
    if(placing||IsDisposed||Disposing||app.IsDisposed||app.Disposing||WindowState==FormWindowState.Minimized)return;
@@ -232,7 +282,8 @@ partial class Window {
    try{
     Text="游戏画面  ·  "+app.workspace.PaneVersion+"  ·  "+status;
     int w=ClientSize.Width,h=ClientSize.Height;
-    strip.SetBounds(0,0,w,46);
+    int menuH=topMenu!=null&&topMenu.Visible?topMenu.Height:0;
+    strip.SetBounds(0,menuH,w,46);
     bool catching=manual&&app.ballChoice!=null;
     bool useStrip=true;
 #if GEN345 && !SIX_DESK
@@ -240,12 +291,12 @@ partial class Window {
     useStrip=!inMain;strip.Visible=useStrip;
     catching=catching&&!inMain;
 #endif
-    app.continueBalls.Visible=app.ballChoice.Visible=app.catchNow.Visible=catching;
+    app.continueBalls.Visible=false;
+    app.ballChoice.Visible=app.catchNow.Visible=catching;
     state.Visible=!catching;
     if(catching){
      int bw=Math.Min(112,Math.Max(90,(w-22)/3));
-     app.continueBalls.SetBounds(8,6,103,34);
-     app.ballChoice.SetBounds(116,7,w-132-bw,32);
+     app.ballChoice.SetBounds(8,7,w-24-bw,32);
      app.catchNow.SetBounds(w-bw-8,6,bw,34);
      app.catchNow.Enabled=true;app.catchNow.BackColor=Skin.C(0xffcf42);app.catchNow.ForeColor=Skin.Ink;
     }else{
@@ -260,16 +311,24 @@ partial class Window {
     close.BackColor=app.busy?Skin.C(0xb93838):Color.White;
     close.ForeColor=app.busy?Color.White:Skin.Ink;
     int ph=app.controllerOpen?Math.Min(Math.Max(106,(w+29)/3),Math.Min(166,h/4)):0;
-    int y0=useStrip?53:7,bottom=buttonY-8;
+    int y0=menuH+(useStrip?53:7),bottom=buttonY-8;
     app.ds.SetBounds(7,y0,w-14,Math.Max(100,bottom-y0-ph));
     app.ds.Visible=true;app.ds.Enabled=manual;
     app.pad.Visible=app.controllerOpen;app.pad.Enabled=manual;
     if(app.controllerOpen)app.pad.SetBounds(9,bottom-ph,w-18,ph);
    }finally{placing=false;}
   }
+  static bool KeyMatches(Keys actual,string name,Keys fallback){
+   Keys parsed;
+   if(string.IsNullOrWhiteSpace(name)||!Enum.TryParse(name,true,out parsed))parsed=fallback;
+   return actual==parsed;
+  }
   protected override bool ProcessCmdKey(ref Message msg,Keys key){
-   if(key==Keys.Escape&&app.busy){app.StopOrResume();return true;}
-   if(key==Keys.F6){app.Activate();return true;}
+   GameKeys.SyncFromUnified();
+   var cfg=UnifiedSettings.Current;
+   if(KeyMatches(key,cfg.KeyFullscreen,Keys.F11)){ToggleFullscreen();return true;}
+   if((key==Keys.Escape||KeyMatches(key,cfg.KeyStop,Keys.F10))&&app.busy){app.StopOrResume();return true;}
+   if(KeyMatches(key,cfg.KeyPause,Keys.F6)){app.Activate();return true;}
    if(app.ds.Focused&&(Array.IndexOf(GameKeys.Keyboard,key&Keys.KeyCode)>=0||key==Keys.Space))return true;
    return base.ProcessCmdKey(ref msg,key);
   }

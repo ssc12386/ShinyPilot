@@ -13,7 +13,7 @@ namespace ShinyPilot.Gen7 {
             copy.Import(Save,SaveName);
             copy.ExportSource=ExportSource;
             copy.input["extra"]="0";
-            copy.input["attempts"]="60";
+            copy.input["attempts"]="50";
             copy.input["stride"]=Task==1?"32":input["method"]=="ride"?"66":"34";
             copy.input["direction"]=Task==1?"2":"0";
             copy.input["trigger"]=ButtonSite?"a":"move";
@@ -86,6 +86,7 @@ namespace ShinyPilot.Gen7 {
         }
         internal void ClearReading(){
             StarterModel=null;StarterPoint=0;
+            WildRate=-1;WildTrialNote=null;
             PointInfo=null;input["eggSeed"]="";
             if(positionIsLive)RefreshLocation(null,false);
             giftPointId=0;giftParty=0;giftPrompt=false;SpecialPoint29=null;
@@ -97,12 +98,14 @@ namespace ShinyPilot.Gen7 {
             input["sid"]=p.SID.ToString();
             input["charm"]=p.Charm?"1":"0";
             input["trainerName"]=p.OT;
+            if(p.Parents!=null&&p.Parents.Length==2&&p.Parents[0]!=null&&p.Parents[1]!=null){
+                try{nursery=Egg7.FromSave(p);EggError=null;}catch(Exception ex){nursery=null;EggError=ex.Message;}
+            }
         }
         internal string QueryBlock {
             get{
                 if(StarterPoint!=0&&(StarterId!=StarterPoint||StarterModel==null))return "初始伙伴已切换，请重新读取。";
                 if(Task==3)return "已载入游戏进度，刷号请先关闭当前游戏，再开始新游戏。";
-                if(Task==2)return EggNotice;
                 if(Sos)return "首次闯入需要战斗现场校准，暂不提供主种子预测。";
                 return Block;
             }
@@ -195,10 +198,7 @@ namespace ShinyPilot.Gen7 {
             get{
                 if(QueryBlock!=null)return QueryBlock;
                 if(Task==0&&(input["method"]=="fish"||input["method"]=="bubble")){
-                    Area place=areas[int.Parse(input["place"])];
-                    if(Game<2||Game>3||place.Version!=Game||place.Mode!="bubble"||
-                       place.Place!="潺潺之丘"||input["species"]!="349")
-                        return "钓鱼现场目前支持潺潺之丘的水花丑丑鱼。其他钓点和种类可查询。";
+                    if(Game<2||Game>3)return "原版太阳/月亮的钓鱼现场自动化暂未开放。";
                 }
                 if(Task==1){
                     if(Source.Starter)return StarterPoint==Source.Id&&StarterModel!=null?null:StarterHelp;
@@ -226,13 +226,12 @@ namespace ShinyPilot.Gen7 {
             if(RunBlock!=null)yield break;
             if(Task==1&&!FixedScreen29)yield return Field("trigger","触发方式","choice",ready&&Source.Id!=797,0,
                 new[]{"移动触发","按 A 互动"},new[]{"move","a"});
-            bool move=Task==1?!FixedScreen29&&input["trigger"]=="move":input["method"]=="walk"||input["method"]=="ride";
-            if(move){
+            bool staticMove=Task==1&&!FixedScreen29&&input["trigger"]=="move";
+            if(staticMove){
                 yield return Field("direction","起步方向","choice",ready,0,
                     new[]{"向左","向右","向上","向下"},new[]{"0","1","2","3"});
                 yield return Field("stride","单程帧数","number",ready,3);
             }
-            yield return Field("attempts","最多尝试","number",ready,3);
         }
         internal bool GameEdit(string key,string value){
             if(string.IsNullOrEmpty(key)||value==null)return false;
@@ -267,6 +266,9 @@ namespace ShinyPilot.Gen7 {
             if(QueryBlock!=null)throw new InvalidOperationException(QueryBlock);
             if(point==null)throw new InvalidOperationException("请先读取游戏现场。");
             var q=Query(point);
+            if(Task==0){
+                q.WalkMode=input["method"]=="walk"?1:input["method"]=="ride"?2:0;
+            }
             if(StarterId!=0&&StarterModel!=null){
                 if(q.High>1000000)throw new InvalidOperationException("初始伙伴的校准范围上限为 1000000。");
                 q.Model=StarterModel;
@@ -275,6 +277,7 @@ namespace ShinyPilot.Gen7 {
         }
         Way7 Mode {
             get{
+                if(Task==2)return Way7.Nursery;
                 if(Task==1)return Source.Gift?Way7.Gift:Way7.Static;
                 switch(input["method"]){
                     case "walk":return Way7.Walk;
@@ -302,28 +305,44 @@ namespace ShinyPilot.Gen7 {
             if(block==null&&DeskGift)block=GiftBlock();
             if(block==null&&chosen!=null&&SpecialSource29!=null&&chosen.Id!=Source.Id)return "定点已更换，请重新读取并查询。";
             if(block==null&&chosen!=null&&DeskGift&&chosen.Id!=Source.Id)return "赠送对象已更换，请重新读取并查询。";
-            if(block==null&&chosen!=null&&Task==0&&(input["method"]=="fish"||input["method"]=="bubble"))
-                return "钓鱼请取消选行，按当前范围和种类刷取。精确选行仍在验证。";
+            if(block==null&&chosen!=null&&Task==0&&(input["method"]=="walk"||input["method"]=="ride")){
+                if(chosen.Main!=null&&chosen.Main.PIDIndex<96)
+                    return "所选目标推进过近（PID +"+chosen.Main.PIDIndex+" < 起步余量 96），无法从当前读点直接走到。请选择更靠后的目标。";
+                if(input["method"]=="walk"&&chosen.WalkRoll>15)
+                    return "所选目标 +"+chosen.Frame+" 的走路遇敌判定值为 "+chosen.WalkRoll+"（超过草丛常规上限 15），普通走路极难触发。请选标注「推荐/可试」的行，或改用甜甜蜜。";
+                if(input["method"]=="ride"&&chosen.WalkRoll>0)
+                    return "所选目标 +"+chosen.Frame+" 的水上遇敌判定值为 "+chosen.WalkRoll+"（水上骑乘常规仅 0 触发）。请选标注「推荐(0)」的行，或改用甜甜蜜。";
+            }
             return block;
         }
         internal Encounter7 Request(MainRng point,Hit chosen){
             string block=ExecutionBlock(chosen);
             if(block!=null)throw new InvalidOperationException(block);
+            if(chosen==null)throw new InvalidOperationException("请先在预测表中选中目标行，再点击「刷选中目标」。");
             var q=FromPoint(point);
+            if(Task==2){
+                if(chosen.Egg==null||chosen.Frame<q.Low||chosen.Frame>q.High)
+                    throw new InvalidOperationException("请选择本次读取后的目标蛋行。");
+                return new Encounter7{
+                    Way=Way7.Nursery,Filter=q.Filter,Low=chosen.Frame,High=chosen.Frame,
+                    Tries=50,OnlyShiny=OnlyShiny,SelectedOrigin=true,
+                    TargetEgg=chosen.Egg,NurseryModel=q.Eggs
+                };
+            }
             var r=new Encounter7{Way=Mode,Site=q.Site,Area=q.Area,Species=q.WildId,Filter=q.Filter,
-                Sync=q.Plan.SyncNature,Low=q.Low,High=q.High,Tries=Number("attempts","最多尝试",500,-2),
+                Sync=q.Plan.SyncNature,Low=q.Low,High=q.High,Tries=50,OnlyShiny=OnlyShiny,InitialRate=WildRate,
                 ReturnGiftMiss=DeskGift||SpecialSource29!=null&&Source.Gift,AButton=Task==1&&!FixedScreen29&&input["trigger"]=="a"};
             if(SpecialSource29!=null&&r.Grove)r.GroveHoney=true;
-            if(r.Tries<1)throw new ArgumentException("最多尝试请输入 1 至 500。");
             if(r.Moving||r.Way==Way7.Static&&!r.AButton&&!r.Berry&&!r.GroveHoney){
                 r.Stride=Number("stride","单程帧数",150,-2);
-                if(r.Stride<8)throw new ArgumentException("单程帧数请输入 8 至 150。");
-                r.Direction=Number("direction","起步方向",3,-2);
+                if(r.Stride<8)r.Stride=34;
+                r.Direction=Task==0?0:Number("direction","起步方向",3,-2);
             }
             if(chosen!=null){
-                if(!chosen.Shiny||chosen.Main==null||chosen.Frame<q.Low||chosen.Frame>q.High)
-                    throw new InvalidOperationException("请选择本次读取后的闪光行。");
+                if((OnlyShiny&&!chosen.Shiny)||chosen.Main==null||chosen.Frame<q.Low||chosen.Frame>q.High)
+                    throw new InvalidOperationException(OnlyShiny?"请选择本次读取后的闪光行。":"请选择本次读取后的目标行。");
                 r.Low=r.High=chosen.Frame;
+                r.SelectedOrigin=true;
                 if(r.Way==Way7.Static&&!r.Grove&&!r.Berry)r.LockStation(chosen.Id,chosen.Main);
                 if(q.Area!=null)r.Species=chosen.Id;
             }

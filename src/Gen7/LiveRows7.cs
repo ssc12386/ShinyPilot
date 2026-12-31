@@ -98,12 +98,13 @@ namespace ShinyPilot.Gen7 {
         Reading[] rows=new Reading[0];
         int selected=-1,order=-1;
         bool desc;
+        internal int Count { get { return rows.Length; } }
         internal void Add(Reading measured){
             var next=new Reading[rows.Length+1];
             Array.Copy(rows,0,next,1,rows.Length);next[0]=measured;rows=next;
             selected=order=-1;desc=false;version=Next();
         }
-        internal void Describe(Bag state,bool busy){
+        internal void Describe(Bag state,bool busy,string status=null){
             var copy=rows;
             state["labels"]=Headers.ToArray();state["widths"]=Widths.ToArray();
             state["count"]=copy.Length;state["selected"]=selected;
@@ -112,7 +113,8 @@ namespace ShinyPilot.Gen7 {
             state["row"]=new Func<int,ListViewItem>(i=>(uint)i<(uint)copy.Length?
                 new ListViewItem(copy[i].Text.ToArray()):new ListViewItem(""));
             state["disabled"]=new Func<int,bool>(i=>(uint)i>=(uint)copy.Length||!copy[i].Checked);
-            state["empty"]=busy?"正在等待游戏生成新个体…":"没有可复核的新个体，请检查画面并重新读取。";
+            state["empty"]=busy?"正在等待游戏生成新个体…":
+                (!string.IsNullOrEmpty(status)?status:"没有可复核的新个体，请检查画面并重新读取。");
         }
         internal bool Command(string op,int n,Options7 page){
             if(op=="sort"){

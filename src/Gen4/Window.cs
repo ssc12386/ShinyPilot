@@ -7,8 +7,9 @@ using System.Threading.Tasks;
 using System.Linq;
 using System.Collections.Generic;
 
-[assembly:System.Reflection.AssemblyVersion("0.0.1.0")]
-[assembly:System.Reflection.AssemblyFileVersion("0.0.1.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.15.5")]
+[assembly:System.Reflection.AssemblyFileVersion("1.0.15.5")]
+[assembly:System.Reflection.AssemblyProduct("Shiny Pilot")]
 [assembly:System.Reflection.AssemblyInformationalVersion("0.0.1")]
 partial class Window:Form {
  volatile Pilot p=new Pilot();
@@ -551,10 +552,9 @@ partial class Window:Form {
    selectedRows=bookedEggs.ToArray();
   }
   var pickupFilter=batch?IvFilter():null;
-  bool hatch=AutoHatch;
+  bool hatch=false; // Unified Spec 5.6: Never auto-hatch silently; prompt ONLY after target egg is received & verified.
   Pilot.Require(selectedRows.Length==1||batch,"多选时请勾选「按个体值范围自动领蛋」。");
   Pilot.Require(!batch||selectedRows.Length<=6-position.Team,"所选蛋的数量超过队伍空位。");
-  Pilot.Require(!hatch||position.Mode!=Kind.Generate||batch,"生蛋后自动孵化需要同时选择自动领蛋。");
   int max=FrameLimit();
   string profile=Profile();
   var selected=(StarterTarget)matches[table.SelectedIndices[0]];var anchor=position;
@@ -619,7 +619,41 @@ partial class Window:Form {
    try{
     if(!hatch||!anchor.Received.Egg)Journal.Save(p,anchor,selected,Profile(),retries,DateTime.Now-began);
     Journal.Event("已核验",p.Game.Code+" "+anchor.Mode);
+    if(!anchor.Id&&anchor.Received!=null&&anchor.Received.Shiny){
+     string backupPath="";
+     try{
+      // P1-6: Use real emulator savestate (.ds8/.ds9/.ds5), never plain .sav battery!
+      string snapFile=null;
+      foreach(string cand in new[]{p.PathIn(@"StateSlots\game.ds8"),p.PathIn(@"StateSlots\game.ds9"),p.PathIn(@"StateSlots\game.ds5")}){
+       if(File.Exists(cand)){snapFile=cand;break;}
+      }
+      if(snapFile==null&&p.Live){
+       try{if(p.Call("EXPORT_SAVE")=="SAVED"&&File.Exists(p.PathIn(@"StateSlots\game.ds5")))snapFile=p.PathIn(@"StateSlots\game.ds5");}catch(Exception){}
+      }
+      byte[] snapBytes=snapFile!=null&&File.Exists(snapFile)?File.ReadAllBytes(snapFile):null;
+      if(snapBytes!=null)backupPath=ShinyArchive.SaveOfficialBackup("G4_"+p.Game.Code,Path.GetExtension(snapFile),snapBytes,anchor.Received.Pid.ToString("X8"));
+      Bitmap shot=null;
+      try{if(ds!=null&&ds.Width>0&&ds.Height>0){shot=new Bitmap(ds.Width,ds.Height);ds.DrawToBitmap(shot,new Rectangle(0,0,ds.Width,ds.Height));}}catch(Exception){}
+      using(shot){
+       ShinyArchive.RecordShinyHit(4,"G4_"+p.Game.Code,p.Game.Label(false),anchor.Received.Species,anchor.Received.Name,
+        anchor.Received.Nature,anchor.Received.Stats,anchor.Received.Pid,0,anchor.Received.ShineName,shot,backupPath);
+      }
+     }catch(Exception){}
+    }
    }catch(Exception ex){anchor.ProofError=ex.Message;}
+   // Unified Spec 5.6: Prompt immediately after formally receiving & verifying a target egg.
+   if(!anchor.Id&&anchor.Received!=null&&anchor.Received.Egg&&!hiddenEmulator&&p.Live){
+    if(MessageBox.Show(this,"已正式领到并核实目标蛋！\r\n是否立即一键孵化？","一键孵化",
+      MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes){
+     var recEgg=anchor.Received;int eggTeam=anchor.Team;
+     cancel=new CancellationTokenSource();var hTok=cancel.Token;
+     Run("正在一键孵化目标蛋",()=>{
+      p.ResumeGame();
+      p.Hatch(recEgg,eggTeam,hTok,Progress);
+      return "";
+     },hr=>{Note(string.IsNullOrEmpty(hr)?"已完成目标蛋孵化，请手动保存进度。":hr);});
+    }
+   }
    if(anchor.Id)lastId=selected.Tid.ToString("D5")+" / "+selected.Sid.ToString("D5");
 #if GEN345
    RestoreRangerMode();position=null;localPool=null;table.MultiSelect=false;

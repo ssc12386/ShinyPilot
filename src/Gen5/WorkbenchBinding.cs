@@ -138,7 +138,7 @@ partial class Window {
     // Only used when the shared, pre-game configuration first connects to
     // this engine. No game command or encounter is started by these edits.
     bool ConfigureStart(string[] values){
-       if(values==null||values.Length!=6||app.busy||Live||Page>=3||values[0]!=Page.ToString())return false;
+       if(values==null||(values.Length!=6&&values.Length!=7)||app.busy||Live||Page>=3||values[0]!=Page.ToString())return false;
        string range=values[1];bool only=values[2]=="1";
        if(range==null||range.Length>edits[0].MaxLength||range.Any(c=>c<'0'||c>'9'))return false;
 #if SIX_DESK
@@ -150,15 +150,17 @@ partial class Window {
        if(Page==2){
           app.collectEgg.Checked=values[4]=="1";app.hatchEgg.Checked=values[3]=="1";
        }
+       if(values.Length>=7&&values[6]=="1")app.SetExplicitAdvance(2);
 #else
        if(Page==2){
           app.makeEgg5=values[4]=="1";app.hatchEgg5=values[3]=="1";
           app.eggCount5=1;
        }
+       if(values.Length>=7&&values[6]=="1")app.SetExplicitAdvance(2);
 #endif
        if(inputs[0].Text!=range)inputs[0].Text=range;
        if(app.shiny.Checked!=only)app.shiny.Checked=only;
-       Invalidate();return true;
+       Reflow();Invalidate();return true;
     }
     bool StartOption(string key){
        if(Live||app.busy||!Visible||IsDisposed)return false;
@@ -184,6 +186,8 @@ partial class Window {
 #endif
           case "clock":run=app.AdjustClock;break;
           case "seed":run=ToggleSeed;break;
+          case "chatot:1":run=()=>app.SetExplicitAdvance(2);break;
+          case "chatot:0":run=()=>app.SetExplicitAdvance(1);break;
           case "options":run=app.Options;break;
           case "lookup":
 #if !FOURTH
