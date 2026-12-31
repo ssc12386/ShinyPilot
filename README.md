@@ -1,8 +1,17 @@
-# Shiny Pilot 1.0.15.5 · 测试版源码
+# Shiny Pilot · 第三至第七世代源码
 
-适用于 Windows x64，覆盖《宝可梦》第三至第七世代。**本仓库及本次发布的附件仅提供源码、文本数据与构建说明。** 不含游戏 ROM、玩家存档、模拟器程序或免安装成品。
+## 历史版本
 
-[下载本版源码](https://github.com/ssc12386/ShinyPilot/releases/tag/v1.0.15.5) · [本版改动与实测范围](CHANGELOG.md) · [比较上一公开版本](https://github.com/ssc12386/ShinyPilot/compare/v1.0.14.36...v1.0.15.5)
+点击版本号查看当时的完整代码目录，或下载对应版本的源码 ZIP。每个公开版本都有独立的发布页和校验文件。
+
+| 版本 | 发布日期 | 主要内容 | 发布说明 | 源码下载 |
+| --- | --- | --- | --- | --- |
+| [v1.0.15.5](https://github.com/ssc12386/ShinyPilot/tree/v1.0.15.5) 测试版 | 2026-12-31 | 原生 Azahar 窗口、统一设置、闪光记录、七代自动刷号 | [查看说明](https://github.com/ssc12386/ShinyPilot/releases/tag/v1.0.15.5) | [ZIP](https://github.com/ssc12386/ShinyPilot/releases/download/v1.0.15.5/ShinyPilot-1.0.15.5-source.zip) · [校验文件](https://github.com/ssc12386/ShinyPilot/releases/download/v1.0.15.5/ShinyPilot-1.0.15.5-source.zip.sha256) |
+| [v1.0.14.36](https://github.com/ssc12386/ShinyPilot/tree/v1.0.14.36)  | 2026-12-30 | 三至七代整合工具首次公开的源码快照 | [查看说明](https://github.com/ssc12386/ShinyPilot/releases/tag/v1.0.14.36) | [ZIP](https://github.com/ssc12386/ShinyPilot/releases/download/v1.0.14.36/ShinyPilot-1.0.14.36-source.zip) · [校验文件](https://github.com/ssc12386/ShinyPilot/releases/download/v1.0.14.36/ShinyPilot-1.0.14.36-source.zip.sha256) |
+
+[全部发布版本](https://github.com/ssc12386/ShinyPilot/releases) · [查看两个版本的代码差异](https://github.com/ssc12386/ShinyPilot/compare/v1.0.14.36...v1.0.15.5) · [1.0.15.5 实测结果与已知问题](https://github.com/ssc12386/ShinyPilot/blob/v1.0.15.5/CHANGELOG.md)
+
+以上源码面向 Windows x64，不含游戏 ROM、玩家存档、模拟器程序或免安装成品。
 
 ## 从 1.0.14.36 升级，有哪些新功能？
 
